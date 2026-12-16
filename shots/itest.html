@@ -117,8 +117,8 @@ document.getElementById('f').onload=async()=>{
   ok(!!q('#st-body #sk-sum')&&/93[3-5]/.test(q('#st-price').textContent)&&!!q('#st-chart svg.chart'),'info and chart rendered');
   ok(!!q('#st-sumcard')&&!!q('#st-stats .stc')&&qa('.stsec').length>=3&&qa('.stsec.open').length===0,'summary card, key stats and closed sections');click('#stsec-tech .stsh');ok(q('#stsec-tech').classList.contains('open')&&q('#stsec-tech .stsh').getAttribute('aria-expanded')==='true','tapping a section header opens it');click('#stsec-tech .stsh');ok(!q('#stsec-tech').classList.contains('open'),'and closes it again');
   ok(!!q('#st-chart svg.chart rect.vu, #st-chart svg.chart rect.vd'),'volume strip drawn');
-  ok(qa('.echip').length===5&&qa('.echip.on').length===4&&!q('.echip.on[data-id="100"]'),'EMA 10/20/50/200 on, 100 off by default');
-  click('.echip[data-id="100"]');ok(!!q('#st-chart polyline.e100')&&qa('.echip.on').length===5,'toggling EMA 100 draws its line');
+  ok(qa('.echip').length===5&&qa('.echip.on').length===2&&!!q('.echip.on[data-id="20"]')&&!!q('.echip.on[data-id="50"]')&&!q('.echip.on[data-id="100"]'),'only EMA 20 and 50 on by default');
+  click('.echip[data-id="100"]');ok(!!q('#st-chart polyline.e100')&&qa('.echip.on').length===3,'toggling EMA 100 draws its line');
   click('.echip[data-id="20"]');ok(!q('#st-chart polyline.e20'),'toggling EMA 20 off removes its line');click('.echip[data-id="20"]');click('.echip[data-id="100"]');
   ok(!!q('.inhold')&&!q('[data-c="stock-add"]'),'holding shows "In your portfolio" instead of the add button');
   // watchlist toggle: optimistic, persists in state, survives a poll
@@ -346,7 +346,7 @@ document.getElementById('f').onload=async()=>{
   });
   await sect('full chart: open/close',async()=>{
     await openSym('RELIANCE');q('#st-scroll').scrollTop=300;const y0=q('#st-scroll').scrollTop;
-    const svg=q('#st-chart .cwrap.live svg.chart');ok(!!svg&&!!q('.cwrap.live .xpand'),'inline chart has the expand affordance');
+    const svg=q('#st-chart .cwrap.live svg.chart');ok(!!svg&&!!q('#st-chart .xpand'),'inline chart has the expand affordance');
     const r=rect(svg),x=r.left+r.width/2,y=r.top+r.height/2;
     const t=mkT(svg,1,x,y);tev(svg,'touchstart',[t]);await sleep(60);tev(svg,'touchend',[],[t]);await sleep(500);
     ok(!!q('.sheet.cfs')&&!!cfi(),'tapping the stock-page chart opens the full-screen chart');
@@ -393,25 +393,35 @@ document.getElementById('f').onload=async()=>{
     ok(s.cross===want&&s.s===300,'dragging the held finger moves the crosshair without panning: '+s.cross+' vs '+want);
     const ro=q('#cf-ro');const txt=noC(ro.textContent);
     ok(!ro.hidden&&txt.indexOf(res.c[s.cross].toFixed(2))>=0&&txt.indexOf(res.o[s.cross].toFixed(2))>=0&&txt.indexOf(res.h[s.cross].toFixed(2))>=0&&txt.indexOf(res.l[s.cross].toFixed(2))>=0,'readout shows O/H/L/C of the bar under the finger: '+ro.textContent.replace(/\s+/g,' ').slice(0,120));
-    ok(/Change/.test(ro.textContent)&&/Volume/.test(ro.textContent)&&/EMA 10/.test(ro.textContent)&&!/EMA 100/.test(ro.textContent),'readout has change, volume and each visible EMA only');
-    const rr=rect(ro);ok(rr.right<px1||rr.left>px1,'readout panel does not sit under the finger');
-    tev(cv,'touchend',[],[mkT(cv,1,px1,cy)]);await sleep(40);ok(I.state().cross===want&&!q('#cf-ro').hidden,'readout stays after lifting');
+    ok(/%/.test(ro.textContent)&&/Vol/.test(ro.textContent)&&/EMA 20/.test(ro.textContent)&&/EMA 50/.test(ro.textContent)&&!/EMA 100/.test(ro.textContent),'readout has change, volume and each visible EMA only');
+    const rr=rect(ro),sr=rect(q('#cf-stage'));ok(rr.bottom<=sr.top+1,'readout is a strip above the chart, not a floating box over it');
+    tev(cv,'touchend',[],[mkT(cv,1,px1,cy)]);await sleep(40);ok(I.state().cross===want&&!q('#cf-ro').hidden&&noC(q('#cf-ro').textContent).indexOf(res.c[want].toFixed(2))>=0,'readout stays after lifting');
     // tap clears; double tap resets
-    const tp=mkT(cv,1,cx,cy);tev(cv,'touchstart',[tp]);await sleep(40);tev(cv,'touchend',[],[tp]);await sleep(40);ok(I.state().cross<0&&q('#cf-ro').hidden,'a tap dismisses the crosshair');
+    const tp=mkT(cv,1,cx,cy);tev(cv,'touchstart',[tp]);await sleep(40);tev(cv,'touchend',[],[tp]);await sleep(40);ok(I.state().cross<0&&!q('#cf-ro').hidden&&noC(q('#cf-ro').textContent).indexOf(res.c[res.c.length-1].toFixed(2))>=0,'a tap dismisses the crosshair and the strip shows the last bar again');
     await sleep(500);I.setView({s:100,c:40});I.flush();
     const d1=mkT(cv,1,cx,cy);tev(cv,'touchstart',[d1]);await sleep(30);tev(cv,'touchend',[],[d1]);await sleep(60);tev(cv,'touchstart',[mkT(cv,1,cx+3,cy)]);await sleep(30);tev(cv,'touchend',[],[mkT(cv,1,cx+3,cy)]);I.flush();
     s=I.state();ok(s.c===126+w.CM.gapOf(126)&&s.s===374,'double-tap resets to the default window: '+s.s+'/'+s.c);
-    // toggles + ranges
-    const fr=I.state().frames;click('.cfe[data-id="100"]');I.flush();ok(I.state().emas.indexOf(100)>=0&&I.state().frames>fr&&q('.cfe[data-id="100"]').getAttribute('aria-pressed')==='true','EMA 100 toggle redraws and is pressed: '+JSON.stringify(I.state().emas)+' frames '+fr+'->'+I.state().frames+' '+q('.cfe[data-id="100"]').getAttribute('aria-pressed'));
-    click('.cfe[data-id="10"]');I.flush();ok(I.state().emas.indexOf(10)<0,'EMA 10 toggle off: '+JSON.stringify(I.state().emas));click('.cfe[data-id="10"]');I.flush();
-    const fr2=I.state().frames;click('[data-c="cf-levels"]');I.flush();ok(I.state().levels===false&&I.state().frames>fr2&&I.state().labels.length===0,'Levels toggle off redraws and removes labels: '+I.state().levels+' '+I.state().labels.length+' frames '+fr2+'->'+I.state().frames);click('[data-c="cf-levels"]');I.flush();
-    const lab=I.state().labels;ok(lab.length>=3&&/your target|Stop|Target/i.test(lab.map(l=>l.t).join(' ')),'level labels drawn: '+lab.map(l=>l.t).join(', '));
+    // defaults, Indicators sheet basics, ranges
+    ok(I.state().emas.join()==='20,50'&&I.state().levels===false&&I.state().vol===true&&I.state().ind.length===0&&I.state().panes.length===0,'clean default: candles + volume + EMA 20/50, no studies, no trade levels: '+JSON.stringify({e:I.state().emas,l:I.state().levels,v:I.state().vol,i:I.state().ind}));
+    ok(!q('#cf-tog')&&!q('.cfhint'),'no EMA/levels button rows and no hint text under the chart');
+    ok(I.state().labels.length===0&&I.state().autoLabels.length===0,'no text labels on the price axis beyond the last-price tag by default');
+    click('#cf-indb');await sleep(40);
+    const fr=I.state().frames;click('.cfim .cfic[data-ci="ema:100"]');I.flush();ok(I.state().emas.indexOf(100)>=0&&I.state().frames>fr&&q('.cfim .cfic[data-ci="ema:100"]').getAttribute('aria-pressed')==='true','EMA 100 toggle (Indicators sheet) redraws and is pressed: '+JSON.stringify(I.state().emas));
+    click('.cfim .cfic[data-ci="ema:20"]');I.flush();ok(I.state().emas.indexOf(20)<0,'EMA 20 toggle off: '+JSON.stringify(I.state().emas));click('.cfim .cfic[data-ci="ema:20"]');I.flush();
+    const fr2=I.state().frames;click('.cfim .cfic[data-ci="_lv"]');I.flush();ok(I.state().levels===true&&I.state().frames>fr2,'Trade levels toggle on redraws: '+I.state().levels+' '+I.state().labels.length+' frames '+fr2+'->'+I.state().frames);
+    const lab=I.state().labels;ok(lab.length>=3&&/your target|Stop|Target/i.test(lab.map(l=>l.t).join(' ')),'level labels drawn when trade levels are on: '+lab.map(l=>l.t).join(', '));
     const ys=lab.map(l=>l.y).sort((a,b)=>a-b);let gap=1e9;for(let k=1;k<ys.length;k++)gap=Math.min(gap,ys[k]-ys[k-1]);ok(gap>=11,'right-edge labels never overlap (min gap '+gap.toFixed(1)+'px)');
+    click('.cfim .cfic[data-ci="_lv"]');I.flush();ok(I.state().levels===false&&I.state().labels.length===0,'Trade levels toggle off removes the labels');
+    click('.cfim [data-ci="_close"]');await sleep(40);
+    ok(!!q('#cf-typ [data-id="line"]')&&I.state().mode==='candles','Candle/Line toggle present, candles by default');
+    click('#cf-typ [data-id="line"]');I.flush();ok(I.state().mode==='line'&&q('#cf-typ [data-id="line"]').getAttribute('aria-pressed')==='true','Line type draws a close line');click('#cf-typ [data-id="candle"]');I.flush();ok(I.state().mode==='candles','...and back to candles');
+    ok(qa('#cf-rng .rchip').map(e=>e.getAttribute('data-id')).join()==='1M,3M,6M,1Y,All','range chips 1M 3M 6M 1Y All (3Y when data allows): '+qa('#cf-rng .rchip').map(e=>e.getAttribute('data-id')).join());
+    click('.rchip[data-id="1M"]');await sleep(60);ok(I.state().c===21+w.CM.gapOf(21)||I.state().c===Math.max(20,21)+w.CM.gapOf(21),'1M range chip sets 21 bars: '+I.state().c);
     click('.rchip[data-id="3M"]');await sleep(60);ok(I.state().c===63+w.CM.gapOf(63)&&/3M/.test(q('#cf-rng .rchip.on').textContent),'3M range chip sets 63 bars');
     click('.rchip[data-id="All"]');await sleep(60);ok(I.state().c===500+w.CM.gapOf(500)&&I.state().mode==='line','All shows every bar as a close line');
     click('.rchip[data-id="6M"]');await sleep(60);ok(I.state().mode==='candles','candles when 126 bars are visible');
-    click('[data-c="cf-vol"]');I.flush();ok(I.state().vol===false,'volume toggle '+I.state().vol);click('[data-c="cf-vol"]');I.flush();
-    click('[data-c="cf-reset"]');await sleep(60);ok(I.state().c===126+w.CM.gapOf(126),'Reset button restores the default window');
+    click('#cf-indb');await sleep(40);click('.cfim .cfic[data-ci="_vol"]');I.flush();ok(I.state().vol===false,'volume toggle (Indicators sheet) '+I.state().vol);click('.cfim .cfic[data-ci="_vol"]');I.flush();click('.cfim [data-ci="_close"]');await sleep(40);
+    click('.rchip[data-id="6M"]');await sleep(60);ok(I.state().c===126+w.CM.gapOf(126),'6M range chip restores the default window');
     // state poll must not touch the open chart or its focus
     const cvEl=q('#cf-canvas');w.onStateChanged();await sleep(200);ok(q('#cf-canvas')===cvEl&&!!cfi(),'a state poll does not re-render the open chart');
     // resize / rotation: the canvas follows the stage
@@ -423,43 +433,50 @@ document.getElementById('f').onload=async()=>{
     await closeAll();
   });
   await sect('chart indicators',async()=>{
-    try{w.localStorage.removeItem('se_cf_ind');w.localStorage.removeItem('se_cx_ind');}catch(e){}
+    try{['se_cf_ind','se_cx_ind','se_cf_ind3','se_cx_ind3','se_cf_ind4','se_cx_ind4'].forEach(k=>w.localStorage.removeItem(k));}catch(e){}
     ok(!!w.CI&&typeof w.CI.analyze==='function','chartind.js is loaded (window.CI)');
     await openSym('RELIANCE');
-    ok(!!q('#st-chart svg.chart polyline.rsil')&&/RSI 14/.test(q('#st-chart svg.chart').textContent),'stock-page chart shows the RSI mini pane by default');
-    ok(qa('#st-chips .xchip').length===3&&qa('#st-chips .xchip.on').length===3,'inline toggles: RSI, Levels and Darvas on by default');
-    ok(!!q('#st-chart svg.chart rect.dvx')&&qa('#st-chart svg.chart text.lvt').some(e=>/^[RS] ×\d/.test(e.textContent)),'Darvas boxes and auto support/resistance drawn without touching anything');
-    ok(!!q('#st-chart svg.chart path.tl'),'auto trendlines drawn on the stock-page chart');
+    ok(!q('#st-chart svg.chart polyline.rsil')&&!/RSI/.test(q('#st-chart svg.chart').textContent),'stock-page chart has no RSI pane by default');
+    ok(qa('#st-chips .xchip').length===3&&qa('#st-chips .xchip.on').length===0,'inline study toggles (RSI, Levels, Darvas) all off by default');
+    ok(!q('#st-chart svg.chart rect.dvx')&&!qa('#st-chart svg.chart text.lvt').length&&!q('#st-chart svg.chart path.tl'),'no Darvas boxes, level labels or trendlines on the default inline chart');
+    ok(!!q('#st-chart svg.chart .bu, #st-chart svg.chart .bd')&&!!q('#st-chart svg.chart polyline.e20')&&!!q('#st-chart svg.chart polyline.e50')&&!q('#st-chart svg.chart polyline.e10')&&!q('#st-chart svg.chart polyline.e200')&&!!q('#st-chart svg.chart .vu, #st-chart svg.chart .vd'),'inline default = candles + volume + EMA 20/50');
+    ok(!!q('#st-chart [data-c="ctype"][data-id="line"]')&&!!q('#st-chart .xpand'),'inline chart has Candle/Line toggle and the expand icon');
+    click('#st-chart [data-c="ctype"][data-id="line"]');await sleep(80);ok(!!q('#st-chart svg.chart polyline.ad, #st-chart svg.chart polyline.au')&&!q('#st-chart svg.chart .bu'),'Line type draws an area line on the inline chart');click('#st-chart [data-c="ctype"][data-id="candle"]');await sleep(80);
     ok(qa('.echip').length===5,'EMA chips unchanged (5)');
-    click('.xchip[data-id="dv"]');await sleep(80);click('.xchip[data-id="lv"]');await sleep(80);
-    ok(!q('#st-chart svg.chart rect.dvx')&&!q('.xchip.on[data-id="dv"]'),'Darvas toggle hides the boxes');
-    ok(!qa('#st-chart svg.chart text.lvt').some(e=>/^[RS] ×\d/.test(e.textContent)),'Levels toggle hides auto support/resistance');
-    ok(/"dv":false/.test(w.localStorage.getItem('se_cx_ind3')||''),'inline choices persist in localStorage');
-    click('.xchip[data-id="rsi"]');await sleep(80);ok(!q('#st-chart svg.chart polyline.rsil'),'RSI pane can be turned off');
+    click('.xchip[data-id="dv"]');await sleep(80);
+    ok(!!q('#st-chart svg.chart rect.dvx')&&!!q('.xchip.on[data-id="dv"]'),'Darvas toggle draws the boxes');
+    click('.xchip[data-id="lv"]');await sleep(80);
+    ok(qa('#st-chart svg.chart text.lvt').some(e=>/^[RS] ×\d/.test(e.textContent))&&!!q('#st-chart svg.chart path.tl'),'Levels toggle draws auto support/resistance with labels and trendlines');
+    ok(/"dv":true/.test(w.localStorage.getItem('se_cx_ind4')||''),'inline choices persist in localStorage (se_cx_ind4)');
+    click('.xchip[data-id="rsi"]');await sleep(80);ok(!!q('#st-chart svg.chart polyline.rsil'),'RSI pane can be turned on');
     click('.xchip[data-id="rsi"]');click('.xchip[data-id="dv"]');click('.xchip[data-id="lv"]');await sleep(80);
+    ok(!q('#st-chart svg.chart rect.dvx')&&!q('#st-chart svg.chart polyline.rsil')&&!qa('#st-chart svg.chart text.lvt').length,'all three off again: chart is clean');
     click('#st-chart .xpand');await sleep(1600);
     const I=cfi();I.flush();let s=I.state();
-    ok(s.n===500&&s.panes.join()==='rsi'&&s.ind.indexOf('sr')>=0,'full chart defaults: RSI pane + auto levels: '+JSON.stringify({panes:s.panes,ind:s.ind}));
-    ok(s.autoLabels.length>=2&&s.autoLabels.every(l=>/^(Support|Resistance) /.test(l.t)),'auto S/R tags drawn: '+s.autoLabels.map(l=>l.t).join(' | '));
-    ok(s.plot.b<s.h*0.8,'price pane leaves room for the lower pane: plot bottom '+s.plot.b.toFixed(0)+' of '+s.h);
-    const b=q('#cf-indb');ok(!!b&&b.querySelector('em').textContent==='12','Indicators button with the count of active items: '+(b&&b.textContent));
-    click(b);await sleep(60);ok(I.state().menu&&!!q('.cfim:not([hidden]) .cfic[data-ci="macd"]')&&b.getAttribute('aria-expanded')==='true','Indicators opens the toggle sheet');
+    ok(s.n===500&&s.panes.length===0&&s.ind.length===0&&s.autoLabels.length===0&&s.marks===0,'full chart default is clean: no studies, no lower pane, no tags: '+JSON.stringify({panes:s.panes,ind:s.ind}));
+    ok(s.plot.b>s.h*0.8,'without a lower pane the price pane gets the room: plot bottom '+s.plot.b.toFixed(0)+' of '+s.h);
+    const b=q('#cf-indb');ok(!!b&&b.querySelector('em').textContent==='2','Indicators button with the count of active items (EMA 20 + 50 by default): '+(b&&b.textContent));
+    click(b);await sleep(60);
+    click('.cfim .cfic[data-ci="sr"]');click('.cfim .cfic[data-ci="darvas"]');click('.cfim .cfic[data-ci="rsi"]');I.flush();s=I.state();
+    ok(s.panes.join()==='rsi'&&s.ind.indexOf('sr')>=0&&s.autoLabels.length>=2&&s.autoLabels.every(l=>/^(Support|Resistance) /.test(l.t)),'turning RSI + S/R on adds the RSI pane and auto S/R tags: '+JSON.stringify({panes:s.panes,tags:s.autoLabels.map(l=>l.t)}));
+    ok(s.plot.b<s.h*0.8&&b.querySelector('em').textContent==='5','price pane leaves room for the lower pane, count follows ('+b.querySelector('em').textContent+'): plot bottom '+s.plot.b.toFixed(0)+' of '+s.h);
+    click('.cfim .cfic[data-ci="sr"]');ok(I.state().menu&&!!q('.cfim:not([hidden]) .cfic[data-ci="macd"]')&&b.getAttribute('aria-expanded')==='true','Indicators opens the toggle sheet');
     ok(!q('.cfim .cfic[data-ci="vwap"]'),'VWAP is not offered for daily bars');
     click('.cfim .cfic[data-ci="macd"]');click('.cfim .cfic[data-ci="atr"]');I.flush();s=I.state();
     ok(s.panes.join()==='macd,atr'&&!q('.cfim .cfic.on[data-ci="rsi"]'),'at most 2 lower panes: the oldest (RSI) turns off: '+s.panes.join());
     click('.cfim .cfic[data-ci="rsi2"]');I.flush();s=I.state();ok(s.panes.join()==='atr,rsi2','RSI(2) pane available: '+s.panes.join());
-    ['sx','sr2','bb'].forEach(k=>click('.cfim .cfic[data-ci="'+k+'"]'));I.flush();s=I.state();
+    ['sx','sr2','bb','st'].forEach(k=>click('.cfim .cfic[data-ci="'+k+'"]'));I.flush();s=I.state();
     ok(s.marks>0&&s.ind.indexOf('darvas')>=0&&s.ind.indexOf('st')>=0,'patterns and strategy markers drawn: '+s.marks+' markers');
-    const saved=JSON.parse(w.localStorage.getItem('se_cf_ind3')||'{}');ok(saved.darvas===true&&saved.rsi===false&&saved._panes.join()==='atr,rsi2','choices persist in localStorage');
+    const saved=JSON.parse(w.localStorage.getItem('se_cf_ind4')||'{}');ok(saved.darvas===true&&saved.rsi===false&&saved._panes.join()==='atr,rsi2','choices persist in localStorage');
     click('.cfim [data-ci="_close"]');await sleep(40);ok(!I.state().menu&&q('.cfim').hidden,'Done closes the sheet');
     I.setCrossIdx(I.state().n-5);await sleep(40);const ro=q('#cf-ro').textContent;
     ok(/ATR 14/.test(ro)&&/RSI 2/.test(ro)&&/Supertrend/.test(ro)&&/BB/.test(ro),'crosshair readout lists active indicator values: '+ro.replace(/\s+/g,' ').slice(0,200));
     const ds=[];for(let k=0;k<30;k++){I.setView({s:k*10,c:126});I.flush();ds.push(I.state().lastDrawMs);}ds.sort((a,b)=>a-b);
     ok(ds[15]<16,'draw stays under a frame with many layers on 500 bars (median '+ds[15].toFixed(2)+' ms)');
-    click('[data-c="cf-reset"]');await sleep(60);ok(I.state().c===126+w.CM.gapOf(126),'Reset still restores the default window');
+    click('.rchip[data-id="6M"]');await sleep(60);ok(I.state().c===126+w.CM.gapOf(126),'6M still restores the default window');
     hist();await sleep(250);click('#st-chart .xpand');await sleep(900);const I2=cfi();I2.flush();
     ok(I2.state().panes.join()==='atr,rsi2'&&I2.state().ind.indexOf('darvas')>=0,'reopened chart restores the saved choices');
-    try{w.localStorage.removeItem('se_cf_ind');w.localStorage.removeItem('se_cx_ind');}catch(e){}
+    try{['se_cf_ind','se_cx_ind','se_cf_ind3','se_cx_ind3','se_cf_ind4','se_cx_ind4'].forEach(k=>w.localStorage.removeItem(k));}catch(e){}
     await closeAll();
   });
   await sect('inline chart: hold + scroll',async()=>{

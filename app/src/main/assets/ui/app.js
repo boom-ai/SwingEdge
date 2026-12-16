@@ -15,7 +15,7 @@
 
   var TABS = { today: 1, setups: 1, money: 1, markets: 1, funds: 1, bot: 1, trades: 1, portfolio: 1, alerts: 1 };
   var S = {}, lastJson = null, lastDevJson = null;
-  var ui = { tab: qs.tab === 'trades' ? 'portfolio' : TABS[qs.tab] ? qs.tab : 'today', pseg: qs.tab === 'trades' ? 'trades' : 'holdings', expanded: {}, pending: {}, device: null, bannerDismissed: false, importResult: null, now: Date.now(),
+  var ui = { tab: qs.tab === 'trades' ? 'portfolio' : qs.tab === 'funds' ? 'markets' : TABS[qs.tab] ? qs.tab : 'today', pseg: qs.tab === 'trades' ? 'trades' : 'holdings', expanded: {}, pending: {}, device: null, bannerDismissed: false, importResult: null, now: Date.now(),
     recent: loadRecent(), search: { q: '', sent: null, shown: '', results: null, loading: false, err: '', filter: 'all', newList: null, newErr: '' }, emaOn: { 10: false, 20: true, 50: true, 100: false, 200: false }, watchEdit: false, stock: null, pnl: {}, vOpen: {}, listMeta: null,
     cf: null, cfOpts: { levels: false, vol: true, rangeOn: '6M', type: 'candle' }, confirmTarget: {}, cfBoot: null, afterInfo: null, lastTarget: null };
   var cache = { top: null, view: null, tabs: null };
@@ -189,7 +189,7 @@
       if (name.indexOf('fno') === 0) { fnoBusy = false; ui.fno = ui.fno || { sym: 'NIFTY' }; if (ok) { var pq = {}; SE.A(ui.fno.res && ui.fno.res.chain && ui.fno.res.chain.rows).forEach(function (x) { pq[String(x.k)] = { CE: x.ce || {}, PE: x.pe || {} }; }); ui.fno.prev = pq; ui.fno.res = res; var ce = SE.T(res && res.chain && res.chain.expiry); if (ce) ui.fno.exp = ce; } else ui.fno.res = ui.fno.res || { ok: true, error: err }; if (sheet && sheet.kind === 'fno' && !(name === 'fno' && ui.fno.form && document.querySelector('#sheet-root .ofrm'))) { if (document.getElementById('fno-main') && name === 'fno') fnoParts(['main']); else paintSheet(true); } return; }
       if (name === 'options') { ui.opt = ui.opt || { calc: {} }; if (ok) ui.opt.res = res; if (sheet && sheet.kind === 'opt') paintSheet(true); return; }
       if (name === 'indexView') { var im = ui.index || (ui.index = {}); im.loading = false; if (ok) { im.res = res; im.sel = SE.T(res && res.index); } else im.err = err; if (sheet && sheet.kind === 'index') paintSheet(true); return; }
-      if (name === 'funds') { var fm = ui.funds || (ui.funds = {}); fm.loading = false; if (ok) { fm.res = res; fm.err = ''; fm.at = Date.now(); } else fm.err = err; if (ui.tab === 'funds') render(); return; }
+      if (name === 'funds') { var fm = ui.funds || (ui.funds = {}); fm.loading = false; if (ok) { fm.res = res; fm.err = ''; fm.at = Date.now(); } else fm.err = err; if (ui.tab === 'markets' && mkState().seg === 'funds' && !sheet) render(true); return; }
       if (name === 'fundInfo') { ui.fundInfo = ui.fundInfo || {}; var fc = SE.T(res && res.code) || (sheet && sheet.kind === 'fund' ? SE.T(sheet.data.id) : ''); if (fc) ui.fundInfo[fc] = ok ? res : { ok: false, error: err }; if (sheet && sheet.kind === 'fund') paintSheet(true); return; }
       if (name === 'addWatch' || name === 'removeWatch') { onWatchResult(name, ok, err); return; }
       if (name === 'getChart' && chartReply(res, ok, err)) return;
@@ -459,6 +459,7 @@
   /* ---------- commands ---------- */
   function setTab(t, anchor) {
     if (!TABS[t]) return;
+    if (t === 'funds') { mkState().seg = 'funds'; t = 'markets'; }   // Funds now lives inside Markets
     if (t === 'trades') { ui.pseg = 'trades'; t = 'portfolio'; if (ui.tab === 'portfolio') { render(true); elView.scrollTop = 0; return; } }   // Trades now lives inside Portfolio
     if (t !== ui.tab) { scrollPos[ui.tab] = elView.scrollTop; ui.tab = t; render(true); elView.scrollTop = anchor ? 0 : (scrollPos[t] || 0); }
     else if (!anchor) elView.scrollTop = 0;
@@ -761,7 +762,7 @@
     if (!force && m.res && Date.now() - (m.at || 0) < 30 * 60 * 1000) return;
     m.loading = true; m.err = '';
     try { bridge().action('funds', JSON.stringify({ force: force === true })); } catch (e) { m.loading = false; m.err = 'Could not reach the app.'; }
-    if (ui.tab === 'funds') render();
+    if (ui.tab === 'markets' && mkState().seg === 'funds') render(true);
   }
   function openSector(name) {
     if (!name) return;
@@ -1160,7 +1161,7 @@
   function command(c, id, el) {
     if (c.indexOf('mk-') === 0 && mkCommand(c, id)) return;
     switch (c) {
-      case 'tab': if (id === 'fno') { ui.fno = ui.fno || { sym: 'NIFTY' }; openSheet('fno', {}, true); fnoLoad(); fnoPoll(true); ratFnoLoad(); break; } setTab(id); if (id === 'money') loadMoney(false); if (id === 'markets') mkLoad(false); if (id === 'funds') loadFunds(false); break;
+      case 'tab': if (id === 'fno') { ui.fno = ui.fno || { sym: 'NIFTY' }; openSheet('fno', {}, true); fnoLoad(); fnoPoll(true); ratFnoLoad(); break; } setTab(id); if (id === 'money') loadMoney(false); if (id === 'markets' || id === 'funds') mkLoad(false); break;
       case 'pseg': ui.pseg = id === 'trades' ? 'trades' : 'holdings'; render(true); elView.scrollTop = 0; break;
       case 'money-refresh': loadMoney(true); break;
       case 'fno-open': ui.fno = ui.fno || { sym: 'NIFTY' }; openSheet('fno', {}, true); fnoLoad(); fnoPoll(true); ratFnoLoad(); break;
@@ -1226,7 +1227,8 @@
       case 'targets-toggle': ui.showTargets = !ui.showTargets; render(true); break;
       case 'hold-x': ui.hx = ui.hx || {}; ui.hx[id] = !ui.hx[id]; render(true); break;
       case 'ov-toggle': ui.ovOpen = !ui.ovOpen; render(true); break;
-      case 'add-open': ui.addOpen = true; render(true); break;
+      case 'add-open': ui.addOpen = !ui.addOpen; render(true); break;
+      case 'sf-open': ui.sfOpen = !ui.sfOpen; render(true); break;
       case 'stsec': if (id) { ui.stSec = ui.stSec || {}; var so = $('stsec-' + id), cur = so ? so.classList.contains('open') : false; ui.stSec[id] = !cur; if (so) { so.classList.toggle('open', !cur); var sbt = so.querySelector('.stsh'); if (sbt) sbt.setAttribute('aria-expanded', String(!cur)); } } break;
       case 'st-more': ui.stMore = !ui.stMore; paintStock(['body']); break;
       case 'al-tab': ui.alTab = id; render(true); break;
@@ -1354,6 +1356,7 @@
   function mkState() { return ui.mk || (ui.mk = { seg: 'overview', res: null, err: '', loading: false, at: 0, prev: {}, mv: 'gainers', hl: 'highs', ev: 'all' }); }
   function mkLoad(force) {
     var m = mkState(), t = Date.now();
+    if (m.seg === 'funds') { loadFunds(force === true); return; }
     if (mkBusy && t - mkBusy < 8000 && !force) return;
     mkBusy = t; mkAt = t; if (force) m.loading = true;
     try { bridge().action('markets', JSON.stringify({ seg: m.seg, force: force === true })); }
@@ -1400,7 +1403,7 @@
   function mkLoop() {
     try {
       if (document.hidden || ui.tab !== 'markets' || sheet) return;
-      var m = mkState(), t = Date.now(), r = m.res || {}, open = r.marketOpen === true || S.marketOpen === true;
+      var m = mkState(), t = Date.now(), r = m.res || {}; if (m.seg === 'funds') return; var open = r.marketOpen === true || S.marketOpen === true;
       var gap = !m.res || r.loading === true ? 1500 : m.seg === 'news' ? 60000 : m.seg === 'calendar' ? 120000 : (open ? 3000 : 20000);
       if (t - mkAt >= gap) mkLoad(false);
     } catch (e) { mkBusy = 0; }
@@ -1410,11 +1413,12 @@
 
   /* ---------- boot ---------- */
   try { ui.fullCards = localStorage.getItem('se.fullCards') === '1'; } catch (e) {}
+  if (qs.sfopen === '1') ui.sfOpen = true; if (qs.menu === '1') ui.addOpen = true; if (qs.more === '1') ui.expanded['more:today'] = 1;   /* screenshots */
   if (qs.full === '1') ui.fullCards = true;   /* screenshots / tests: open the detailed view directly */
   pull();
   if (ui.tab === 'money') loadMoney(false);
-  if (ui.tab === 'markets') { if (qs.seg) mkState().seg = qs.seg; render(true); mkLoad(false); }
-  if (ui.tab === 'funds') loadFunds(false);
+  if (ui.tab === 'markets') { if (qs.seg) mkState().seg = qs.seg; else if (qs.tab === 'funds') mkState().seg = 'funds'; render(true); mkLoad(false); }
+  if (ui.tab === 'markets' && (qs.seg === 'funds' || qs.tab === 'funds')) { mkState().seg = 'funds'; render(true); loadFunds(false); }
   else if (qs.sheet === 'fno') { ui.fno = { sym: 'NIFTY' }; openSheet('fno', {}, true); fnoLoad(); ratFnoLoad(); }
   else if (qs.sheet === 'opt') { ui.opt = { calc: { prem: 120 } }; openSheet('opt', {}, true); try { bridge().action('options', '{}'); } catch (e) {} }
   else if (qs.sheet === 'index') { ui.index = {}; openSheet('index', {}, true); loadIndex(qs.index || ''); }

@@ -123,14 +123,14 @@ document.getElementById('f').onload=async()=>{
   ok(!!q('.inhold')&&!q('[data-c="stock-add"]'),'holding shows "In your portfolio" instead of the add button');
   // watchlist toggle: optimistic, persists in state, survives a poll
   const wb=()=>q('#st-act .wbtn');
-  ok(/Add to watchlist/.test(wb().textContent),'button starts as "Add to watchlist"');
-  click('#st-act .wbtn');ok(/In watchlist ✓/.test(wb().textContent)&&wb().disabled,'toggle is optimistic and locked while in flight');
-  await sleep(800);ok(st().myWatch.some(x=>x.sym==='TATAMOTORS'),'myWatch now contains TATAMOTORS');ok(!wb().disabled&&/In watchlist ✓/.test(wb().textContent),'button settled as "In watchlist ✓"');
+  ok(/^\s*Watchlist$/.test(wb().textContent.trim()),'button starts as "Watchlist"');
+  click('#st-act .wbtn');ok(/In watchlist/.test(wb().textContent)&&wb().disabled,'toggle is optimistic and locked while in flight');
+  await sleep(800);ok(st().myWatch.some(x=>x.sym==='TATAMOTORS'),'myWatch now contains TATAMOTORS');ok(!wb().disabled&&/In watchlist/.test(wb().textContent),'button settled as "In watchlist"');
   const bodyEl=q('#st-body');bodyEl.__mark=1;q('#st-scroll').scrollTop=600;const sy=q('#st-scroll').scrollTop;
   w.onStateChanged();await sleep(150);
   ok(q('#st-body')===bodyEl&&bodyEl.__mark===1,'a state poll does not re-render the open stock page');
   ok(Math.abs(q('#st-scroll').scrollTop-sy)<3&&sy>300,'scroll position kept across the poll: '+q('#st-scroll').scrollTop);
-  ok(/In watchlist ✓/.test(wb().textContent)&&st().myWatch.some(x=>x.sym==='TATAMOTORS'),'toggle state survives the poll');
+  ok(/In watchlist/.test(wb().textContent)&&st().myWatch.some(x=>x.sym==='TATAMOTORS'),'toggle state survives the poll');
   // range chips
   q('#st-scroll').scrollTop=0;const nb0=qa('#st-chart svg.chart rect.bu, #st-chart svg.chart rect.bd').length;const before=log.length;
   click('.rchip[data-id="260"]');
@@ -158,8 +158,8 @@ document.getElementById('f').onload=async()=>{
   const ni=calls.filter(c=>c==='stockInfo').length;click('[data-c="stock-retry"]');ok(!!q('#st-body .skel')&&calls.filter(c=>c==='stockInfo').length===ni+1,'Retry re-requests and shows a skeleton');await sleep(900);ok(/No price data/.test(q('#st-body').textContent),'still failing -> error again');
   hist();await sleep(150);hist();await sleep(150);
   click('.topbar [data-c="search"]');typeQ('FAILWATCH');await sleep(450);click('[data-c="lookup"][data-id="FAILWATCH"]');await sleep(900);
-  click('#st-act .wbtn');ok(/In watchlist ✓/.test(wb().textContent),'optimistic flip for a doomed add');await sleep(800);
-  ok(/Add to watchlist/.test(wb().textContent)&&!st().myWatch.some(x=>x.sym==='FAILWATCH')&&/full/.test(toasts()),'failed add rolls back the toggle and shows the error: '+toasts().slice(0,80));
+  click('#st-act .wbtn');ok(/In watchlist/.test(wb().textContent),'optimistic flip for a doomed add');await sleep(800);
+  ok(/^\s*Watchlist$/.test(wb().textContent.trim())&&!st().myWatch.some(x=>x.sym==='FAILWATCH')&&/full/.test(toasts()),'failed add rolls back the toggle and shows the error: '+toasts().slice(0,80));
   click('#st-head [data-c="sheet-close"]');await sleep(150);hist();await sleep(150);ok(q('#sheet-root').hidden,'sheets all closed');
   // every symbol tap opens the stock page
   const tapOpen=async(sel,sym,what)=>{const e=q(sel);if(!e){ok(false,what+': '+sel+' missing');return;}e.click();await sleep(150);ok(stockOpen()&&q('#st-head').textContent.indexOf(sym)>=0,what+' opens the stock page for '+sym);hist();await sleep(150);};

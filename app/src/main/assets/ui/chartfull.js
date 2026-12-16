@@ -11,7 +11,7 @@
   if (!CM) return;
 
   /* Kite palette. Overridable from CSS (--chart-up / --chart-dn / --chart-acc on the stage, see chart.css); the canvas background follows the stage's own background (var(--bg)). */
-  var COL = { bg: '#101113', grid: 'rgba(255,255,255,.045)', axis: '#737880', text: '#dfe1e4', up: '#4caf50', dn: '#e5534b', line: '#4184f3', cross: '#8d939c', panel: 'rgba(16,17,19,.94)', acc: '#4184f3', tag: '#34373d' };
+  var COL = { bg: '#101113', grid: 'rgba(255,255,255,.03)', axis: '#666b72', text: '#dfe1e4', up: '#4caf50', dn: '#e5534b', line: '#4184f3', cross: '#8d939c', panel: 'rgba(16,17,19,.94)', acc: '#4184f3', tag: '#34373d' };
   var EMA_COL = { 10: '#E5B04C', 20: '#F08A5D', 50: '#6BA6FF', 100: '#4DC4D8', 200: '#B48CF2' };
   var EMA_KEYS = [200, 100, 50, 20, 10];                      // draw order: slowest first
   var LV = {
@@ -230,14 +230,14 @@
       var Y = function (p) { return pt + (mx - p) / (mx - mn) * ph; };
 
       /* grid + price axis */
-      var tk = CM.niceTicks(mn, mx, Math.max(3, Math.min(6, Math.round(ph / 100))));
+      var tk = CM.niceTicks(mn, mx, Math.max(3, Math.min(5, Math.round(ph / 130))));
       ctx.lineWidth = 1; ctx.strokeStyle = COL.grid; ctx.beginPath();
       for (i = 0; i < tk.ticks.length; i++) { var gy = Math.round(Y(tk.ticks[i])) + 0.5; ctx.moveTo(G.l, gy); ctx.lineTo(G.r, gy); }
       ctx.stroke();
-      var axFont = '500 10.5px ' + FONT;
+      var axFont = '400 10px ' + FONT;
       for (i = 0; i < tk.ticks.length; i++) text(CM.fmtTick(tk.ticks[i], tk.step), G.r + 6, Y(tk.ticks[i]) + 4, COL.axis, axFont, 'left');
       /* date axis */
-      var dt = st.dRaw ? CM.dateTicks(st.dRaw, v, n, G.w, 46, st.meta) : [];
+      var dt = st.dRaw ? CM.dateTicks(st.dRaw, v, n, G.w, 64, st.meta) : [];
       var tg0 = -1, tg1 = -1;      /* the crosshair's date tag covers the axis: skip the labels under it */
       if (st.cross >= 0 && st.cross < n) {
         ctx.font = '600 11px ' + FONT;

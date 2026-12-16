@@ -199,6 +199,43 @@ class AndroidPlatform(context: Context) : Platform {
 
     private fun lockFor(name: String): Any = fileLocks.getOrPut(name) { Any() }
 
+    // ------------------------------------------------------------ encrypted secrets (Android Keystore AES-GCM)
+    private val secLock = Any()
+    private fun secKey(): javax.crypto.SecretKey {
+        val ks = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (ks.getKey(SEC_ALIAS, null) as? javax.crypto.SecretKey)?.let { return it }
+        val g = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        g.init(android.security.keystore.KeyGenParameterSpec.Builder(SEC_ALIAS,
+            android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256).build())
+        return g.generateKey()
+    }
+    private fun secPrefs() = ctx.getSharedPreferences("secure_store", android.content.Context.MODE_PRIVATE)
+
+    override fun secureAvailable(): Boolean = try { secKey(); true } catch (t: Throwable) { false }
+
+    override fun secureRead(name: String): String? = try {
+        synchronized(secLock) {
+            val v = secPrefs().getString(name, null) ?: return null
+            val raw = android.util.Base64.decode(v, android.util.Base64.NO_WRAP)
+            val c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+            c.init(javax.crypto.Cipher.DECRYPT_MODE, secKey(), javax.crypto.spec.GCMParameterSpec(128, raw, 0, 12))
+            String(c.doFinal(raw, 12, raw.size - 12), Charsets.UTF_8)
+        }
+    } catch (t: Throwable) { safeLog("secure read failed"); null }
+
+    override fun secureWrite(name: String, text: String?): Boolean = try {
+        synchronized(secLock) {
+            if (text == null) { secPrefs().edit().remove(name).commit(); return true }
+            val c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+            c.init(javax.crypto.Cipher.ENCRYPT_MODE, secKey())
+            val out = c.iv + c.doFinal(text.toByteArray(Charsets.UTF_8))
+            secPrefs().edit().putString(name, android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP)).commit()
+        }
+    } catch (t: Throwable) { safeLog("secure write failed"); false }
+
     override fun read(name: String): String? {
         return try {
             val safe = safeName(name)
@@ -318,6 +355,7 @@ class AndroidPlatform(context: Context) : Platform {
     }
 
     companion object {
+        const val SEC_ALIAS = "swingedge_secrets"
         const val CH_BUY = "buy"
         const val CH_SELL = "sell"
         const val CH_BRIEF = "brief"

@@ -60,6 +60,7 @@ class OptionWatchService : Service() {
             if (!inWindow(now)) { stopSelf(); return }
             val app = application as App
             val fast = try { app.swing.fnoActive() } catch (t: Throwable) { false }
+            try { app.swing.brokerAutoStep() } catch (t: Throwable) { Log.w(App.TAG, "broker auto-login") }
             try { app.swing.fnoBackground() } catch (t: Throwable) { Log.w(App.TAG, "fno check", t) }
             if (now - lastOpt >= PERIOD_MS - 1000) { lastOpt = now; try { app.swing.optionsQuick() } catch (t: Throwable) { Log.w(App.TAG, "options check", t) }; try { app.swing.fnoLabStep() } catch (t: Throwable) { Log.w(App.TAG, "fno lab", t) } }
             handler?.postDelayed(this, if (fast) FAST_MS else PERIOD_MS)

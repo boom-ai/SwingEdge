@@ -105,7 +105,7 @@
   window.onStateChanged = function () { try { pull(); } catch (e) { /* ignore */ } };
 
   /* ---------- actions ---------- */
-  var LONG = { scanNow: 1, runBacktest: 1, replayTrack: 1 };
+  var LONG = { scanNow: 1, runBacktest: 1, replayTrack: 1, brokerAutoSave: 1 };
   var DONE = {
     scanNow: 'Scan finished', runBacktest: 'Re-test finished', addHolding: 'Holding added', removeHolding: 'Holding removed',
     takeTrade: 'Trade saved. Follow-ups are on.', skipSignal: 'Skipped', closeTrade: 'Trade closed', saveSettings: 'Settings saved', clearFeed: 'Alerts cleared',
@@ -176,6 +176,10 @@
       if (name === 'ratingsFno') { if (ok) { ui.ratFno = res; if (sheet && sheet.kind === 'fno') paintSheet(true); } return; }
       if (name === 'ratingOf') { var stR = ui.stock; if (ok && stR && String(res.sym || '').toUpperCase() === stR.sym) { stR.rating = res; paintStock(['verdict', 'body']); } return; }
       if (name === 'brokerStatus') { if (ok) { ui.broker = res; if (sheet && (sheet.kind === 'settings' || sheet.kind === 'broker') && !sheet.waiting) { var bb = document.getElementById('brokerbox'); if (sheet.kind === 'settings') { try { var sb = elSheet.querySelector('.sb'), y = sb ? sb.scrollTop : 0; paintSheet(true); if (sb) elSheet.querySelector('.sb').scrollTop = y; } catch (e) {} } } } return; }
+      if (name === 'brokerAutoSave' || name === 'brokerAutoClear') { clearPending(name, true);
+        if (!ok) { if (sheet && sheet.kind === 'broker') sheetIdle(err || 'Could not log in'); else toast(err || 'Could not log in', 'err'); brokerStatus(); return; }
+        ui.broker = res; toast(res.message || 'Done', 'ok'); if (sheet && sheet.kind === 'broker') closeSheet(); brokerStatus();
+        if (name === 'brokerAutoSave') act('brokerSync', {}, 'brokerSync'); return; }
       if (name === 'brokerConnect') { clearPending('brokerConnect', true);
         if (!ok) { sheetIdle(err || 'Could not connect'); return; }
         if (res.needsOtp) { ui.broker = ui.broker || {}; ui.broker.otpPending = true; if (sheet) sheet.waiting = null; paintSheet(true); return; }
@@ -393,6 +397,10 @@
     } else if (k === 'clearfeed') {
       sheetBusy('clearFeed');
       act('clearFeed', {}, 'clearFeed');
+    } else if (k === 'broker' && ui.brokerManual !== true && !(ui.broker && ui.broker.otpPending)) {
+      var aid = val('clientId').trim(), apw = val('password'), akey = val('apiKey').trim(), asec = val('secret').trim();
+      if (!check([['clientId', aid.length > 1, 'Your m.Stock client ID'], ['password', apw.length > 0, 'Your m.Stock password'], ['apiKey', akey.length > 5, 'Paste your API key'], ['secret', asec.replace(/\s/g, '').length >= 16, 'Paste the TOTP setup key']])) return;
+      sheetBusy('brokerAutoSave'); act('brokerAutoSave', { clientId: aid, password: apw, apiKey: akey, secret: asec }, 'brokerAutoSave');
     } else if (k === 'broker') {
       if (ui.broker && ui.broker.otpPending) {
         var otp = val('otp').trim(); if (!check([['otp', /^\d{4,8}$/.test(otp), 'Enter the OTP from the SMS']])) return;
@@ -1194,7 +1202,10 @@
       case 'jump': setTab(ui.tab, id); break;
       case 'strategies': setTab('alerts', 'strategies'); break;
       case 'settings': openSheet('settings'); brokerStatus(); break;
-      case 'broker-open': openSheet('broker', {}, true); break;
+      case 'broker-open': ui.brokerManual = false; openSheet('broker', {}, true); break;
+      case 'broker-manual': ui.brokerManual = true; paintSheet(true); break;
+      case 'broker-auto-off': act('brokerAutoClear', {}, 'brokerAutoClear'); break;
+      case 'broker-auto-now': act('brokerSync', {}, 'brokerSync'); break;
       case 'broker-sync': act('brokerSync', {}, 'brokerSync'); break;
       case 'broker-disc': act('brokerDisconnect', {}, 'brokerDisconnect'); break;
       case 'toggle': if (ui.expanded[id]) delete ui.expanded[id]; else ui.expanded[id] = 1; render(true); break;

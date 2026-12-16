@@ -1445,6 +1445,15 @@ class SwingApp(private val p: Platform) {
                 return ok("added" to added, "updated" to updated, "skipped" to res.skipped)
             }
             "brokerConnect" -> return brokerConnect(a)
+            "brokerAutoSave" -> {
+                val e = brokerAuto.save(a.str("clientId"), a.str("password"), a.str("apiKey"), a.str("secret"), now)
+                if (e.isNotEmpty()) return err(e)
+                return LinkedHashMap(brokerStatus()).also { it["ok"] = true; it["message"] = "Auto-login is on. SwingEdge logs in to m.Stock by itself every day." }
+            }
+            "brokerAutoClear" -> {
+                brokerAuto.clear()
+                return LinkedHashMap(brokerStatus()).also { it["ok"] = true; it["message"] = "Auto-login is off and the saved details are deleted from this phone." }
+            }
             "brokerDisconnect" -> {
                 broker.disconnect(a.bool("forget"))
                 return LinkedHashMap(brokerStatus()).also { it["ok"] = true }
@@ -2167,6 +2176,11 @@ class SwingApp(private val p: Platform) {
     // =========================================================================================== broker (mStock, read-only)
 
     private val broker = MStock(p)
+    /** daily auto-login with the TOTP setup key (Totp.kt) */
+    private val brokerAuto = MStockAuto(p, broker)
+
+    /** Background loop, every minute: logs in to m.Stock when auto-login is on and there is no valid session. */
+    fun brokerAutoStep() { try { brokerAuto.ensure(now()) } catch (t: Throwable) {} }
 
     private fun r2(x: Double) = Math.round(x * 100.0) / 100.0
     private fun quoteMap(q: MStock.BQuote, now: Long): Map<String, Any?> {
@@ -2184,6 +2198,7 @@ class SwingApp(private val p: Platform) {
         val s = syncInfo()
         m["lastSync"] = if (s.isEmpty()) null else s.filterKeys { it != "syms" }
         m["prices"] = prices.summary()
+        m["auto"] = brokerAuto.status()
         return m
     }
 
@@ -2199,6 +2214,7 @@ class SwingApp(private val p: Platform) {
 
     /** Args: syms (up to 200). Live price, day open/high/low and previous close straight from the broker. */
     private fun brokerQuotes(a: Map<String, Any?>): Map<String, Any?> {
+        brokerAuto.ensure(now())
         val syms = (a["syms"] as? List<*>).orEmpty().mapNotNull { (it as? String)?.trim()?.uppercase() }.filter { it.matches(Regex("[A-Z0-9&\\-]{1,25}")) }.distinct().take(MStock.MAX_TOTAL)
         val now = now()
         val t0 = prices.begin()
@@ -2216,6 +2232,7 @@ class SwingApp(private val p: Platform) {
 
     /** Pulls holdings (into the app's holdings), positions and funds. Broker-synced holdings that were sold are removed; manual ones stay. */
     private fun brokerSync(now: Long, day: Int): Map<String, Any?> {
+        brokerAuto.ensure(now)
         if (!broker.connected()) return err(if (broker.sessionExpired()) "Your mStock session ended at midnight. Connect again to refresh it." else "Connect your mStock account first.")
         setBusy("Reading your mStock account…", 10)
         val h = broker.holdings()

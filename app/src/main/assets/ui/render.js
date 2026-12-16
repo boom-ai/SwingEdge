@@ -2906,8 +2906,13 @@
   }
   function brokerRow(ui) {
     var b = O(ui.broker);
-    if (b.connected === true) return '<div class="brow"><div><b>m.Stock (Mirae Asset)</b><span class="mut">Connected' + (T(b.clientCode) ? ' · ' + esc(T(b.clientCode)) : '') + (N(b.lastSync) ? ' · synced ' + hm(b.lastSync) : '') + '</span></div></div>' +
-      '<div class="btns">' + btn('broker-sync', null, 'Sync holdings', 'sm', { busy: pend(ui, 'brokerSync') }) + btn('broker-disc', null, 'Disconnect', 'sm ghost', {}) + '</div>';
+    var au = O(b.auto), aon = au.on === true;
+    var autoLine = aon ? 'Auto-login on' + (N(au.lastOkAt) ? ' · logged in ' + hm(au.lastOkAt) : '') : '';
+    if (aon && T(au.lastError) && b.connected !== true) autoLine = 'Auto-login failed: ' + T(au.lastError);
+    if (b.connected === true) return '<div class="brow"><div><b>m.Stock (Mirae Asset)</b><span class="mut">Connected' + (T(b.clientCode) ? ' · ' + esc(T(b.clientCode)) : '') + (N(b.lastSync) ? ' · synced ' + hm(b.lastSync) : '') + (autoLine ? ' · ' + esc(autoLine) : '') + '</span></div></div>' +
+      '<div class="btns">' + btn('broker-sync', null, 'Sync holdings', 'sm', { busy: pend(ui, 'brokerSync') }) + (aon ? btn('broker-auto-off', null, 'Turn off auto-login', 'sm ghost', {}) : btn('broker-open', null, 'Set up auto-login', 'sm ghost', {})) + btn('broker-disc', null, 'Disconnect', 'sm ghost', {}) + '</div>';
+    if (aon) return '<div class="brow"><div><b>m.Stock (Mirae Asset)</b><span class="mut' + (T(au.lastError) ? ' down' : '') + '">' + esc(autoLine || 'Auto-login on · logging in…') + '</span></div></div>' +
+      '<div class="btns">' + btn('broker-auto-now', null, 'Log in now', 'sm', { busy: pend(ui, 'brokerAutoSave') }) + btn('broker-open', null, 'Change details', 'sm ghost', {}) + btn('broker-auto-off', null, 'Turn off', 'sm ghost', {}) + '</div>';
     return '<div class="brow"><div><b>m.Stock (Mirae Asset)</b><span class="mut">' + (T(b.message) ? esc(T(b.message)) : 'Not connected. Syncs your holdings, positions, funds and gives live prices.') + '</span></div></div>' +
       '<div class="btns">' + btn('broker-open', null, b.otpPending ? 'Enter OTP' : 'Connect', 'sm', {}) + '</div>';
   }
@@ -2921,6 +2926,14 @@
     var b = O(ui.broker);
     if (b.otpPending === true) return shell('Enter the OTP', '<p class="lead">m.Stock sent an OTP to your phone by SMS.</p>' + field('otp', 'OTP', '', { mode: 'numeric', max: 8, enter: 'done' }) + '<div class="formerr" id="formerr" hidden></div>',
       btn('sheet-close', null, 'Cancel', 'ghost') + btn('submit', null, 'Connect', 'pri'));
+    if (ui.brokerManual !== true) return shell('m.Stock auto-login', '<p class="lead">Log in once here; after that SwingEdge logs in to m.Stock by itself every day, using a code it makes on this phone from your TOTP setup key — the same as SwingEdge Pro. Everything is stored encrypted on this phone (Android Keystore) and sent only to m.Stock.</p>' +
+      field('clientId', 'Client ID', T(b.clientCode), { mode: 'text', max: 30, ph: 'Your m.Stock login ID' }) +
+      field('password', 'Password', '', { mode: 'text', max: 64, secret: true, ph: 'Your m.Stock password' }) +
+      field('apiKey', 'API key', '', { mode: 'text', secret: true, max: 120, ph: 'trade.mstock.com → Trading APIs' }) +
+      field('secret', 'TOTP setup key', '', { mode: 'text', secret: true, max: 300, ph: 'The key (or otpauth:// link) from your authenticator setup', enter: 'done' }) +
+      '<p class="hint">Turn on TOTP for your m.Stock login first; the setup key is shown when you add m.Stock to an authenticator app.</p>' +
+      '<div class="formerr" id="formerr" hidden></div><p><button type="button" class="linkbtn" data-c="broker-manual">Log in once with a code instead</button></p>',
+      btn('sheet-close', null, 'Cancel', 'ghost') + btn('submit', null, 'Save and log in', 'pri'));
     return shell('Connect m.Stock', '<p class="lead">Get your API key at trade.mstock.com → Key Products → Trading APIs. With an authenticator (TOTP) set up there, the API key and the 6-digit code are all you need. Sessions end at midnight, so you log in once a day.</p>' +
       field('apiKey', 'API key', '', { mode: 'text', secret: true, ph: b.apiKeySaved ? 'Saved (leave blank to keep)' : 'Paste your API key', max: 120 }) +
       field('totp', 'Authenticator code (recommended)', '', { mode: 'numeric', max: 8, ph: '6 digits from your authenticator app', enter: 'done' }) +

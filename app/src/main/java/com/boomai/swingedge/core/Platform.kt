@@ -18,6 +18,16 @@ interface Platform {
     fun read(name: String): String?
     /** Atomically write a small private text file. */
     fun write(name: String, text: String)
+    /**
+     * Encrypted secret store (Android: AES-GCM with a key held in the Android Keystore). [text] null removes the entry.
+     * Returns false when the secret could not be stored securely. The default keeps secrets in memory only (tests / desktop).
+     */
+    fun secureRead(name: String): String? = MemSecrets.m[name]
+    fun secureWrite(name: String, text: String?): Boolean { if (text == null) MemSecrets.m.remove(name) else MemSecrets.m[name] = text; return true }
+    /** true when [secureWrite] persists encrypted across restarts */
+    fun secureAvailable(): Boolean = false
+    /** Blocking pause (background threads only). */
+    fun sleepMs(ms: Long) { try { Thread.sleep(ms.coerceIn(0, 40_000)) } catch (t: InterruptedException) {} }
     /** Post a phone notification. channel is one of "buy", "sell", "brief". */
     fun notify(channel: String, id: Int, title: String, body: String)
     /** Read a bundled asset as text (e.g. "universe.csv"); null if missing. */
@@ -31,3 +41,6 @@ class HttpResp(val code: Int, val body: String)
 
 /** Marker for platforms (tests) where background work must run inline so results are deterministic. */
 interface SyncPlatform
+
+/** In-memory secret store used by the default [Platform.secureRead] / [Platform.secureWrite]. */
+object MemSecrets { val m = java.util.concurrent.ConcurrentHashMap<String, String>() }

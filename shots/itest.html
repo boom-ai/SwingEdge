@@ -192,7 +192,18 @@ document.getElementById('f').onload=async()=>{
   // broker: connect m.Stock via OTP, then sync
   {click('[data-c="settings"]');await sleep(300);ok(/m\.Stock/.test(q('#sheet-root').textContent),'Settings shows the m.Stock broker row');
    click('#sheet-root [data-c="broker-open"]');await sleep(150);
-   ok(q('#sheet-root input[name="password"]').type==='password','password field is masked');
+   // auto-login form is the default: client ID, password, API key, TOTP setup key, all masked except the ID
+   ok(!!q('#sheet-root input[name="secret"]')&&q('#sheet-root input[name="secret"]').type==='password'&&q('#sheet-root input[name="password"]').type==='password'&&q('#sheet-root input[name="apiKey"]').type==='password','auto-login form: secrets are masked');
+   click('#sheet-root [data-c="submit"]');await sleep(100);ok(!calls.includes('brokerAutoSave'),'empty auto-login form: nothing sent');
+   q('#sheet-root input[name="clientId"]').value='MA12345';q('#sheet-root input[name="password"]').value='wrong';q('#sheet-root input[name="apiKey"]').value='abcdefgh12';q('#sheet-root input[name="secret"]').value='GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+   click('#sheet-root [data-c="submit"]');await sleep(500);ok(/Invalid username/.test(q('#sheet-root').textContent),'wrong password: m.Stock error shown in the form');
+   q('#sheet-root input[name="password"]').value='right';click('#sheet-root [data-c="submit"]');await sleep(700);
+   ok(/Auto-login is on/.test(toasts()),'auto-login saved and logged in: '+toasts().slice(0,80));
+   click('[data-c="settings"]');await sleep(400);ok(/Auto-login on/.test(q('#sheet-root').textContent)&&!!q('#sheet-root [data-c="broker-auto-off"]'),'Settings shows auto-login on with a turn-off button');
+   click('#sheet-root [data-c="broker-auto-off"]');await sleep(300);ok(/deleted from this phone/.test(toasts()),'turning off deletes the saved details');
+   click('#sheet-root [data-c="broker-disc"]');await sleep(300);await closeAll();
+   click('[data-c="settings"]');await sleep(300);click('#sheet-root [data-c="broker-open"]');await sleep(150);click('#sheet-root [data-c="broker-manual"]');await sleep(100);
+   ok(q('#sheet-root input[name="password"]').type==='password','manual form: password field is masked');
    q('#sheet-root input[name="apiKey"]').value='abcdefgh12';q('#sheet-root input[name="clientCode"]').value='MA12345';q('#sheet-root input[name="password"]').value='x';
    click('#sheet-root [data-c="submit"]');await sleep(500);ok(!!q('#sheet-root input[name="otp"]'),'asks for the SMS OTP');
    q('#sheet-root input[name="otp"]').value='123456';click('#sheet-root [data-c="submit"]');await sleep(900);

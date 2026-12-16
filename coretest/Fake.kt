@@ -229,6 +229,12 @@ class FakePlatform : Platform, SyncPlatform {
     val served = HashMap<String, String>()
 
     override fun now(): Long = nowMs
+    /** sleeping advances the fake clock instantly */
+    override fun sleepMs(ms: Long) { nowMs += ms.coerceAtLeast(0) }
+    val secrets = HashMap<String, String>()
+    override fun secureRead(name: String): String? = secrets[name]
+    override fun secureWrite(name: String, text: String?): Boolean { if (text == null) secrets.remove(name) else secrets[name] = text; return true }
+    override fun secureAvailable(): Boolean = true
     val posted = java.util.Collections.synchronizedMap(HashMap<String, String>())
     override fun httpPost(url: String, body: String): String? { if (offline) return null; synchronized(this) { httpCalls++ }; return posted[url] }
     /** Broker (custom-header) requests: every call is recorded; the handler answers (null = network failure). */

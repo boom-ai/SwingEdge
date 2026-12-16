@@ -187,7 +187,8 @@ near(pv2.p, 111.6667, 1e-3, 'P'); near(pv2.bc, 110, 1e-9, 'CPR bottom = (H+L)/2'
 /* ---------- options / readout / robustness ---------- */
 {
   let o = CI.loadOpts();
-  ok(o.rsi === true && o.sr === true && o._panes.join() === 'rsi', 'defaults without storage: RSI pane + auto levels');
+  ok(Object.keys(CI.DEFAULTS).every(k => CI.DEFAULTS[k] === false) && !o.rsi && !o.sr && !o.darvas && o._panes.length === 0 && Object.keys(CI.inlineOpts()).every(k => CI.inlineOpts()[k] === false), 'defaults without storage: every study off');
+  o = CI.toggleOpt(o, 'rsi'); ok(o.rsi && o._panes.join() === 'rsi', 'RSI switches on with its pane');
   o = CI.toggleOpt(o, 'macd'); o = CI.toggleOpt(o, 'atr');
   ok(o.rsi === false && o.macd && o.atr && o._panes.join() === 'macd,atr', 'a third lower pane turns the oldest one off');
   o = CI.toggleOpt(o, 'macd'); ok(!o.macd && o._panes.join() === 'atr', 'turning a pane off frees its slot');

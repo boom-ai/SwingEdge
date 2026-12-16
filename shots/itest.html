@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><body><iframe id="f" width="390" height="844" src="file:///home/claude/SwingEdge/app/src/main/assets/ui/index.html?tab=today"></iframe><pre id="out">RUNNING</pre>
+<!doctype html><meta charset="utf-8"><body><iframe id="f" width="390" height="844" src="../app/src/main/assets/ui/index.html?tab=today"></iframe><pre id="out">RUNNING</pre>
 <script>
 const out=[];let fails=0;
 function ok(c,m){out.push((c?'ok   ':'FAIL ')+m);if(!c)fails++;}
@@ -523,17 +523,17 @@ document.getElementById('f').onload=async()=>{
   });
   await sect('upgraded label',async()=>{
     const f2=document.createElement('iframe');f2.width=390;f2.height=844;document.body.appendChild(f2);
-    await new Promise(r=>{f2.onload=r;f2.src='file:///home/claude/SwingEdge/app/src/main/assets/ui/index.html?track=upgraded&call=buy&sheet=stock&sym=POLYCAB';});
+    await new Promise(r=>{f2.onload=r;f2.src='../app/src/main/assets/ui/index.html?track=upgraded&call=buy&sheet=stock&sym=POLYCAB';});
     await sleep(2500);const d2=f2.contentDocument,p=d2.querySelector('#st-vcard .vpill');
     ok(!!p&&p.textContent.trim()==='BUY','upgraded: pill reads BUY: '+(p&&p.textContent));
     ok(/Live record/.test((d2.querySelector('#st-vcard .vevid b')||{}).textContent||''),'upgraded: evidence heading reads Live record');
     ok(!!d2.querySelector('#st-vcard .vtrk [data-c="track"]'),'upgraded: live line with link');
     const f3=document.createElement('iframe');f3.width=390;f3.height=844;document.body.appendChild(f3);
-    await new Promise(r=>{f3.onload=r;f3.src='file:///home/claude/SwingEdge/app/src/main/assets/ui/index.html?call=buy&sheet=stock&sym=POLYCAB';});
+    await new Promise(r=>{f3.onload=r;f3.src='../app/src/main/assets/ui/index.html?call=buy&sheet=stock&sym=POLYCAB';});
     await sleep(2500);const p3=f3.contentDocument.querySelector('#st-vcard .vpill');
     ok(!!p3&&/BUY CANDIDATE/.test(p3.textContent),'not upgraded: pill reads BUY CANDIDATE');
     const f4=document.createElement('iframe');f4.width=390;f4.height=844;document.body.appendChild(f4);
-    await new Promise(r=>{f4.onload=r;f4.src='file:///home/claude/SwingEdge/app/src/main/assets/ui/index.html?scenario=empty&sheet=track';});
+    await new Promise(r=>{f4.onload=r;f4.src='../app/src/main/assets/ui/index.html?scenario=empty&sheet=track';});
     await sleep(1500);const d4=f4.contentDocument;ok(!!d4.querySelector('.sheet .trkt')&&/no closed trades|No picks/.test(d4.querySelector('.sheet').textContent),'empty scenario: track sheet shows empty states');
     f2.remove();f3.remove();f4.remove();
   });

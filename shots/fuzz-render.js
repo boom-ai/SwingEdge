@@ -139,10 +139,19 @@ bases.forEach((b, i) => run(b.state, { tab: 'today', expanded: {}, pending: {}, 
   must('stock page', html, /Tata Motors Ltd/); must('stock page', html, /10 \/ 20 EMA/); must('stock page', html, /Technical checklist/); must('stock page', html, /Setups it matches/); must('stock page', html, /aria-label="Price chart with volume"/);
   must('stock page', html, /Add to watchlist/); must('stock page', html, /In your portfolio/);
   { const mo = { tab: 'markets', now: Date.now(), mk: { seg: 'overview', res: MK[0] } }, mh = SE.view(b.state, mo);
-    [/GIFT Nifty/, /Dollar index/, /US 10Y/, /bp</, /Above 200 DMA/, /FII today/, /mk-heat/, /KAYNES/, /Coming up/, /Headlines/, /href="https:\/\/news.google.com/].forEach(re => must('markets overview', mh, re));
+    [/GIFT Nifty/, /Dollar index/, /US 10Y/, /bp</, /class="mk-r mk-i/, /data-id="funds"/].forEach(re => must('markets indices', mh, re));
+    renders++; if (/mk-grid|mk-heat/.test(mh)) { fails++; console.log('FAIL markets indices still shows boxed grid / heatmap'); }
     must('markets breadth', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'breadth', res: MK[2], hl: 'lows' } })), /HINDZINC/);
+    must('markets breadth', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'breadth', res: MK[0] } })), /Above 200 DMA/);
+    must('markets fii', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'breadth', res: MK[0] } })), /FII today/);
     must('markets calendar', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'calendar', res: MK[3] } })), /Non-Farm Employment Change/);
+    must('markets movers', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'breadth', res: MK[0] } })), /KAYNES/); must('markets events', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'calendar', res: MK[0] } })), /Results/);
+    must('markets news', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'news', res: MK[0] } })), /href="https:\/\/news.google.com/);
+    must('markets heat', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'money', res: MK[0] } })), /mk-heat/);
     must('markets money', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'money', res: MK[1] } })), /Money flow/);
+    must('markets funds segment', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'funds', res: MK[0] }, funds: { res: mockReply('funds', {}) } })), /Best for 5\+ years/);
+    must('funds tab alias still renders', SE.view(b.state, Object.assign({}, mo, { tab: 'funds', funds: { res: mockReply('funds', {}) } })), /Best for 5\+ years/);
+    renders++; if ((SE.tabbar(b.state, mo).match(/data-c="tab"/g) || []).length !== 5 || /Funds/.test(SE.tabbar(b.state, mo))) { fails++; console.log('FAIL tab bar must have 5 tabs without Funds'); }
     const bad = SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'news', res: MK[5] } })); renders++; if (/javascript:/.test(bad)) { fails++; console.log('FAIL markets news javascript: link'); } }
   const hb = SE.sheet('stock', b.state, u, { id: 'RELIANCE' }); const ri = mockReply('stockInfo', { sym: 'RELIANCE' });
   const u3 = Object.assign({}, u, { stock: { sym: 'RELIANCE', info: ri, chart: t.chart, want: 260, range: 260 } });
@@ -154,7 +163,7 @@ bases.forEach((b, i) => run(b.state, { tab: 'today', expanded: {}, pending: {}, 
   must('trades targets', SE.view(b.state, Object.assign({}, u, { tab: 'trades' })), /My targets/); must('trades targets hit', SE.view(b.state, Object.assign({}, u, { tab: 'trades' })), /TARGET HIT|STOP HIT|Target reached|Stop reached/);
   must('today ideas', SE.view(b.state, Object.assign({}, u, { tab: 'today' })), /Best setups now/); must('setups ideas', SE.view(b.state, Object.assign({}, u, { tab: 'setups', sf: { type: 'leaders' } })), /Best setups now/); must('setups night', SE.view(b.state, Object.assign({}, u, { tab: 'setups', sf: { type: 'darvas', fno: true, price: 'gt1k' }, intraday: { ok: true, forLabel: 'Mon 30 Nov', rules: [{ id: 'darvas', status: 'TESTED+', name: 'Darvas' }], setups: [{ sym: 'X', rule: 'darvas', kind: 'swing', side: 'BUY', trigger: 1500, fno: true }, null, 'junk'] } })), /Darvas/);
   must('setups live scan', SE.view(b.state, Object.assign({}, u, { tab: 'setups' })), /Live scan[\s\S]*TATAMOTORS[\s\S]*52-week high breakout/);
-  must('today live line', SE.view(b.state, Object.assign({}, u, { tab: 'today', fullCards: false })), /Live scan: 3,412 stocks · 9 breakouts · 4 in buy zone/);
+  must('today live line', SE.view(b.state, Object.assign({}, u, { tab: 'today', fullCards: false, expanded: { 'more:today': 1 } })), /Live scan: 3,412 stocks · 9 breakouts · 4 in buy zone/);
   must('live scan reply rows', SE.liveScanView(b.state, Object.assign({}, u, { tab: 'setups', liveScan: mockReply('liveScan', {}) })), /data-c="stock" data-id="RELIANCE"[\s\S]*Target 1 hit/);
   must('live scan closed', SE.liveScanView({ liveScan: { mode: 'closed', total: 0 } }, { tab: 'setups' }), /Starts once the whole-market scan/);
   must('target sheet', SE.sheet('target', b.state, u3, { id: 'RELIANCE' }), /(Save|Update) target/);
@@ -175,7 +184,7 @@ bases.forEach((b, i) => run(b.state, { tab: 'today', expanded: {}, pending: {}, 
     must('new filter', SE.searchBody(b.state, Object.assign({}, u, { listMeta: LISTS[0], search: { q: '', filter: 'new', newList: NEWL.results } })), /listed /);
   }
   { const nu = Object.assign({}, u, { tab: 'today', fullCards: false, intraday: NIGHT, ntMore: true }), nh = SE.view(b.state, nu);
-    must('tomorrow card', nh, /class="card nt"/); must('tomorrow card', nh, /Tomorrow · (Mon|Tue|Wed|Thu|Fri) \d+ /); must('tomorrow rows', nh, /data-c="stock" data-id="TATAPOWER"/); must('tomorrow record', nh, /NR7 inside-day breakout/); must('tomorrow index', nh, /NIFTY<\/b> pivot/);
+    must('tomorrow card', nh, /class="card nt"/); must('tomorrow card', nh, /Tomorrow · (Mon|Tue|Wed|Thu|Fri) \d+ /); must('tomorrow rows', nh, /data-c="stock" data-id="TATAPOWER"/); must('tomorrow record', nh, /NR7 inside-day breakout/); must('tomorrow index levels moved to Setups', SE.view(b.state, Object.assign({}, nu, { tab: 'setups' })), /NIFTY<\/b> pivot/); renders++; if (/pivot/.test(nh)) { fails++; console.log('FAIL index levels must not show on Today'); }
     must('tomorrow detailed', SE.view(b.state, Object.assign({}, nu, { fullCards: true })), /class="card nt"/);
     renders++; if (/class="card nt"/.test(SE.view(b.state, Object.assign({}, nu, { intraday: NIGHT_NONE }))) || /class="card nt"/.test(SE.view(b.state, Object.assign({}, nu, { intraday: Object.assign({}, NIGHT, { stale: true }) })))) { fails++; console.log('FAIL tomorrow card shown without fresh data'); }
     for (let k = 0; k < 300; k++) check('intradayView', SE.intradayView(b.state, { intraday: mutate(NIGHT, 0), ntMore: pick([true, false, JUNK()]), expanded: pick([{}, { 'i:night': true }, JUNK()]) }), 'night' + k); }

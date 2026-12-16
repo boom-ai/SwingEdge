@@ -1113,6 +1113,50 @@
       '<b class="num">' + (has ? Math.round(s) : DASH) + '</b></span>';
   }
 
+  /* plain call for the stock page: { word, cls, note, lv: [[label, value, cls]] }; also feeds the summary card */
+  function simpleCall(S, ui) {
+    var st = O(O(ui).stock), info = O(st.info), c = O(info.call), lab = T(c.label).trim().toUpperCase(), sym = T(st.sym).trim();
+    var sx = T(sym).toUpperCase(), tr = openTrades(S).filter(function (t) { return T(t.sym).toUpperCase() === sx; })[0];
+    var hd = A(O(S).holdings).filter(function (x) { return T(x.sym).toUpperCase() === sx; })[0];
+    var sg = newSignals(S).filter(function (g) { return T(g.sym).toUpperCase() === sx; })[0];
+    var R = function (word, cls, note, lv) { return { word: word, cls: cls, note: note || '', lv: lv || [] }; };
+    if (tr) {
+      var tq = N(tr.qty) || 0;
+      if (tr.action === 'EXIT' || tr.action === 'TIME_EXIT') return R('Sell ' + tq, 'down', 'Sell all now.');
+      if (tr.action === 'BOOK_HALF') return R('Sell ' + Math.floor(tq / 2), 'down', 'Keep ' + (tq - Math.floor(tq / 2)) + '. New stop ' + pq(tr.entry));
+      return R('Hold', 'up', 'Sell by ' + dShort(addDays(tr.openedAt, N(tr.maxDays) || 6)), [['Target', pq(tr.t2 || tr.t1), 'up'], ['Stop', pq(tr.sl), 'down']]);
+    }
+    if (hd && (hd.verdict === 'SELL' || hd.verdict === 'TRIM')) { var hq = N(hd.qty) || 0; return R('Sell ' + (hd.verdict === 'TRIM' ? Math.floor(hq / 2) : hq), 'down', hd.verdict === 'TRIM' ? 'Sell half.' : 'Sell all.'); }
+    if (sg) return R('Buy', 'up', 'Qty ' + (N(sg.qty) || 0) + ' · hold ' + (N(sg.holdDays) || 6) + ' days', [['Entry ≤', pq(sg.entryMax || sg.entry)], ['Target', pq(sg.t2 || sg.t1), 'up'], ['Stop', pq(sg.sl), 'down']]);
+    if (hd) return R('Hold', 'up', 'Keep it.');
+    if (!CALLS[lab]) return R('No call', 'neutral', '');
+    if (lab === 'BUY' && S && S.marketGate === false) return R('Wait', 'neutral', 'No new buys: market is below its 200-day average.');
+    if (lab === 'BUY') return R('Buy', 'up', 'Hold up to 120 days', [['Entry ≤', pq(c.entryHigh)], ['Target', pq(c.t2 || c.t1), 'up'], ['Stop', pq(c.stop) + '↑', 'down']]);
+    return R(lab === 'AVOID' ? 'Avoid' : lab === 'NA' ? 'No call' : 'Wait', 'neutral', lab === 'AVOID' ? 'Don’t buy. Sell if you hold it.' : lab === 'NA' ? 'No call for this stock.' : 'Don’t buy yet.');
+  }
+  function firstSentence(t) {
+    t = T(t).replace(/\s+/g, ' ').trim(); if (!t) return '';
+    var m = t.match(/^.*?[.!?](?=\s|$)/);
+    return m ? m[0] : t;
+  }
+  function stockSummary(S, ui) {
+    var st = O(O(ui).stock), d = st.info;
+    if (!isObj(d)) return '';
+    var sc = simpleCall(S, ui), c = O(d.call);
+    var sent = firstSentence(c.headline) || firstSentence(d.summary);
+    var r = O(st.rating), rt = '';
+    if (r.ok === true && r.none !== true) {
+      rt = r.rated === true ? '<span class="stk-rate ' + ratTone(r.rating) + '"><span>Factor rating</span><b class="num">' + (N(r.rating) === null ? DASH : Math.round(N(r.rating))) + '</b>' +
+        (N(r.rank) ? '<span class="num">· #' + grp(String(N(r.rank))) + ' of ' + grp(String(N(r.of) || 0)) + '</span>' : '') + '</span>'
+        : '<span class="stk-rate mut"><span>Factor rating</span><b>Not rated</b></span>';
+    }
+    return '<section class="stk-sum" id="st-sumcard" aria-label="Summary"><div class="ss-top"><b class="ss-w ' + sc.cls + '">' + esc(sc.word) + '</b>' +
+      (sc.lv.length ? '' : (sc.note ? '<span class="ss-n">' + esc(sc.note) + '</span>' : '')) + '</div>' +
+      (sent ? '<p class="ss-s">' + esc(sent) + '</p>' : '') +
+      (sc.lv.length ? '<div class="ss-lv">' + sc.lv.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b class="num ' + (x[2] || '') + '">' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' + (sc.note ? '<p class="ss-nt">' + esc(sc.note) + '</p>' : '') : '') +
+      rt + '</section>';
+  }
+
   /* ---------- buy verdict card ---------- */
   var CALLS = { BUY: { cls: 'buy', rail: 'k-buy', icon: 'up' }, WAIT: { cls: 'wait', rail: 'k-trim', icon: 'clock' }, AVOID: { cls: 'avoid', rail: 'k-sell', icon: 'x' }, NA: { cls: 'na', rail: 'k-info', icon: 'info' } };
   var CAVEAT = 'Rule-based and tested on past data. Losses happen; the stop limits them, it does not remove them.';
@@ -1152,24 +1196,9 @@
     var ltp = N(info.ltp), sym = T(st.sym).trim();
     var hz = N(c.horizonDays) > 0 ? N(c.horizonDays) : (N(O(c.hist).horizonDays) > 0 ? N(O(c.hist).horizonDays) : 0);
     if (O(ui).fullCards !== true) {
-      var sx = T(sym).toUpperCase(), tr = openTrades(S).filter(function (t) { return T(t.sym).toUpperCase() === sx; })[0];
-      var hd = A(S.holdings).filter(function (x) { return T(x.sym).toUpperCase() === sx; })[0];
-      var sg = newSignals(S).filter(function (g) { return T(g.sym).toUpperCase() === sx; })[0];
-      var strip = function (word, cls3, inner) { return '<section class="card vd vsim" id="st-vcard"><span class="vbig ' + cls3 + '">' + word + '</span><div class="vsimple">' + inner + '</div></section>'; };
-      if (tr) {
-        var tq = N(tr.qty) || 0;
-        if (tr.action === 'EXIT' || tr.action === 'TIME_EXIT') return strip('SELL ' + tq, 'down', '<span>Sell all now.</span>');
-        if (tr.action === 'BOOK_HALF') return strip('SELL ' + Math.floor(tq / 2), 'down', '<span>Keep ' + (tq - Math.floor(tq / 2)) + '. New stop <b>' + pq(tr.entry) + '</b></span>');
-        return strip('HOLD', 'up', '<span>Sell by <b>' + dShort(addDays(tr.openedAt, N(tr.maxDays) || 6)) + '</b></span><span class="up">Target <b>' + pq(tr.t2 || tr.t1) + '</b></span><span class="down">Stop <b>' + pq(tr.sl) + '</b></span>');
-      }
-      if (hd && (hd.verdict === 'SELL' || hd.verdict === 'TRIM')) { var hq = N(hd.qty) || 0; return strip('SELL ' + (hd.verdict === 'TRIM' ? Math.floor(hq / 2) : hq), 'down', '<span>' + (hd.verdict === 'TRIM' ? 'Sell half.' : 'Sell all.') + '</span>'); }
-      if (sg) return strip('BUY', 'up', '<span>Buy ≤ <b>' + pq(sg.entryMax || sg.entry) + '</b></span><span>Qty <b>' + (N(sg.qty) || 0) + '</b></span><span>Hold <b>' + (N(sg.holdDays) || 6) + ' days</b></span><span class="up">Target <b>' + pq(sg.t2 || sg.t1) + '</b></span><span class="down">Stop <b>' + pq(sg.sl) + '</b></span>');
-      if (hd) return strip('HOLD', 'up', '<span>Keep it.</span>');
-      if (lab === 'BUY' && S && S.marketGate === false) return strip('WAIT', 'neutral', '<span>No new buys: market is below its 200-day average.</span>');
-      var buy = lab === 'BUY', cls2 = buy ? 'up' : lab === 'AVOID' ? 'down' : 'neutral';
-      var line = buy ? '<div class="vsimple"><span>Buy ≤ <b>' + pq(c.entryHigh) + '</b></span><span>Hold <b>up to 120 days</b></span><span class="up">Target <b>' + pq(c.t2 || c.t1) + '</b></span><span class="down">Stop <b>' + pq(c.stop) + '↑</b></span></div>'
-        : '<div class="vsimple"><span>' + (lab === 'AVOID' ? 'Don’t buy. Sell if you hold it.' : lab === 'NA' ? 'No call for this stock.' : 'Don’t buy yet.') + '</span></div>';
-      return '<section class="card vd vsim" id="st-vcard"><span class="vbig ' + cls2 + '">' + (buy ? 'BUY' : lab === 'AVOID' ? 'AVOID' : lab === 'NA' ? 'NO CALL' : 'WAIT') + '</span>' + line + '</section>';
+      var sc = simpleCall(S, ui);
+      var inner = (sc.note ? '<span>' + esc(sc.note) + '</span>' : '') + sc.lv.map(function (x) { return '<span class="' + (x[2] || '') + '">' + esc(x[0]) + ' <b>' + esc(x[1]) + '</b></span>'; }).join('');
+      return '<section class="card vd vsim" id="st-vcard"><span class="vbig ' + sc.cls + '">' + esc(sc.word) + '</span><div class="vsimple">' + inner + '</div></section>';
     }
     var head = T(c.headline).trim(), reasons = texts(c.reasons).slice(0, 8);
     var pillText = lab === 'BUY' && c.proven !== true ? 'BUY CANDIDATE' : lab === 'NA' ? 'NOT RATED' : lab;
@@ -2263,13 +2292,13 @@
       (held ? '<div class="inhold">' + ic('check') + 'In your portfolio</div>' : btn('stock-add', sym, 'Add to holdings', 'grow', { icon: 'portfolio' })) +
       targetButton(S, ui, sym) + '</div>';
   }
-  function stockChartPart(ui) {
+  function stockChartPart(ui, which) {
     var st = O(ui.stock), info = O(st.info), on = emaOn(ui), res = isObj(st.chart) ? st.chart : null;
     var want = N(st.want) || 130, loading = N(st.inflight) > 0;
     if (!res && T(st.err).trim() && !isObj(st.info)) return '';
     var NL = isObj(info.listing), nb = N(O(info.listing).bars) || N(info.bars) || 0;
     var rl = !NL ? RANGES : nb > 130 ? [[130, '6M'], [500, 'Since listing']] : [[500, 'Since listing']];
-    var chips = '<div class="rng"><span class="rl">Price</span><span class="rc" role="group" aria-label="Chart range">' + rl.map(function (r) {
+    var chips = '<div class="rng"><span class="rl">Chart</span><span class="rc" role="group" aria-label="Chart range">' + rl.map(function (r) {
       var on = want === r[0] || (NL && nb <= 130);
       return '<button type="button" class="rchip' + (on ? ' on' : '') + '" data-c="range" data-id="' + r[0] + '" aria-pressed="' + on + '"><span>' + r[1] + '</span></button>';
     }).join('') + '</span></div>';
@@ -2290,8 +2319,9 @@
         '<span class="el"><i></i>EMA ' + k + '</span><span class="ev num">' + emaNum(v) + '</span></button>';
     }).join('');
     var legend = lvls.length ? '<div class="clg">' + lvls.map(function (x) { return '<span class="' + (x.k === 'stop' ? 'lstop' : x.k === 'sup' ? 'lsup' : 'lres') + '"><i></i>' + esc(x.t) + '</span>'; }).join('') + '</div>' : '';
-    return chips + (res ? '<div class="cro" id="st-cro" aria-live="off">' + croHtml(null) + '</div>' : '') + '<div class="cwrap' + (loading && res ? ' loading' : '') + (res ? ' live' : '') + '">' + body + (loading && res ? '<div class="cov"><span class="spin"></span>Loading</div>' : '') + '</div>' +
-      '<div class="elg" role="group" aria-label="Moving averages">' + ema + '</div>' + (cx && res ? inlineIndChips(cx, xa) : '') + legend;
+    var chartHtml = chips + (res ? '<div class="cro" id="st-cro" aria-live="off">' + croHtml(null) + '</div>' : '') + '<div class="cwrap' + (loading && res ? ' loading' : '') + (res ? ' live' : '') + '">' + body + (loading && res ? '<div class="cov"><span class="spin"></span>Loading</div>' : '') + '</div>';
+    var chipHtml = '<div class="elg" role="group" aria-label="Moving averages">' + ema + '</div>' + (cx && res ? inlineIndChips(cx, xa) : '') + legend;
+    return which === 'chips' ? chipHtml : chartHtml;
   }
   /* ---------- chart indicators (chartind.js); absent in node unless required ---------- */
   function CIx() {
@@ -2430,29 +2460,59 @@
       return skCard('10 / 20 EMA', 4) + skCard('Moving averages', 5) + skCard('Technical checklist', 5) + skCard('Momentum', 4);
     }
     var d = st.info;
-    var more = O(ui).stMore === true;
-    return listingCard(d) + ratingCard(ui) + '<section class="card sk-card" id="sk-sum"><h3 class="skh">In short</h3>' + (T(d.summary).trim() ? '<p class="sk-p">' + esc(T(d.summary).trim()) + '</p>' : '<p class="sk-p mut">No summary available.</p>') + '</section>' +
-      levelsCard(d) + heldCard(d) + setupsCard(d) + checksCard(d) + moneyCard(d) +
+    var more = O(ui).stMore === true, NL = isObj(d.listing);
+    var rc = ratingCard(ui);
+    var tech = '<div id="st-chips" class="stk-chips">' + stockChartPart(ui, 'chips') + '</div>' + levelsCard(d) + checksCard(d) +
       '<div class="btns hintpad">' + btn('st-more', null, more ? 'Fewer indicators' : 'More indicators', 'sm ghost', { icon: 'layers' }) + '</div>' +
-      (more ? crossCard(d) + emaTable(d) + momentumCard(d) + statsCard(d) : '') +
+      (more ? crossCard(d) + emaTable(d) + momentumCard(d) + statsCard(d) : '');
+    var rsiN = pv(d.rsi14, 15, d.bars);
+    var about = listingCard(d) + '<section class="card sk-card" id="sk-sum"><h3 class="skh">In short</h3>' + (T(d.summary).trim() ? '<p class="sk-p">' + esc(T(d.summary).trim()) + '</p>' : '<p class="sk-p mut">No summary available.</p>') + '</section>';
+    return keyStats(d) +
+      stSec(ui, 'tech', 'Technicals', rsiN === null ? 'EMAs, RSI, levels' : 'RSI ' + Math.round(rsiN) + ' · EMAs, levels', tech) +
+      (rc ? stSec(ui, 'rate', 'Factor rating', '', rc) : '') +
+      stSec(ui, 'setups', 'Setups, history and flow', '', heldCard(d) + setupsCard(d) + moneyCard(d)) +
+      stSec(ui, 'about', NL ? 'About and listing' : 'About', '', about, NL) +
       '<p class="sk-foot">From the last scan or quote. Describes the chart; not investment advice.</p>';
   }
+  /* collapsible section: header button + body (always in the DOM, hidden by CSS while closed) */
+  function stSec(ui, key, title, sub, inner, dflt) {
+    var ov = O(O(ui).stSec), open = key in ov ? !!ov[key] : dflt === true;
+    return '<section class="stsec' + (open ? ' open' : '') + '" id="stsec-' + key + '"><button type="button" class="stsh" data-c="stsec" data-id="' + key + '" aria-expanded="' + open + '"><b>' + esc(title) + '</b>' +
+      (sub ? '<em>' + esc(sub) + '</em>' : '') + ic('chev') + '</button><div class="stsb">' + inner + '</div></section>';
+  }
+  function rangeBar(label, lo, hi, v) {
+    lo = N(lo); hi = N(hi); v = N(v);
+    if (!(lo > 0) || !(hi > 0) || hi < lo) return '<div class="stk-rng"><span class="stk-rk">' + label + '</span><div class="stk-rb"><span class="num">' + DASH + '</span><i class="stk-rt"></i><span class="num">' + DASH + '</span></div></div>';
+    var pos = v > 0 && hi > lo ? Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)) : null;
+    return '<div class="stk-rng"><span class="stk-rk">' + label + '</span><div class="stk-rb"><span class="num">' + px(lo) + '</span><i class="stk-rt" role="img" aria-label="' + esc(label) + ': price at ' + (pos === null ? 'unknown' : Math.round(pos) + ' percent between low and high') + '">' + (pos !== null ? '<b style="left:' + pos.toFixed(1) + '%"></b>' : '') + '</i><span class="num">' + px(hi) + '</span></div></div>';
+  }
+  function keyStats(d) {
+    var NL = isObj(d.listing);
+    var cells = [['Open', px(d.open)], ['Prev close', px(d.prevClose)], ['High', px(d.dayHigh)], ['Low', px(d.dayLow)],
+      ['52W high', px(d.high52)], ['52W low', px(d.low52)], ['Volume', N(d.volume) > 0 ? volTxt(d.volume) : DASH], ['Avg volume', N(d.avgVol20) > 0 ? volTxt(d.avgVol20) : DASH]];
+    if (NL) cells = cells.filter(function (c) { return c[1] !== DASH; });
+    return '<section class="stk-stats" id="st-stats" aria-label="Key stats">' +
+      (cells.length ? '<div class="stg">' + cells.map(function (c) { return '<div class="stc"><span>' + c[0] + '</span><b class="num">' + c[1] + '</b></div>'; }).join('') + '</div>' : '') +
+      rangeBar('Day range', d.dayLow, d.dayHigh, d.ltp) + (NL && !(N(d.high52) > 0) ? '' : rangeBar('52-week range', d.low52, d.high52, d.ltp)) + '</section>';
+  }
+  function verdictPart(S, ui) { return stockSummary(S, ui) + (O(ui).fullCards === true ? verdictCard(S, ui) : ''); }
   function stockPart(part, S, ui, data) {
     S = O(S); ui = O(ui); data = O(data);
     var sym = T(O(ui.stock).sym) || T(data.id);
     if (part === 'head') return stockHead(sym, ui);
     if (part === 'price') return stockPrice(ui);
     if (part === 'act') return stockActions(S, ui);
-    if (part === 'verdict') return verdictCard(S, ui);
+    if (part === 'verdict') return verdictPart(S, ui);
     if (part === 'panel') return O(ui).fullCards === true ? panelCard(S, ui) : '';
     if (part === 'chart') return stockChartPart(ui);
+    if (part === 'chips') return stockChartPart(ui, 'chips');
     return stockBody(S, ui);
   }
   function stockSheet(S, ui, data) {
     var sym = T(O(ui.stock).sym) || T(data.id);
     return '<div class="scrim"></div><section class="sheet full stk" role="dialog" aria-modal="true" aria-label="' + esc((sym || 'Stock') + ' stock page') + '">' +
       '<div class="sh stkh" id="st-head">' + stockHead(sym, ui) + '</div>' +
-      '<div class="sb" id="st-scroll"><div id="st-price">' + stockPrice(ui) + '</div><div id="st-act">' + stockActions(S, ui) + '</div><div id="st-verdict">' + verdictCard(S, ui) + '</div><div id="st-panel">' + (O(ui).fullCards === true ? panelCard(S, ui) : '') + '</div><div id="st-chart" class="st-chart">' + stockChartPart(ui) + '</div><div id="st-body">' + stockBody(S, ui) + '</div></div></section>';
+      '<div class="sb" id="st-scroll"><div id="st-price">' + stockPrice(ui) + '</div><div id="st-verdict">' + verdictPart(S, ui) + '</div><div id="st-act">' + stockActions(S, ui) + '</div><div id="st-panel">' + (O(ui).fullCards === true ? panelCard(S, ui) : '') + '</div><div id="st-chart" class="st-chart">' + stockChartPart(ui) + '</div><div id="st-body">' + stockBody(S, ui) + '</div></div></section>';
   }
 
   /* =====================================================================================================

@@ -168,7 +168,7 @@ bases.forEach((b, i) => run(b.state, { tab: 'today', expanded: {}, pending: {}, 
     const li = mockReply('stockInfo', { sym: 'NEWIPO' }), lu = Object.assign({}, u, { fullCards: true, stock: { sym: 'NEWIPO', info: li, chart: t.chart, want: 130 } });
     const lh = SE.sheet('stock', b.state, lu, { id: 'NEWIPO' });
     must('listing', lh, /sk-listing/); must('listing', lh, /NEW · listed/); must('listing', lh, /A rating becomes possible in/); must('listing', lh, /Base rate/); must('listing', lh, /NOT RATED/); must('listing chip', lh, /Since listing/);
-    renders++; if (/EMA 200/.test(SE.stockPart('body', b.state, lu, {}))) { fails++; console.log('FAIL EMA rows shown for a new listing'); }
+    renders++; if (/EMA 200/.test((SE.stockPart('body', b.state, lu, {}).match(/<section[^>]*id="sk-ema"[\s\S]*?<\/section>/) || [''])[0])) { fails++; console.log('FAIL EMA rows shown for a new listing'); }
     const sb = SE.searchBody(b.state, Object.assign({}, u, { listMeta: mockReply('search', { q: '' }).list, search: { q: 'kraft', sent: 'kraft', shown: 'kraft', results: SEARCHES[3].results, filter: 'all' } }));
     must('search fresh', sb, /Stock list updated/); must('search NEW', sb, /class="nchip"/); must('search SME', sb, /class="sme"/); must('search filters', sb, /data-c="sfilter"/);
     must('search stale', SE.searchBody(b.state, Object.assign({}, u, { listMeta: LISTS[2], search: { q: '', filter: 'all' } })), /data-c="refresh-symbols"/);

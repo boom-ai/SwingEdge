@@ -174,7 +174,7 @@
       if (name === 'updateCheck' || name === 'updateProgress' || name === 'updateInstall') { onUpdate(name, res, ok, err); return; }
       if (name === 'ratings') { ratBusy = 0; if (ok) { ui.rat = res; ratAt = Date.now(); if (!sheet && (ui.tab === 'today' || ui.tab === 'setups')) render(true); } return; }
       if (name === 'ratingsFno') { if (ok) { ui.ratFno = res; if (sheet && sheet.kind === 'fno') paintSheet(true); } return; }
-      if (name === 'ratingOf') { var stR = ui.stock; if (ok && stR && String(res.sym || '').toUpperCase() === stR.sym) { stR.rating = res; paintStock(['body']); } return; }
+      if (name === 'ratingOf') { var stR = ui.stock; if (ok && stR && String(res.sym || '').toUpperCase() === stR.sym) { stR.rating = res; paintStock(['verdict', 'body']); } return; }
       if (name === 'brokerStatus') { if (ok) { ui.broker = res; if (sheet && (sheet.kind === 'settings' || sheet.kind === 'broker') && !sheet.waiting) { var bb = document.getElementById('brokerbox'); if (sheet.kind === 'settings') { try { var sb = elSheet.querySelector('.sb'), y = sb ? sb.scrollTop : 0; paintSheet(true); if (sb) elSheet.querySelector('.sb').scrollTop = y; } catch (e) {} } } } return; }
       if (name === 'brokerConnect') { clearPending('brokerConnect', true);
         if (!ok) { sheetIdle(err || 'Could not connect'); return; }
@@ -772,11 +772,12 @@
   }
 
   /* ---------- stock page ---------- */
-  var PARTS = { head: 'st-head', price: 'st-price', act: 'st-act', verdict: 'st-verdict', panel: 'st-panel', chart: 'st-chart', body: 'st-body' };
+  var PARTS = { head: 'st-head', price: 'st-price', act: 'st-act', verdict: 'st-verdict', panel: 'st-panel', chart: 'st-chart', body: 'st-body', chips: 'st-chips' };
   var bootScroll = null;
   function stockOpen() { return !!sheet && sheet.kind === 'stock' && !!ui.stock; }
   function paintStock(parts) {
     if (!stockOpen()) return;
+    if (parts.indexOf('chart') >= 0 && parts.indexOf('body') < 0 && parts.indexOf('chips') < 0) parts = parts.concat(['chips']);
     parts.forEach(function (p) { var el = $(PARTS[p]); if (el) { var h = SE.stockPart(p, S, ui, sheet.data); el.innerHTML = h; el._h = h; } });
     if (bootScroll && ui.stock && (ui.stock.info || ui.stock.err) && (ui.stock.chart || ui.stock.chartErr || ui.stock.err)) applyBootScroll();
   }
@@ -871,7 +872,7 @@
     name = String(name || '').trim();
     if (!name) { var r = (ui.recent || []).filter(function (x) { return x.sym === sym; })[0]; name = r ? r.name : ''; }
     if (!name) { var h = SE.A(S.holdings).concat(SE.A(S.myWatch), SE.A(S.watch)).filter(function (x) { return SE.T(x.sym).toUpperCase() === sym; })[0]; name = h ? SE.T(h.name) : ''; }
-    ui.pnl = {}; ui.vOpen = {};
+    ui.pnl = {}; ui.vOpen = {}; ui.stSec = {};
     ui.stock = { sym: sym, name: name, info: null, err: '', chart: null, chartErr: '', range: 0, want: 130, inflight: 0 };
     ui.afterInfo = null;
     noteRecent(sym, name);
@@ -1209,6 +1210,7 @@
       case 'hold-x': ui.hx = ui.hx || {}; ui.hx[id] = !ui.hx[id]; render(true); break;
       case 'ov-toggle': ui.ovOpen = !ui.ovOpen; render(true); break;
       case 'add-open': ui.addOpen = true; render(true); break;
+      case 'stsec': if (id) { ui.stSec = ui.stSec || {}; var so = $('stsec-' + id), cur = so ? so.classList.contains('open') : false; ui.stSec[id] = !cur; if (so) { so.classList.toggle('open', !cur); var sbt = so.querySelector('.stsh'); if (sbt) sbt.setAttribute('aria-expanded', String(!cur)); } } break;
       case 'st-more': ui.stMore = !ui.stMore; paintStock(['body']); break;
       case 'al-tab': ui.alTab = id; render(true); break;
       case 'feed-all': ui.feedAll = !ui.feedAll; render(true); break;
@@ -1420,6 +1422,7 @@
         first = SE.A(S.holdings)[0];
         if (qs.sheetscroll || qs.sheetat) bootScroll = { y: Number(qs.sheetscroll) || 0, at: qs.sheetat || '' };
         openStock(qs.sym || (first ? SE.T(first.sym) : 'RELIANCE'), '');
+        if (qs.stsec && ui.stock) String(qs.stsec).split(',').forEach(function (k) { ui.stSec[k] = true; }); /* screenshots: ?stsec=tech,rate,setups,about */
       }
       else if (qs.sheet === 'chartfull' || qs.sheet === 'target') {
         first = SE.A(S.holdings)[0];

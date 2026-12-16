@@ -1178,6 +1178,8 @@
       case 'index-pick': loadIndex(id); break;
       case 'live-bg': case 'live-all': liveScanCmd(c); break;
       case 'short-toggle': ui.showShort = !ui.showShort; render(); break;
+      case 'fnorat-all': ui.fno = ui.fno || { sym: 'NIFTY' }; ui.fno.ratAll = !ui.fno.ratAll; fnoParts(['calls']); break;
+      case 'funds-all': ui.funds = ui.funds || {}; ui.funds.all = ui.funds.all || {}; ui.funds.all[id] = !ui.funds.all[id]; render(true); break;
       case 'night-more': ui.ntMore = !ui.ntMore; render(); break;
       case 'fullcards': ui.fullCards = !ui.fullCards; try { localStorage.setItem('se.fullCards', ui.fullCards ? '1' : '0'); } catch (e) {} render(); break;
       case 'money-seg': if (ui.money) { ui.money.seg = id; render(); } break;

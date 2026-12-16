@@ -376,14 +376,8 @@
   function phoneBanner(ui) {
     var iss = deviceIssues(ui.device);
     if (!iss.length || ui.bannerDismissed) return '';
-    var b = '';
-    if (iss.indexOf('notifications') >= 0) b += btn('dev-notif', null, 'Allow notifications', 'sm');
-    if (iss.indexOf('battery') >= 0) b += btn('dev-battery', null, 'Fix battery limit', 'sm');
-    if (iss.indexOf('alarms') >= 0) b += btn('dev-alarm', null, 'Allow exact alarms', 'sm');
-    return '<div class="banner"><div class="bh">' + ic('warn') + '<div class="bt"><b>Alerts may not reach you</b>' +
-      '<span>' + iss.length + ' phone setting' + (iss.length > 1 ? 's need' : ' needs') + ' fixing.</span></div>' +
-      '<button type="button" class="x" data-c="dismiss-banner" aria-label="Hide this">' + ic('x') + '</button></div>' +
-      '<div class="btns">' + b + '</div></div>';
+    return '<div class="banner line"><button type="button" class="bl" data-c="settings">' + ic('warn') + '<span>Alerts may not reach you · ' + iss.length + ' phone setting' + (iss.length > 1 ? 's' : '') + ' to fix</span><span class="lnk">Fix</span></button>' +
+      '<button type="button" class="x" data-c="dismiss-banner" aria-label="Hide this">' + ic('x') + '</button></div>';
   }
   function statusPanel(S, ui, now) {
     var r = O(S.regime), lab = T(r.label).trim().toUpperCase();
@@ -392,15 +386,16 @@
     var busy = isBusy(S), scanning = pend(ui, 'scanNow');
     var chg = N(r.niftyChgPct);
     var h = '<div class="status"><div class="r1"><span class="nifty"><span class="nl">Nifty 50</span><b class="num">' + pxBare(r.niftyLtp) + '</b><span class="num ' + tone(chg) + '">' + pc(chg, true, true) + '</span></span>' +
-      '<span class="regime ' + rc + '" title="Market trend">' + ic(ri) + '<span>' + (lab ? esc(lab) : 'NO TREND') + '</span></span></div>';
-    if (T(r.note).trim()) h += '<div class="rnote">' + esc(T(r.note).trim().replace(/\b(\d+)\s*&\s*(\d+)\s*DMA\b/g, '$1- & $2-day averages').replace(/\bDMA\b/g, 'day average')) + '</div>';
+      '<span class="regime ' + rc + '" title="Market trend">' + ic(ri) + '<span>' + (lab ? esc(lab.charAt(0) + lab.slice(1).toLowerCase()) : 'No trend') + '</span></span>' +
+      (T(r.note).trim() ? ib('regime', ui, 'About the market trend') : '') + '</div>';
+    if (T(r.note).trim()) h += icap('regime', T(r.note).trim().replace(/\b(\d+)\s*&\s*(\d+)\s*DMA\b/g, '$1- & $2-day averages').replace(/\bDMA\b/g, 'day average'), ui);
     var last = ts(S.lastScanAt), next = ts(S.nextScanAt);
     var a = last !== null ? 'Scanned <b>' + esc(rel(last, now)) + '</b>' : '<b>Not scanned yet</b>';
     var nx = next !== null && next > now ? 'Next ' + esc(upcoming(next, now)) : '';
     var stt = T(S.lastScanStatus).trim();
     if (last === null && (!stt || /^not scanned/i.test(stt))) stt = nx ? '' : 'Tap Scan now to run the first scan';
-    h += '<div class="r2"><div class="scan"><div class="a">' + a + '</div><div class="b">' + nx + (nx && stt ? ' · ' : '') + esc(stt) + '</div></div>' +
-      btn('scan', null, busy || scanning ? 'Working' : 'Scan now', 'sm', { busy: busy || scanning, icon: 'refresh' }) + '</div>';
+    h += '<div class="r2"><div class="scan"><div class="a">' + a + (nx ? ' · ' + nx : '') + '</div>' + (stt ? '<div class="b">' + esc(stt) + '</div>' : '') + '</div>' +
+      btn('scan', null, busy || scanning ? 'Working' : 'Scan now', 'sm ghost', { busy: busy || scanning, icon: 'refresh' }) + '</div>';
     if (busy) h += progress(S.busy);
     return h + '</div>';
   }
@@ -666,10 +661,11 @@
   function fnoRated(ui) {
     var r = O(ui.ratFno); if (r.ok !== true || r.none === true) return '';
     var rows = A(r.rows); if (rows.length < 6) return '';
-    var top = rows.slice(0, 5), bot = rows.slice(-5).reverse();
+    var more = O(ui.fno).ratAll === true, k = more ? 5 : 3, top = rows.slice(0, k), bot = rows.slice(-k).reverse();
     var line = function (x, bull) { x = O(x); return '<button type="button" class="lrow rrow" data-c="fno-sym" data-id="' + esc(T(x.sym)) + '">' + ratBadge(x.rating) + '<span class="l"><b>' + tx(x.sym) + '</b><small>' + esc((bull ? texts(x.plus) : texts(x.minus)).slice(0, 2).join(' · ')) + '</small></span><span class="r"><b class="num ' + (bull ? 'up' : 'down') + '">' + (bull ? 'CE bias' : 'PE bias') + '</b><small class="num">#' + N(x.rank) + '</small></span></button>'; };
     return sech('F&amp;O stocks by rating', { id: 'fnorat', info: ['fnorat', 'The ' + rows.length + ' F&O stocks ranked by the factor rating. Top = strongest on the factors that worked over the last year (a bias for calls); bottom = weakest (a bias for puts). A rating is a 2-week tilt, not an intraday signal. ' + ratModelLine(r.meta), 'About this list'] }, ui) +
-      '<div class="card mv"><div class="subh"><span>Strongest</span></div>' + top.map(function (x) { return line(x, true); }).join('') + '<div class="subh"><span>Weakest</span></div>' + bot.map(function (x) { return line(x, false); }).join('') + '</div>';
+      '<div class="card mv"><div class="subh"><span>Strongest</span></div>' + top.map(function (x) { return line(x, true); }).join('') + '<div class="subh"><span>Weakest</span></div>' + bot.map(function (x) { return line(x, false); }).join('') + '</div>' +
+      '<div class="btns hintpad">' + btn('fnorat-all', null, more ? 'Show fewer' : 'Show all', 'sm ghost') + '</div>';
   }
   /* ---------- Setups: tonight's back-tested list (intraday.csv) with filters ---------- */
   var SF_PRICE = [['any', 'Any price'], ['lt200', 'Under ₹200'], ['m', '₹200–1,000'], ['gt1k', 'Over ₹1,000']];
@@ -693,7 +689,7 @@
     }).sort(function (a, b) { return (N(O(b).avgR) || -9) - (N(O(a).avgR) || -9); });
   }
   function sg(v) { v = N(v); return v === null ? DASH : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2); }
-  function nightRow(x) {
+  function nightRow(x, full) {
     x = O(x);
     var side = T(x.side), sw = T(x.kind) === 'swing', gap = side === 'IF GAP', av = N(x.avgR);
     var cp = function (v) { var n = N(v); return n !== null && n >= 1000 ? '₹' + grp(String(Math.round(n))) : px(v); };
@@ -701,11 +697,11 @@
     var lv = gap ? 'at the open' : 'SL ' + cp(x.stop) + (N(x.target) > 0 ? ' · T ' + cp(x.target) : '');
     var q = (N(x.qty) > 0 ? (N(x.qty) | 0) + ' sh · ' : '') + (sw ? T(x.exit) : 'exit 15:15');
     var rec = (N(x.trades) || 0) + (x.group === true ? ' like it · ' : ' tests · ') + (N(x.winPct) === null ? DASH : Math.round(N(x.winPct)) + '%') + ' · ' + (av === null ? DASH : (av > 0 ? '+' : av < 0 ? '−' : '') + Math.abs(av).toFixed(2) + 'R');
+    var moreLines = (T(x.why) ? '<small class="why">' + esc(T(x.why)) + '</small>' : '') + (gap ? '<small class="ntw">' + tx(x.when) + '</small>' : '');
     return '<button type="button" class="lrow nr" data-c="stock" data-id="' + esc(T(x.sym)) + '" data-name="' + esc(T(x.name)) + '">' +
-      '<span class="l"><b>' + tx(x.sym) + (x.hc === true ? ' <i class="hcb" title="High conviction">★ HC</i>' : '') + (x.fno === true ? ' <i class="qt">F&amp;O</i>' : '') + '</b><small class="rtag">' + esc(T(x.ruleName).replace(/ \(swing\)$/, '')) + '</small>' +
-      (T(x.why) ? '<small class="why">' + esc(T(x.why)) + '</small>' : '') +
-      '<small class="num ' + (av !== null && av < 0 ? 'down' : '') + '">' + esc(rec) + '</small>' + (gap ? '<small class="ntw">' + tx(x.when) + '</small>' : '') + '</span>' +
-      '<span class="r"><b class="num ' + (side === 'SELL' ? 'down' : gap ? '' : 'up') + '">' + esc(lead) + '</b><small class="num">' + esc(lv) + '</small><small class="mut">' + esc(q) + '</small></span></button>';
+      '<span class="l"><b>' + tx(x.sym) + (x.hc === true ? ' <i class="hcb" title="High conviction">★ HC</i>' : '') + (x.fno === true ? ' <i class="qt">F&amp;O</i>' : '') + '</b><small class="rtag clip">' + esc(T(x.ruleName).replace(/ \(swing\)$/, '')) + '</small>' +
+      '<small class="num clip ' + (av !== null && av < 0 ? 'down' : '') + '">' + esc(rec) + '</small>' + (full ? moreLines : '') + '</span>' +
+      '<span class="r"><b class="num ' + (side === 'SELL' ? 'down' : gap ? '' : 'up') + '">' + esc(lead) + '</b><small class="num">' + esc(lv) + '</small>' + (full ? '<small class="mut">' + esc(q) + '</small>' : '') + '</span></button>';
   }
   function nightSetups(S, ui) {
     var d = O(ui.intraday), f = sfOpts(ui);
@@ -744,14 +740,16 @@
     var cur = O(rules.filter(function (r) { return T(O(r).id) === f.type; })[0]);
     var cm = O(A(d.conv).filter(function (c) { return T(O(c).rule) === T(cur.id); })[0]);
     var cl = cm.validated === true ? ' Best separating trait: <b>' + esc(T(cm.trait)) + '</b> (confirmed on the newest 40% of trades): top third ' + sg(cm.top) + 'R, bottom third ' + sg(cm.bottom) + 'R.' : T(cm.rule) ? ' No trait separated winners reliably, so every setup carries the rule’s overall record.' : '';
-    if (T(cur.id)) h += '<div class="hint hintpad">' + ic(T(cur.status) === 'TESTED-' ? 'warn' : 'info') + '<span class="t"><b>' + tx(cur.name) + '.</b> ' + tx(cur.text) + ' Tested ' + (N(cur.trades) || 0) + ' times: ' + Math.round(N(cur.winPct) || 0) + '% won, average ' + ((N(cur.avgR) || 0) >= 0 ? '+' : '−') + Math.abs(N(cur.avgR) || 0).toFixed(2) + 'R.' + cl + '</span></div>';
-    if (f.type === 'hc') h += '<div class="hint hintpad">' + ic('info') + '<span class="t">High conviction = setups whose tested group (same rule, same trait band) earned at least +0.1R per trade even at the low end of its 90% confidence range. Ranked by that tested result across the whole market, not by company size.</span></div>';
+    var ab = '';
+    if (T(cur.id)) ab += '<div class="hint hintpad">' + ic(T(cur.status) === 'TESTED-' ? 'warn' : 'info') + '<span class="t"><b>' + tx(cur.name) + '.</b> ' + tx(cur.text) + ' Tested ' + (N(cur.trades) || 0) + ' times: ' + Math.round(N(cur.winPct) || 0) + '% won, average ' + ((N(cur.avgR) || 0) >= 0 ? '+' : '−') + Math.abs(N(cur.avgR) || 0).toFixed(2) + 'R.' + cl + '</span></div>';
+    if (f.type === 'hc') ab += '<div class="hint hintpad">' + ic('info') + '<span class="t">High conviction = setups whose tested group (same rule, same trait band) earned at least +0.1R per trade even at the low end of its 90% confidence range. Ranked by that tested result across the whole market, not by company size.</span></div>';
+    if (ab) h += '<details class="disc"><summary>About this list</summary>' + ab + '</details>';
     var rows = setupRows(d, f), max = ui.sfMore === true ? rows.length : 25;
     if (!rows.length) return h + '<p class="none">' + (f.type === 'hc' && all.length ? 'No high-conviction setup tonight: nothing cleared the bar. Check Intraday or All for weaker ones.' : all.length ? 'Nothing matches these filters.' : 'No setup type has a positive tested record tonight. Sitting out is a position.') + '</p>';
-    h += '<div class="card mv nt">' + rows.slice(0, max).map(nightRow).join('') + '</div>';
+    h += '<div class="card mv nt">' + rows.slice(0, max).map(function (x) { return nightRow(x, true); }).join('') + '</div>';
     if (rows.length > max) h += '<div class="btns hintpad">' + btn('sf-more', null, 'Show all ' + rows.length, 'sm ghost') + '</div>';
     if (d.stale === true) h += '<div class="hint hintpad">' + ic('clock') + '<span class="t">This list was for ' + esc(T(d.forLabel)) + '. Tonight’s list arrives after about 8:15 PM.</span></div>';
-    return h + '<div class="hint hintpad">' + ic('warn') + '<span class="t">Back-tested on ' + (N(d.sessions) || 0) + ' daily sessions, not proven live. Size: ₹1 lakh, 1% risk per trade.</span></div>';
+    return h + '<p class="fine">Back-tested on ' + (N(d.sessions) || 0) + ' daily sessions, not proven live. Size: ₹1 lakh, 1% risk per trade.</p>';
   }
   function setups(S, ui) {
     var ws = watchItems(S), asof = '';
@@ -775,7 +773,7 @@
   function today(S, ui) {
     var now = ui.now, items = actItems(S), bs = buyStatus(S, now);
     if (ui.fullCards !== true) { var L = simpleLists(S, ui, items);
-      return banner(ui) + hero(S, ui, L) + statusPanel(S, ui, now) + fnoStrip(S, ui) + intradayView(S, ui) + ratedBlock(ui) + simpleToday(S, ui, items, bs, L) + liveScanView(S, ui) +
+      return banner(ui) + statusPanel(S, ui, now) + hero(S, ui, L) + simpleToday(S, ui, items, bs, L) + intradayView(S, ui) + ratedBlock(ui) + fnoStrip(S, ui) + liveScanView(S, ui) +
       '<div class="btns hintpad">' + btn('fullcards', null, 'Detailed view', 'sm ghost', { icon: 'layers' }) + '</div>'; }
     var h = banner(ui) + fnoStrip(S, ui) + statusPanel(S, ui, now) + intradayView(S, ui) + glance(S) + plan(S, items, bs) + liveScanView(S, ui);
     if (ui.fullCards === true || !items.length) h += '<div class="sec"><h2>Act now</h2>' + (items.length ? '<span class="cnt">' + items.length + '</span>' : '') + '</div>';
@@ -845,6 +843,14 @@
     }
     return h;
   }
+  function posRow(t, ui) {
+    var a = TACT[t.action], id = T(t.id), key = 'pos:' + id, on = !!O(ui.expanded)[key];
+    var lab = a ? a.label : '';
+    var row = '<button type="button" class="lrow pos" data-c="toggle" data-id="' + esc(key) + '" aria-expanded="' + (on ? 'true' : 'false') + '"><span class="l"><b>' + tx(t.sym) + '</b>' +
+      '<small class="num clip">' + qtyStr(t.qty) + ' × ' + px(t.entry) + (lab ? ' · <span class="' + (a.cls === 'sell' ? 'down' : a.cls === 'trim' ? 'warnt' : '') + '">' + esc(lab.charAt(0) + lab.slice(1).toLowerCase()) + '</span>' : '') + '</small></span>' +
+      '<span class="r"><b class="num ' + tone(t.pnlRs) + '">' + rs(t.pnlRs, true) + '</b><small class="num">LTP ' + px(t.ltp) + ' · <span class="' + tone(t.pnlPct) + '">' + pc(t.pnlPct, true, true) + '</span></small></span></button>';
+    return '<div class="posw">' + row + (on ? tradeCard(t, ui) : '') + '</div>';
+  }
   function tradeCard(t, ui) {
     var a = TACT[t.action], id = T(t.id);
     var unknown = !a; if (!a) a = { cls: 'neutral', icon: 'info', label: T(t.action).trim().toUpperCase().slice(0, 14) || 'NO CALL' };
@@ -889,13 +895,12 @@
       return ra - rb || a.i - b.i;
     });
     var max = N(O(S.settings).maxOpenTrades);
-    var h = weekBlock(S, N(O(S.settings).capital) || 0) + '<div class="links"><button type="button" class="card golink" data-c="fno-open">' + ic('chart') + '<span class="gt"><b>F&amp;O paper trading</b><span>Live option chain, paper money</span></span>' + ic('chev') + '</button>' +
-      '<button type="button" class="card golink" data-c="opt-open">' + ic('flask') + '<span class="gt"><b>Options calculator</b><span>Lots for your risk limit</span></span>' + ic('chev') + '</button></div>' + (ui.showTargets === true ? targetsSection(S, ui) + '<div class="btns hintpad">' + btn('targets-toggle', null, 'Hide my targets', 'sm ghost', {}) + '</div>' : (function () { var tg = A(S.targets).filter(function (x) { return T(x.sym).trim(); }), hit = tg.filter(function (x) { return /^HIT_/.test(T(x.status)); }).length;
-        return '<button type="button" class="card collap" data-c="targets-toggle">' + ic('target') + '<b>My price targets</b><span class="num ' + (hit ? 'up' : 'mut') + '">' + (hit ? hit + ' hit · ' : '') + tg.length + '</span>' + ic('chev') + '</button>'; })()) + sech('Open trades', { cnt: open.length + (max !== null && max > 0 ? ' of ' + cnt(max) + ' max' : '') }, ui);
+    var h = weekBlock(S, N(O(S.settings).capital) || 0) + '' + (ui.showTargets === true ? targetsSection(S, ui) + '<div class="btns hintpad">' + btn('targets-toggle', null, 'Hide my targets', 'sm ghost', {}) + '</div>' : (function () { var tg = A(S.targets).filter(function (x) { return T(x.sym).trim(); }), hit = tg.filter(function (x) { return /^HIT_/.test(T(x.status)); }).length;
+        return '<button type="button" class="lrow tline" data-c="targets-toggle"><span class="l"><b>My price targets</b></span><span class="r"><b class="num ' + (hit ? 'up' : 'mut') + '">' + (hit ? hit + ' hit · ' : '') + tg.length + '</b></span>' + ic('chev') + '</button>'; })()) + sech('Open trades', { cnt: open.length + (max !== null && max > 0 ? ' of ' + cnt(max) + ' max' : '') }, ui);
     if (!open.length) {
       h += '<div class="empty"><div class="ei">' + ic('trades') + '</div><h3>No open trades</h3>' +
         '<p>When you tap “I bought it” on a buy idea, the trade appears here with its stop-loss, targets and a daily call to hold, book half or exit.</p></div>';
-    } else open.forEach(function (x) { h += tradeCard(x.t, ui); });
+    } else h += '<div class="list">' + open.map(function (x) { return posRow(x.t, ui); }).join('') + '</div>';
     h += sech('Scorecard', { info: ['score', 'Real = trades you took, after charges. Paper = ideas you skipped, tracked as if taken, with no money in.'] }, ui) + scorecard(S);
     h += sech('Recently closed', {}, ui) + recentRows(S, ui);
     return h;
@@ -1584,12 +1589,11 @@
   function scoreChip(v) { var n = N(v); if (n === null || n < 0) return ''; return '<span class="fsc ' + (n >= 80 ? 'hi' : n >= 60 ? 'ok' : n >= 40 ? 'mid' : 'lo') + '">' + Math.round(n) + '</span>'; }
   function fundRow(f) {
     f = O(f);
-    var col = function (k, v, cls) { return '<span><i>' + k + '</i><b class="num ' + (cls === undefined ? tone(v) : cls) + '">' + pcF(v) + '</b></span>'; };
-    return '<button type="button" class="srow frow" data-c="fund" data-id="' + esc(T(f.code)) + '">' +
-      '<div class="fr1">' + scoreChip(f.score) + '<b class="fnm">' + esc(fname(f.name)) + '</b></div>' +
-      '<div class="fcols">' + col('1 year', f.r1y) + col('3 years', f.r3y) + (N(f.r5y) !== null ? col('5 years', f.r5y) : '') +
-      (N(f.mdd) !== null ? '<span><i>Worst fall</i><b class="num">' + Math.round(N(f.mdd)) + '%</b></span>' : '') + '</div>' +
-      (N(f.rollBeat) !== null || T(f.sub).trim() ? '<div class="fr3"><span class="mut wrapn">' + (N(f.rollBeat) !== null ? 'Beat its category ' + Math.round(N(f.rollBeat)) + '% of the time' : tx(f.sub, '')) + '</span></div>' : '') + '</button>';
+    var big = N(f.r5y) !== null ? [f.r5y, '5Y'] : N(f.r3y) !== null ? [f.r3y, '3Y'] : [f.r1y, '1Y'];
+    var sub = '1Y ' + pcF(f.r1y) + ' · 3Y ' + pcF(f.r3y) + (N(f.mdd) !== null ? ' · worst fall ' + Math.round(N(f.mdd)) + '%' : '');
+    return '<button type="button" class="lrow frow2" data-c="fund" data-id="' + esc(T(f.code)) + '">' + scoreChip(f.score) +
+      '<span class="l"><b class="fnm2">' + esc(fname(f.name)) + '</b><small class="num clip">' + sub + '</small></span>' +
+      '<span class="r"><b class="num ' + tone(big[0]) + '">' + pcF(big[0]) + '</b><small>' + big[1] + '</small></span></button>';
   }
   function fundsView(S, ui) {
     var m = O(ui.funds), r = O(m.res);
@@ -1604,7 +1608,9 @@
     h += sech('Best for 5+ years', { info: ['f5', 'Top 3 per category by long-term score (0–100). Tap a fund for its holdings and full numbers.'] }, ui);
     A(r.categories).forEach(function (c) {
       var b = A(c.best); if (!b.length) return;
-      h += '<div class="subh"><span>' + tx(c.sub) + '</span><span class="sp"></span><span class="sr2 num">' + (N(c.n) || 0) + ' funds · median 3Y ' + pcF(c.medR3y) + '</span></div><div class="card mv">' + b.map(fundRow).join('') + '</div>';
+      var all = O(m.all)[T(c.sub)] === true;
+      h += '<div class="subh"><span>' + tx(c.sub) + '</span><span class="sp"></span><span class="sr2 num">' + (N(c.n) || 0) + ' funds · median 3Y ' + pcF(c.medR3y) + '</span></div><div class="card mv">' + (all ? b : b.slice(0, 3)).map(fundRow).join('') + '</div>' +
+        (b.length > 3 ? '<div class="btns hintpad">' + btn('funds-all', T(c.sub), all ? 'Show top 3' : 'Show all ' + b.length, 'sm ghost') + '</div>' : '');
     });
     var hot = A(r.hot);
     if (hot.length) h += sech('Best last 12 months', { info: ['f1', 'Last year’s winners often lag next year. Use this to spot themes, not to pick a fund.'] }, ui) + '<div class="card mv">' + hot.map(fundRow).join('') + '</div>';
@@ -1696,7 +1702,8 @@
     var idxs = ['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY'];
     // picker lives outside the live-refreshed part, so typing is never wiped
     top += '<div id="fno-pick">' + sech('Option chain', { right: '<span class="sr2">paper trading</span>' }, ui) + '<div class="ixc">' + idxs.concat(idxs.indexOf(sym) < 0 ? [sym] : []).map(function (k) { return '<button type="button" class="rchip' + (k === sym ? ' on' : '') + '" data-c="fno-sym" data-id="' + esc(k) + '"><span>' + esc(k) + '</span></button>'; }).join('') + '</div>' +
-      '<div class="symgo"><input name="fsym" type="search" inputmode="search" enterkeyhint="search" placeholder="Search any F&amp;O stock, e.g. RELIANCE" autocapitalize="characters" autocomplete="off" spellcheck="false">' + btn('fno-symgo', null, 'Open', 'sm', {}) + '</div><div id="fno-sugg" class="ixc"></div></div>';
+      '<div class="symgo"><input name="fsym" type="search" inputmode="search" enterkeyhint="search" placeholder="Search any F&amp;O stock, e.g. RELIANCE" autocapitalize="characters" autocomplete="off" spellcheck="false">' + btn('fno-symgo', null, 'Open', 'sm', {}) + '</div><div id="fno-sugg" class="ixc"></div>' +
+      '<button type="button" class="golink flatlink" data-c="opt-open">' + ic('flask') + '<span class="gt"><b>Options calculator</b><span>Lots for your risk limit</span></span>' + ic('chev') + '</button></div>';
     var h = '';
     if (!isObj(f.res)) return shell('F&O live', top + '<div id="fno-main">' + h + skCard('Live chain', 6) + '</div><div id="fno-learn">' + labLearn(ui) + '</div>', foot);
     var live = r.live === true;
@@ -1785,9 +1792,10 @@
   function marketViews(ui) {
     var vs = A(O(ui.lab).views); if (!vs.length) return '';
     return sech('Market view', {}, ui) + '<div class="mvg">' + vs.map(function (v) {
-      var b = BIAS[T(v.bias)] || BIAS.SIDEWAYS;
-      return '<div class="mvc ' + b[0] + '"><div class="fr1"><b>' + esc(T(v.sym)) + '</b><span class="mvb ' + (b[0] === 'buy' ? 'up' : b[0] === 'sell' ? 'down' : 'mut') + '">' + esc(b[1]) + '</span></div>' +
-        '<div class="mvp">' + esc(T(v.plan)) + '</div></div>';
+      var b = BIAS[T(v.bias)] || BIAS.SIDEWAYS, plan = T(v.plan).trim(), k = 'mv-' + T(v.sym).replace(/[^A-Za-z0-9]/g, '');
+      var first = (plan.match(/^.*?[.!?](?=\s|$)/) || [plan])[0], rest = plan.length > first.length;
+      return '<div class="mvc ' + b[0] + '"><div class="fr1"><b>' + esc(T(v.sym)) + '</b><span class="mvb ' + (b[0] === 'buy' ? 'up' : b[0] === 'sell' ? 'down' : 'mut') + '">' + esc(b[1]) + '</span>' + (rest ? ib(k, ui, 'Full view for ' + T(v.sym)) : '') + '</div>' +
+        '<div class="mvp">' + esc(first) + '</div>' + (rest ? icap(k, plan, ui) : '') + '</div>';
     }).join('') + '</div>';
   }
   var MON3 = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
@@ -1850,20 +1858,21 @@
   function intradayView(S, ui) {
     var d = O(ui.intraday);
     if (d.ok !== true || d.none === true || d.stale === true || !T(d.forLabel)) return '';
-    var rows = setupRows(d, { type: 'all', fno: false, price: 'any', lose: false }), rules = A(d.rules), all = ui.ntMore === true, shown = all ? rows : rows.slice(0, 6), r2 = function (v) { var n = N(v); return n === null ? DASH : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2) + 'R'; };
+    var rows = setupRows(d, { type: 'all', fno: false, price: 'any', lose: false }), rules = A(d.rules), all = ui.ntMore === true, shown = all ? rows : rows.slice(0, 5), r2 = function (v) { var n = N(v); return n === null ? DASH : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2) + 'R'; };
     var h = '<section class="card nt" aria-label="Intraday calls">' + sech((d.isToday === true ? 'Today' : 'Tomorrow') + ' · ' + esc(T(d.forLabel)), { id: 'night', cnt: rows.length,
       info: ['night', texts(d.notes).join(' ') || 'Mechanical rules, back-tested on daily bars only. Not proven live.', 'About these calls'], right: '<button type="button" class="linkbtn" data-c="tab" data-id="setups">Filter</button>' }, ui);
-    h += rows.length ? '<div class="list">' + shown.map(function (x) { return nightRow(x);
+    h += rows.length ? '<div class="list">' + shown.map(function (x) { return nightRow(x, all);
     }).join('') + '</div>' : '<p class="none">No rule has a positive back-test record right now — sit out.</p>';
-    if (rows.length > shown.length || all && rows.length > 6) h += '<div class="btns hintpad">' + btn('night-more', null, all ? 'Show fewer' : 'Show all ' + rows.length, 'sm ghost') + '</div>';
+    if (rows.length > shown.length || all && rows.length > 5) h += '<div class="btns hintpad">' + btn('night-more', null, all ? 'Show fewer' : 'Show all ' + rows.length, 'sm ghost') + '</div>';
+    var mh = '';
     A(d.index).forEach(function (x) {
-      h += '<div class="hint hintpad"><span class="t"><b>' + tx(x.name) + '</b> pivot ' + pxBare(x.pivot) + ' · CPR ' + pxBare(x.bc) + '–' + pxBare(x.tc) + ' · PDH ' + pxBare(x.pdh) + ' · PDL ' + pxBare(x.pdl) + ' · R1 ' + pxBare(x.r1) + ' · S1 ' + pxBare(x.s1) + '</span></div>';
+      mh += '<div class="hint hintpad"><span class="t"><b>' + tx(x.name) + '</b> pivot ' + pxBare(x.pivot) + ' · CPR ' + pxBare(x.bc) + '–' + pxBare(x.tc) + ' · PDH ' + pxBare(x.pdh) + ' · PDL ' + pxBare(x.pdl) + ' · R1 ' + pxBare(x.r1) + ' · S1 ' + pxBare(x.s1) + '</span></div>';
     });
-    if (all && rules.length) h += tbl(['Rule', 'Tests', 'Won', 'Avg', 'Worst'], rules.map(function (r) {
+    if (all && rules.length) mh += tbl(['Rule', 'Tests', 'Won', 'Avg', 'Worst'], rules.map(function (r) {
       return '<tr><td>' + tx(r.name) + '</td><td>' + (N(r.trades) || 0) + '</td><td>' + (N(r.winPct) === null ? DASH : Math.round(N(r.winPct)) + '%') + '</td><td class="' + tone(r.avgR) + '">' + r2(r.avgR) + '</td><td class="' + tone(r.avgWorst) + '">' + r2(r.avgWorst) + '</td></tr>';
     }));
-    h += '<div class="hint hintpad">' + ic('warn') + '<span class="t">Back-tested on ' + (N(d.sessions) || 0) + ' daily sessions, not proven live. Size: ₹1 lakh, 1% risk. Exit intraday trades by 15:15.</span></div>';
-    return h + '</section>';
+    mh += '<div class="hint hintpad">' + ic('warn') + '<span class="t">Back-tested on ' + (N(d.sessions) || 0) + ' daily sessions, not proven live. Size: ₹1 lakh, 1% risk. Exit intraday trades by 15:15.</span></div>';
+    return h + '<details class="disc"><summary>Index levels and notes</summary>' + mh + '</details></section>';
   }
   /* ---------- Money flow ---------- */
   function crSigned(v) {
@@ -1931,12 +1940,11 @@
     secs.forEach(function (x) { max = Math.max(max, Math.abs(N(x.flowPct) || 0)); });
     // 1. sectors
     h += sech('Sectors', { cnt: secs.length, info: ['sect', 'Net money = value of delivered shares on up days minus down days, in ₹ crore over 20 sessions. The % is that as a share of the sector’s normal trading. Tap a sector for its industries and stocks.'], right: '<span class="sr2">money in vs out, 20 days</span>' }, ui) + '<div class="card mv">' + secs.map(function (x) {
-      var f = N(x.flowPct) || 0, rank = N(x.rank);
-      var tops = A(x.top).map(function (t) { return esc(T(O(t).sym)); }).join(', ');
-      return '<button type="button" class="srow secrow" data-c="sector" data-id="' + esc(T(x.name)) + '">' +
-        '<div class="fr1"><span class="rk num">' + rank + '</span><b class="wrapn">' + tx(x.name) + '</b><span class="sp"></span>' + ic('chev') + '</div>' +
-        '<div class="fr1">' + heat(f, max) + '<span class="num ' + tone(f) + ' fnet">' + (f >= 0 ? 'In ' : 'Out ') + crSigned(x.net20) + '</span><span class="num ' + tone(f) + ' fp">' + (f > 0 ? '+' : '') + f.toFixed(1) + '%</span></div>' +
-        '<div class="fr3"><span class="mut wrapn">' + (N(x.n) || 0) + ' stocks · ' + Math.round(N(x.breadth) || 0) + '% with money in · 20 days ' + pc(x.r20, true, true) + (tops ? ' · ' + tops : '') + '</span></div></button>';
+      var f = N(x.flowPct) || 0;
+      var tops = A(x.top).slice(0, 3).map(function (t) { return esc(T(O(t).sym)); }).join(', ');
+      return '<button type="button" class="lrow secrow2" data-c="sector" data-id="' + esc(T(x.name)) + '">' +
+        '<span class="l"><b>' + tx(x.name) + '</b><small class="clip">' + (N(x.n) || 0) + ' stocks' + (tops ? ' · ' + tops : '') + '</small></span>' +
+        '<span class="r"><b class="num ' + tone(f) + '">' + crSigned(x.net20) + '</b><small class="num ' + tone(f) + '">' + (f > 0 ? '+' : '') + f.toFixed(1) + '%</small></span></button>';
     }).join('') + '</div>';
     // 2. picks
     var picks = A(r.picks);
@@ -2673,16 +2681,18 @@
     return '<button type="button" class="card trkrow" data-c="track" aria-label="Open the track record">' + ic('flask') + '<span class="tx"><b>Track record of the buy calls</b><span>' + (sum ? esc(sum) : 'Live results of the score, checked after each close') + '</span></span>' + ic('chev') + '</button>';
   }
   function trkCell(v, fn) { return '<span class="num ' + (fn || '') + '">' + v + '</span>'; }
-  function statTable(a, b, la, lb) {
+  function statTable(a, b, la, lb, brief) {
     a = O(a); b = O(b);
     var ca = gC(a), cb = gC(b);
     var row = function (k, fa, fb, tn) {
       return '<div class="tr"><span class="k">' + k + '</span>' + trkCell(ca ? fa : DASH, ca && tn ? tone(a[tn]) : '') + trkCell(cb ? fb : DASH, cb && tn ? tone(b[tn]) : '') + '</div>';
     };
     var sess = function (g) { var n = N(g.avgSessions); return n !== null && n > 0 ? n.toFixed(1) : DASH; };
-    return '<div class="trkt"><div class="tr th"><span class="k"></span><span>' + esc(la) + '</span><span>' + esc(lb) + '</span></div>' +
-      '<div class="tr"><span class="k">Closed / open</span>' + trkCell(cnt(ca) + ' / ' + cnt(N(a.open) > 0 ? N(a.open) : 0)) + trkCell(cnt(cb) + ' / ' + cnt(N(b.open) > 0 ? N(b.open) : 0)) + '</div>' +
-      row('Win rate', pc(a.winPct), pc(b.winPct)) + row('Average', pc(a.avgPct, true), pc(b.avgPct, true), 'avgPct') + row('Median', pc(a.medianPct, true), pc(b.medianPct, true), 'medianPct') +
+    var head = '<div class="trkt"><div class="tr th"><span class="k"></span><span>' + esc(la) + '</span><span>' + esc(lb) + '</span></div>';
+    var core = '<div class="tr"><span class="k">Closed / open</span>' + trkCell(cnt(ca) + ' / ' + cnt(N(a.open) > 0 ? N(a.open) : 0)) + trkCell(cnt(cb) + ' / ' + cnt(N(b.open) > 0 ? N(b.open) : 0)) + '</div>' +
+      row('Win rate', pc(a.winPct), pc(b.winPct)) + row('Average', pc(a.avgPct, true), pc(b.avgPct, true), 'avgPct');
+    if (brief) return head + core + '</div>';
+    return head + core + row('Median', pc(a.medianPct, true), pc(b.medianPct, true), 'medianPct') +
       row('Worst 5%', pc(a.worstPct, true), pc(b.worstPct, true), 'worstPct') + '<div class="tr"><span class="k">Avg sessions</span>' + trkCell(ca ? sess(a) : DASH) + trkCell(cb ? sess(b) : DASH) + '</div></div>';
   }
   function edgeBox(e, tt) {
@@ -2699,7 +2709,7 @@
     var g = T(x.group).trim().toUpperCase(), st = T(x.status).trim().toUpperCase(), ret = N(x.retPct), ss = N(x.sessions);
     var r = st === 'CLOSED' ? (ret === null ? DASH : pc(ret, true)) : st === 'SKIPPED' ? 'skipped' : 'open' + (ss !== null && ss >= 0 ? ' · d' + Math.round(ss) : '');
     var gc = g === 'BUY' ? 'buy' : g === 'AVOID' ? 'sell' : 'neutral';
-    return '<button type="button" class="wl trkp" data-c="stock" data-id="' + esc(sym) + '" data-name=""><b>' + esc(sym) + '</b><span class="tag plain ' + gc + '">' + esc(g || '—') + '</span><span class="pd">' + dayTxt(x.day, true) + ' · ' + esc(T(x.plan).trim() || DASH) + '</span><span class="num ' + (st === 'CLOSED' ? tone(ret) : 'mut') + '">' + r + '</span></button>';
+    return '<button type="button" class="wl trkp" data-c="stock" data-id="' + esc(sym) + '" data-name=""><b>' + esc(sym) + '</b><span class="tag plain ' + gc + '">' + esc(g || '—') + '</span><span class="pd">' + dayTxt(x.day, true) + ' · ' + esc({ P1: 'Old rules', P2: 'Current rules' }[T(x.plan).trim()] || T(x.plan).trim() || DASH) + '</span><span class="num ' + (st === 'CLOSED' ? tone(ret) : 'mut') + '">' + r + '</span></button>';
   }
   function trackSheet(S, ui) {
     S = O(S); ui = O(ui);
@@ -2713,18 +2723,21 @@
       h += '<h3>Live record' + (dayNum(t.startedDay) ? ' <small>since ' + dayTxt(t.startedDay) + '</small>' : '') + '</h3>';
       if (L.upgraded === true) h += '<div class="vevid ok">' + ic('check') + '<div><b>Upgraded to BUY</b><span>BUY beat the random control in live trading, so the label no longer says candidate.</span></div></div>';
       if (!anyLive) h += '<div class="hint hintpad">' + ic('info') + '<span class="t">No picks have closed yet. A pick closes at its exit or after 60 sessions, so the first results take a few weeks.</span></div>';
-      h += '<div class="trkh">P1 · earlier plan <small>stop 3× the typical daily move (ATR), exit on a close below the 50-day average</small></div>' + statTable(O(L.P1).buy, O(L.P1).control, 'BUY', 'CONTROL') + (false ? edgeBox(L.edgePct, L.edgeT) : '') +
-        '<div class="trkh">P2 · the app’s plan <small>stop 5× the typical daily move (ATR), otherwise hold 60 trading days</small></div>' + statTable(O(L.P2).buy, O(L.P2).control, 'BUY', 'CONTROL') + (gC(O(L.P2).buy) && gC(O(L.P2).control) ? edgeBox(L.edgePct, L.edgeT) : '');
-      h += '<h3>Progress to the upgrade</h3>' + trkBar('BUY, closed P2 trades', gC(O(L.P2).buy)) + trkBar('CONTROL, closed P2 trades', gC(O(L.P2).control)) +
-        (T(L.needText).trim() ? '<p class="trkneed">' + esc(T(L.needText).trim()) + '</p>' : '');
-      h += '<h3>AVOID calls <small>should do worse than random</small></h3>' + statTable(L.avoid, L.avoidCtrl, 'AVOID', 'CONTROL');
+      h += '<div class="trkh">Current rules <small>stop 5× the typical daily move (ATR), otherwise hold 60 trading days</small></div>' + statTable(O(L.P2).buy, O(L.P2).control, 'BUY', 'CONTROL', true) +
+        (gC(O(L.P2).buy) && gC(O(L.P2).control) ? edgeBox(L.edgePct, L.edgeT) : '');
+      h += '<details class="disc"><summary>Details</summary>' +
+        '<div class="trkh">Current rules, full table</div>' + statTable(O(L.P2).buy, O(L.P2).control, 'BUY', 'CONTROL') +
+        '<div class="trkh">Old rules <small>stop 3× the typical daily move (ATR), exit on a close below the 50-day average</small></div>' + statTable(O(L.P1).buy, O(L.P1).control, 'BUY', 'CONTROL') +
+        '<h3>Progress to the upgrade</h3>' + trkBar('BUY, closed trades (current rules)', gC(O(L.P2).buy)) + trkBar('CONTROL, closed trades (current rules)', gC(O(L.P2).control)) +
+        (T(L.needText).trim() ? '<p class="trkneed">' + esc(T(L.needText).trim()) + '</p>' : '') +
+        '<h3>AVOID calls <small>should do worse than random</small></h3>' + statTable(L.avoid, L.avoidCtrl, 'AVOID', 'CONTROL') + '</details>';
       var rec = A(t.recent).filter(function (x) { return T(x.sym).trim(); }).slice(0, 20);
       h += '<h3>Recent picks</h3>' + (rec.length ? '<div class="card mv trkl">' + rec.map(recentPick).join('') + '</div>' : '<div class="hint hintpad">' + ic('info') + '<span class="t">No picks recorded yet.</span></div>');
       var hasR = gC(O(R.P1).buy) || gC(O(R.P1).control) || gC(O(R.P2).buy);
       h += '<h3>Replay <small>' + (dayNum(R.fromDay) && dayNum(R.toDay) ? dayTxt(R.fromDay, true) + ' to ' + dayTxt(R.toDay) : 'past 12–18 months') + '</small></h3>' +
         '<div class="hint hintpad">' + ic('warn') + '<span class="t">The replay covers the same period used to design the score, so it does not count toward the upgrade. Only the live record does.</span></div>';
-      if (hasR) h += '<div class="trkh">P1 · earlier plan</div>' + statTable(O(R.P1).buy, O(R.P1).control, 'BUY', 'CONTROL') +
-        '<div class="trkh">P2 · the app’s plan</div>' + statTable(O(R.P2).buy, O(R.P2).control, 'BUY', 'CONTROL') + (gC(O(R.P2).buy) && gC(O(R.P2).control) ? edgeBox(R.edgePct, R.edgeT) : '') +
+      if (hasR) h += '<div class="trkh">Old rules</div>' + statTable(O(R.P1).buy, O(R.P1).control, 'BUY', 'CONTROL') +
+        '<div class="trkh">Current rules</div>' + statTable(O(R.P2).buy, O(R.P2).control, 'BUY', 'CONTROL') + (gC(O(R.P2).buy) && gC(O(R.P2).control) ? edgeBox(R.edgePct, R.edgeT) : '') +
         '<div class="trkh">AVOID</div>' + statTable(R.avoid, R.avoidCtrl, 'AVOID', 'CONTROL');
       else h += '<div class="hint hintpad">' + ic('info') + '<span class="t">' + (t.replayDone === true ? 'The replay found no completed picks.' : 'The replay has not run yet.') + '</span></div>';
       if (busy && isBusy(S)) h += '<div class="card"><div class="cb" style="padding-top:2px">' + progress(S.busy) + '</div></div>';
@@ -2798,25 +2811,25 @@
       var s = O(S.settings);
       function sv(v) { var n = N(v); return n === null ? '' : String(n); }
       return shell('Settings',
-        '<h3>Phone setup</h3><div class="box" id="devlist">' + deviceList(ui.device) + '</div>' +
+        '<h3>Account and broker</h3><div class="box flat">' + brokerRow(ui) + priceRow(ui) + '</div>' +
+        '<h3>Alerts</h3><div class="box flat">' +
+        toggle('notifyBuy', s.notifyBuy !== false, 'Buy ideas', 'When a live strategy finds a setup') +
+        toggle('notifySell', s.notifySell !== false, 'Sell and exit calls', 'Stop-loss, targets, time exits, portfolio sells') +
+        toggle('notifyBrief', s.notifyBrief !== false, 'Morning brief', 'One summary before the market opens') + '</div>' +
+        '<h3>Phone setup</h3><div class="box flat" id="devlist">' + deviceList(ui.device) + '</div>' +
         '<h3>Money and risk</h3>' +
         field('capital', 'Trading capital', sv(s.capital), { pre: '₹', mode: 'numeric', max: 12 }) +
         '<div class="two">' + field('riskPct', 'Risk per trade', sv(s.riskPct), { post: '%', max: 5 }) + field('maxOpenTrades', 'Max open trades', sv(s.maxOpenTrades), { mode: 'numeric', max: 2 }) + '</div>' +
         field('costPct', 'Charges, round trip', sv(s.costPct), { post: '% of turnover', max: 5, enter: 'done', help: 'Brokerage, STT, stamp duty and other costs for one buy plus one sell. All results are shown after this.' }) +
         '<div class="calc" id="calc">' + settingsCalc(s.capital, s.riskPct) + '</div>' +
-        '<h3>App version</h3><div class="box" id="updbox">' + updRow(ui) + '</div>' +
-        '<h3>Broker</h3><div class="box">' + brokerRow(ui) + priceRow(ui) + '</div>' +
-        '<h3>Notifications</h3><div class="box">' +
-        toggle('notifyBuy', s.notifyBuy !== false, 'Buy ideas', 'When a live strategy finds a setup') +
-        toggle('notifySell', s.notifySell !== false, 'Sell and exit calls', 'Stop-loss, targets, time exits, portfolio sells') +
-        toggle('notifyBrief', s.notifyBrief !== false, 'Morning brief', 'One summary before the market opens') + '</div>' +
+        '<h3>App and updates</h3><div class="box flat" id="updbox">' + updRow(ui) + '</div>' +
         '<div class="formerr" id="formerr" hidden></div>' +
-        '<h3>How this works, and the risk</h3><ul class="risk">' +
+        '<details class="disc"><summary>How this works, and the risk</summary><ul class="risk">' +
         '<li>Signals come from fixed rules that were tested on past prices. The test numbers are shown with every buy idea.</li>' +
         '<li>Results vary. A rule that worked before can stop working, and losing trades are a normal part of this.</li>' +
         '<li>A stop-loss limits a loss but does not remove it. Prices can gap past the stop.</li>' +
         '<li>Only use money you can afford to have at risk. You place every order yourself with your broker.</li>' +
-        '<li>This app is a personal tool. It is not SEBI-registered investment advice.</li></ul>',
+        '<li>This app is a personal tool. It is not SEBI-registered investment advice.</li></ul></details>',
         btn('sheet-close', null, 'Cancel', 'ghost') + btn('submit', null, 'Save settings', 'pri'));
     }
     return shell('SwingEdge', '<p class="lead">Nothing to show.</p>', btn('sheet-close', null, 'Close', ''));
@@ -2848,7 +2861,7 @@
   function settingsCalc(capital, riskPct) {
     var c = N(capital), r = N(riskPct);
     var ok = c !== null && c > 0 && r !== null && r > 0;
-    return '<div><span>Most you can lose on one trade at its stop-loss</span><b>' + (ok ? rs(c * r / 100) : DASH) + '</b></div>';
+    return '<div><span>Trading capital</span><b>' + (c !== null && c > 0 ? rs(c) : DASH) + '</b></div><div><span>Most you can lose on one trade at its stop-loss</span><b>' + (ok ? rs(c * r / 100) : DASH) + '</b></div>';
   }
 
   var api = {

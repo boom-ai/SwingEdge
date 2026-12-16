@@ -1639,3 +1639,5 @@ details.disc ul.risk { padding: 0 0 8px 16px; list-style: disc; font-size: 13px;
 .lrow.tline { border-bottom: 1px solid var(--line); margin: 0 calc(-1 * var(--pad)); width: calc(100% + 2 * var(--pad)); min-height: 52px; }
 .lrow.tline svg { width: 16px; height: 16px; color: var(--muted); }
 .warnt { color: var(--warn); }
+/* setup rows: the gap-rule sentence stays one line (full text on the stock page / rule info) */
+.lrow small.ntw { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

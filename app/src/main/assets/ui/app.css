@@ -1846,3 +1846,9 @@ details.disc ul.risk { padding: 0 0 8px 16px; list-style: disc; font-size: 13px;
 .fpanel .chip em { font-size: 11px; opacity: .6; }
 .fp-row { gap: 6px; }
 .fpanel { padding: 12px 0 14px; }
+/* subtle ticks: rows never flash a background; only the price number briefly tints */
+.mk-t.fup, .mk-r.fup, .mk-t.fdn, .mk-r.fdn, .lti.fup, .lti.fdn { animation: none; }
+.mk-r.fup .l, .mk-t.fup b, .lti.fup b { animation: txu .9s ease-out; }
+.mk-r.fdn .l, .mk-t.fdn b, .lti.fdn b { animation: txd .9s ease-out; }
+@keyframes txu { 0% { color: var(--green); } 100% { color: inherit; } }
+@keyframes txd { 0% { color: var(--red); } 100% { color: inherit; } }

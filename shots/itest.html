@@ -115,6 +115,7 @@ document.getElementById('f').onload=async()=>{
   ok(stockOpen()&&/TATAMOTORS/.test(q('#st-head').textContent),'Enter opens the first result as a stock page');
   ok(log.some(c=>c.n==='stockInfo'&&c.a.sym==='TATAMOTORS')&&log.some(c=>c.n==='getChart'&&c.a.sym==='TATAMOTORS'&&c.a.bars===130),'stockInfo + getChart(bars 130) requested');
   ok(!!q('#st-body #sk-sum')&&/93[3-5]/.test(q('#st-price').textContent)&&!!q('#st-chart svg.chart'),'info and chart rendered');
+  ok(!!q('#st-sumcard')&&!!q('#st-stats .stc')&&qa('.stsec').length>=3&&qa('.stsec.open').length===0,'summary card, key stats and closed sections');click('#stsec-tech .stsh');ok(q('#stsec-tech').classList.contains('open')&&q('#stsec-tech .stsh').getAttribute('aria-expanded')==='true','tapping a section header opens it');click('#stsec-tech .stsh');ok(!q('#stsec-tech').classList.contains('open'),'and closes it again');
   ok(!!q('#st-chart svg.chart rect.vu, #st-chart svg.chart rect.vd'),'volume strip drawn');
   ok(qa('.echip').length===5&&qa('.echip.on').length===4&&!q('.echip.on[data-id="100"]'),'EMA 10/20/50/200 on, 100 off by default');
   click('.echip[data-id="100"]');ok(!!q('#st-chart polyline.e100')&&qa('.echip.on').length===5,'toggling EMA 100 draws its line');
@@ -231,7 +232,7 @@ document.getElementById('f').onload=async()=>{
     ok(/Rule-based and tested on past data/.test(v.textContent)||/tested/i.test(v.textContent),'caveat shown');
     ok(!/guaranteed|sure shot|risk-free/i.test(q('#sheet-root').textContent),'no forbidden wording on the page');
     ok(!!q('#st-vcard [data-c="target-from-call"]')&&!/Buy now|Place order/i.test(v.textContent),'"Set these as my target" present, no order button');
-    ok(v.compareDocumentPosition(q('#st-chart'))&4&&q('#st-act').compareDocumentPosition(v)&4,'verdict sits between the action row and the chart');
+    ok(v.compareDocumentPosition(q('#st-chart'))&4&&v.compareDocumentPosition(q('#st-act'))&4&&q('#st-price').compareDocumentPosition(v)&4&&!!q('#st-sumcard'),'summary/verdict sits right under the price, above the action row and the chart');
     click('#st-vcard [data-c="target-from-call"]');
     ok(!!q('#sheet-root input[name="target"]')&&Number(q('[name=target]').value)===Number(c.t1)&&Number(q('[name=stop]').value)===Number(c.stop),'target sheet prefilled with t1/stop: '+q('[name=target]').value+'/'+q('[name=stop]').value);
     hist();await sleep(150);ok(stockOpen(),'Back returns to the stock page from the target sheet');
@@ -426,7 +427,7 @@ document.getElementById('f').onload=async()=>{
     ok(!!w.CI&&typeof w.CI.analyze==='function','chartind.js is loaded (window.CI)');
     await openSym('RELIANCE');
     ok(!!q('#st-chart svg.chart polyline.rsil')&&/RSI 14/.test(q('#st-chart svg.chart').textContent),'stock-page chart shows the RSI mini pane by default');
-    ok(qa('#st-chart .xchip').length===3&&qa('#st-chart .xchip.on').length===3,'inline toggles: RSI, Levels and Darvas on by default');
+    ok(qa('#st-chips .xchip').length===3&&qa('#st-chips .xchip.on').length===3,'inline toggles: RSI, Levels and Darvas on by default');
     ok(!!q('#st-chart svg.chart rect.dvx')&&qa('#st-chart svg.chart text.lvt').some(e=>/^[RS] ×\d/.test(e.textContent)),'Darvas boxes and auto support/resistance drawn without touching anything');
     ok(!!q('#st-chart svg.chart path.tl'),'auto trendlines drawn on the stock-page chart');
     ok(qa('.echip').length===5,'EMA chips unchanged (5)');

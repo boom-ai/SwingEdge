@@ -657,7 +657,7 @@
       '<div class="rbars">' + fs.map(function (x) {
         x = O(x); var c = N(x.contrib) || 0, w = mx > 0 ? Math.abs(c) / mx * 50 : 0;
         return '<div class="rbar"><span class="rn">' + tx(x.name) + '</span><span class="rt"><i class="' + (c >= 0 ? 'p' : 'n') + '" style="' + (c >= 0 ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) + '%"></i></span><span class="rp num">' + (N(x.pct) === null ? DASH : Math.round(N(x.pct))) + '</span></div>';
-      }).join('') + '</div><p class="sk-p mut">Bars: how much each factor lifts (right) or drags (left) this stock’s rating; the number is its percentile among rated stocks. ' + esc(ratModelLine(r.meta)) + '</p></section>';
+      }).join('') + '</div><p class="sk-p mut" title="Bars: how much each factor lifts (right) or drags (left) the rating; the number is its percentile among rated stocks.">' + esc(ratModelLine(r.meta)) + '</p></section>';
   }
   function fnoRated(ui) {
     var r = O(ui.ratFno); if (r.ok !== true || r.none === true) return '';
@@ -1152,15 +1152,15 @@
     var sent = firstSentence(c.headline) || firstSentence(d.summary);
     var r = O(st.rating), rt = '';
     if (r.ok === true && r.none !== true) {
-      rt = r.rated === true ? '<span class="stk-rate ' + ratTone(r.rating) + '"><span>Factor rating</span><b class="num">' + (N(r.rating) === null ? DASH : Math.round(N(r.rating))) + '</b>' +
-        (N(r.rank) ? '<span class="num">· #' + grp(String(N(r.rank))) + ' of ' + grp(String(N(r.of) || 0)) + '</span>' : '') + '</span>'
-        : '<span class="stk-rate mut"><span>Factor rating</span><b>Not rated</b></span>';
+      rt = r.rated === true ? '<span class="stk-rate ' + ratTone(r.rating) + '"><span>Rating</span><b class="num">' + (N(r.rating) === null ? DASH : Math.round(N(r.rating))) + '</b>' +
+        (N(r.rank) ? '<span class="num">· #' + grp(String(N(r.rank))) + '</span>' : '') + '</span>'
+        : '<span class="stk-rate mut"><span>Rating</span><b>Not rated</b></span>';
     }
-    return '<section class="stk-sum" id="st-sumcard" aria-label="Summary"><div class="ss-top"><b class="ss-w ' + sc.cls + '">' + esc(sc.word) + '</b>' +
-      (sc.lv.length ? '' : (sc.note ? '<span class="ss-n">' + esc(sc.note) + '</span>' : '')) + '</div>' +
-      (sent ? '<p class="ss-s">' + esc(sent) + '</p>' : '') +
-      (sc.lv.length ? '<div class="ss-lv">' + sc.lv.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b class="num ' + (x[2] || '') + '">' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' + (sc.note ? '<p class="ss-nt">' + esc(sc.note) + '</p>' : '') : '') +
-      rt + '</section>';
+    var lvl = sc.lv.length ? '<p class="ss-lv num">' + sc.lv.map(function (x) { return '<span>' + esc(x[0]) + ' <b class="' + (x[2] || '') + '">' + esc(x[1]) + '</b></span>'; }).join(' · ') + '</p>' : '';
+    var nt = sc.note ? esc(sc.note).replace(/\.$/, '') : '';
+    return '<section class="stk-sum" id="st-sumcard" aria-label="Summary"><p class="ss-top"><b class="ss-w ' + sc.cls + '">' + esc(sc.word) + '</b>' +
+      (nt ? '<span class="ss-n"> — ' + (sc.lv.length ? nt : nt.charAt(0).toLowerCase() + nt.slice(1)) + '</span>' : '') + '</p>' +
+      (sent ? '<p class="ss-s">' + esc(sent) + '</p>' : '') + lvl + rt + '</section>';
   }
 
   /* ---------- buy verdict card ---------- */
@@ -1457,7 +1457,7 @@
   }
   /* small readout above the inline chart; null = idle hint */
   function croHtml(b) {
-    if (!b) return '<span class="cro-i">Press and hold, then drag to read a bar</span>';
+    if (!b) return '';
     b = O(b);
     var chg = N(b.chg), v = N(b.v);
     return '<span class="cro-a"><b>' + esc(dateFull(b.d)) + '</b><span class="num"> C ' + pxBare(b.c) + '</span> <span class="num ' + tone(chg) + '">' + (chg === null ? '' : arrow(chg) + pc(Math.abs(chg), false, true)) + '</span></span>' +
@@ -2305,8 +2305,8 @@
     var inW = st.info.inWatch === true, busy = pend(ui, 'addWatch:' + sym) || pend(ui, 'removeWatch:' + sym);
     var held = st.info.isHolding === true || A(O(S).holdings).some(function (h) { return T(h.sym).trim().toUpperCase() === sym.toUpperCase(); });
     return '<div class="sk-act"><button type="button" class="btn grow wbtn' + (inW ? ' on' : '') + '" data-c="watch" aria-pressed="' + (inW ? 'true' : 'false') + '"' + (busy ? ' disabled' : '') + '>' +
-      (inW ? 'In watchlist ✓' : ic('plus') + 'Add to watchlist') + '</button>' +
-      (held ? '<div class="inhold">' + ic('check') + 'In your portfolio</div>' : btn('stock-add', sym, 'Add to holdings', 'grow', { icon: 'portfolio' })) +
+      (inW ? ic('check') + 'In watchlist' : ic('plus') + 'Watchlist') + '</button>' +
+      (held ? '<div class="inhold">' + ic('check') + 'In portfolio</div>' : btn('stock-add', sym, 'Add to portfolio', 'grow', { icon: 'portfolio' })) +
       targetButton(S, ui, sym) + '</div>';
   }
   function stockChartPart(ui, which) {
@@ -2484,13 +2484,13 @@
       '<div class="btns hintpad">' + btn('st-more', null, more ? 'Fewer indicators' : 'More indicators', 'sm ghost', { icon: 'layers' }) + '</div>' +
       (more ? crossCard(d) + emaTable(d) + momentumCard(d) + statsCard(d) : '');
     var rsiN = pv(d.rsi14, 15, d.bars);
-    var about = listingCard(d) + '<section class="card sk-card" id="sk-sum"><h3 class="skh">In short</h3>' + (T(d.summary).trim() ? '<p class="sk-p">' + esc(T(d.summary).trim()) + '</p>' : '<p class="sk-p mut">No summary available.</p>') + '</section>';
+    var about = listingCard(d) + '<section class="card sk-card" id="sk-sum">' + (T(d.summary).trim() ? '<p class="sk-p">' + esc(T(d.summary).trim()) + '</p>' : '<p class="sk-p mut">No summary available.</p>') + '</section>';
     return keyStats(d) +
       stSec(ui, 'tech', 'Technicals', rsiN === null ? 'EMAs, RSI, levels' : 'RSI ' + Math.round(rsiN) + ' · EMAs, levels', tech) +
-      (rc ? stSec(ui, 'rate', 'Factor rating', '', rc) : '') +
+      (rc ? stSec(ui, 'rate', 'Factor rating', N(O(st.rating).rating) === null || O(st.rating).rated !== true ? '' : String(Math.round(N(O(st.rating).rating))) + (N(O(st.rating).rank) ? ' · #' + grp(String(N(O(st.rating).rank))) : ''), rc) : '') +
       stSec(ui, 'setups', 'Setups, history and flow', '', heldCard(d) + setupsCard(d) + moneyCard(d)) +
       stSec(ui, 'about', NL ? 'About and listing' : 'About', '', about, NL) +
-      '<p class="sk-foot">From the last scan or quote. Describes the chart; not investment advice.</p>';
+      '<p class="sk-foot">Describes the chart; not investment advice.</p>';
   }
   /* collapsible section: header button + body (always in the DOM, hidden by CSS while closed) */
   function stSec(ui, key, title, sub, inner, dflt) {

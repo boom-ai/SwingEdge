@@ -137,7 +137,7 @@ bases.forEach((b, i) => run(b.state, { tab: 'today', expanded: {}, pending: {}, 
   const must = (what, html, re) => { renders++; if (!re.test(html)) { fails++; console.log('FAIL', what, 'missing', re); } };
   const html = SE.sheet('stock', b.state, u, { id: t.sym });
   must('stock page', html, /Tata Motors Ltd/); must('stock page', html, /10 \/ 20 EMA/); must('stock page', html, /Technical checklist/); must('stock page', html, /Setups it matches/); must('stock page', html, /aria-label="Price chart with volume"/);
-  must('stock page', html, /Add to watchlist/); must('stock page', html, /In your portfolio/);
+  must('stock page', html, /Watchlist/); must('stock page', html, /In portfolio/);
   { const mo = { tab: 'markets', now: Date.now(), mk: { seg: 'overview', res: MK[0] } }, mh = SE.view(b.state, mo);
     [/GIFT Nifty/, /Dollar index/, /US 10Y/, /bp</, /Above 200 DMA/, /FII today/, /mk-heat/, /KAYNES/, /Coming up/, /Headlines/, /href="https:\/\/news.google.com/].forEach(re => must('markets overview', mh, re));
     must('markets breadth', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'breadth', res: MK[2], hl: 'lows' } })), /HINDZINC/);

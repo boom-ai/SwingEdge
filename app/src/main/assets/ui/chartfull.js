@@ -10,7 +10,8 @@
   var CM = root.CM, SE = root.SE, CI = root.CI;
   if (!CM) return;
 
-  var COL = { bg: '#000000', grid: '#161616', axis: '#8A8A8A', text: '#ECECEC', up: '#1FD286', dn: '#FF4B4B', line: '#1FD286', cross: '#FFA028', panel: 'rgba(10,10,10,.96)' };
+  /* Kite palette. Overridable from CSS (--chart-up / --chart-dn / --chart-acc on the stage, see chart.css); the canvas background follows the stage's own background (var(--bg)). */
+  var COL = { bg: '#101113', grid: 'rgba(255,255,255,.045)', axis: '#737880', text: '#dfe1e4', up: '#4caf50', dn: '#e5534b', line: '#4184f3', cross: '#8d939c', panel: 'rgba(16,17,19,.94)', acc: '#4184f3', tag: '#34373d' };
   var EMA_COL = { 10: '#E5B04C', 20: '#F08A5D', 50: '#6BA6FF', 100: '#4DC4D8', 200: '#B48CF2' };
   var EMA_KEYS = [200, 100, 50, 20, 10];                      // draw order: slowest first
   var LV = {
@@ -22,8 +23,8 @@
   var HOLD_MS = 250, SLOP = 8, DBL_MS = 320, DBL_PX = 32;
   var FONT = '"Roboto Condensed", "sans-serif-condensed", "Arial Narrow", Roboto, system-ui, sans-serif';
   /* indicator palette: one accent (blue) for indicator lines, green/red only for direction */
-  var IC = { acc: '#4B8BF5', acc2: '#8DB5FA', accA: 'rgba(75,139,245,', amb: '#E5B04C', gray: '#A9AEB5', sup: '#31C48D', res: '#F2555A', grayA: 'rgba(169,174,181,' };
-  var AUTO_LV = { sup: { c: '#31C48D', d: [6, 4] }, res: { c: '#F2555A', d: [6, 4] }, prev: { c: '#A9AEB5', d: [2, 3] }, hl52: { c: '#A9AEB5', d: [1, 3] } };
+  var IC = { acc: '#4184f3', acc2: '#7fa8f5', accA: 'rgba(65,132,243,', amb: '#e5b04c', gray: '#a9adb3', sup: '#4caf50', res: '#e5534b', grayA: 'rgba(169,173,179,' };
+  var AUTO_LV = { sup: { c: '#4caf50', d: [6, 4] }, res: { c: '#e5534b', d: [6, 4] }, prev: { c: '#a9adb3', d: [2, 3] }, hl52: { c: '#a9adb3', d: [1, 3] } };
   var PANE_NAME = { rsi: 'RSI 14', rsi2: 'RSI 2', macd: 'MACD 12,26,9', atr: 'ATR 14' };
 
   function now() { return (root.performance && root.performance.now) ? root.performance.now() : Date.now(); }
@@ -37,12 +38,21 @@
 
   function create(stage, cfg) {
     cfg = cfg || {};
-    var canvas = stage.querySelector('canvas'), ro = stage.querySelector('.cfro');
+    var canvas = stage.querySelector('canvas'), shEl = stage.closest ? stage.closest('.sheet') : null, ro = (shEl || stage).querySelector('.cfro') || stage.querySelector('.cfro');
     if (!canvas || !canvas.getContext) return null;
     var ctx = canvas.getContext('2d');
+    (function readTheme() {                                  /* CSS variables first, the Kite defaults otherwise */
+      try {
+        var cs = root.getComputedStyle(stage), v;
+        v = cs.getPropertyValue('--chart-up').trim(); if (v) COL.up = v;
+        v = cs.getPropertyValue('--chart-dn').trim(); if (v) COL.dn = v;
+        v = cs.getPropertyValue('--chart-acc').trim(); if (v) { COL.acc = v; COL.line = v; }
+        v = cs.backgroundColor; if (v && v !== 'transparent' && v.indexOf(', 0)') < 0) COL.bg = v;
+      } catch (e) { /* keep defaults */ }
+    })();
     var st = {
       w: 0, h: 0, dpr: 1, n: 0, res: null, dRaw: null, meta: null, O: null, H: null, L: null, C: null, V: null, E: {}, hasVol: false,
-      view: { s: 0, c: 0 }, opts: { emas: { 10: true, 20: true, 50: true, 100: false, 200: true }, levels: true, vol: true },
+      view: { s: 0, c: 0 }, opts: { emas: { 10: false, 20: true, 50: true, 100: false, 200: false }, levels: false, vol: true }, type: 'candle', lblRects: [], lblN: 0,
       lv: [], lvVals: [], series: [], cross: -1, crossX: 0, crossY: null, frames: 0, dirty: false, raf: 0, fling: 0, flingT: 0, destroyed: false,
       pr: { min: 0, max: 1 }, geo: { l: 6, t: 8, r: 0, b: 0, w: 0, pb: 0, vt: 0, vb: 0, panes: [], bot: 0 }, lastNotified: '', labels: [], crossReadIdx: -2,
       yz: 1, yo: 0, ind: null, io: CI ? CI.loadOpts() : {}, autoLv: [], autoVals: [], autoLabels: [], visMarks: 0, drawMs: 0, menu: null
@@ -78,7 +88,7 @@
           setTimeout(function () { if (st.destroyed || tok !== st.indTok) return; analyzeNow(res); afterInd(); }, 0);
         }
       }
-      rebuildSeries(); rebuildAuto(); paintMenu(); invalidate();
+      rebuildSeries(); rebuildAuto(); paintMenu(); refreshReadout(true); invalidate();
     }
     function analyzeNow(res) {
       try { st.ind = CI.analyze(res); } catch (e) { st.ind = null; try { console.error('SwingEdge indicators', e && e.stack || e); } catch (e2) { /* ignore */ } }
@@ -117,7 +127,7 @@
       afterInd();
     }
     function toggleInd(id) { if (!CI) return; st.io = CI.toggleOpt(st.io, id); CI.saveOpts(st.io); afterInd(); }
-    function afterInd() { rebuildSeries(); rebuildAuto(); layout(); paintMenu(); if (st.cross >= 0) refreshReadout(true); invalidate(); }
+    function afterInd() { rebuildSeries(); rebuildAuto(); layout(); paintMenu(); refreshReadout(true); invalidate(); }
     function panesOn() {
       var A = st.ind, out = [];
       if (!A || !A.ok || !CI) return out;
@@ -129,10 +139,11 @@
       if (o.emas) { for (var k in o.emas) if (Object.prototype.hasOwnProperty.call(o.emas, k)) st.opts.emas[k] = !!o.emas[k]; }
       if (o.levels !== undefined) st.opts.levels = !!o.levels;
       if (o.vol !== undefined) st.opts.vol = !!o.vol;
-      rebuildSeries();
-      if (st.cross >= 0) refreshReadout(true);
+      rebuildSeries(); paintMenu();
+      refreshReadout(true);
       invalidate();
     }
+    function setType(t) { st.type = t === 'line' ? 'line' : 'candle'; invalidate(); }
     function setLevels(list) {
       st.lv = []; st.lvVals = [];
       (Array.isArray(list) ? list : []).forEach(function (x) {
@@ -153,7 +164,7 @@
       G.l = 6; G.r = W - RA; G.w = Math.max(10, G.r - G.l); G.t = TP; G.bot = H - BA;
       var avail = H - TP - BA, panes = panesOn(), showVol = st.opts.vol && st.hasVol;
       var pH = panes.length ? Math.max(44, Math.round(avail * (panes.length === 2 ? 0.15 : 0.18))) : 0;
-      var vh = showVol ? Math.max(32, Math.round(avail * (panes.length ? 0.12 : 0.17))) : 0;
+      var vh = showVol ? Math.max(26, Math.round(avail * (panes.length ? 0.08 : 0.11))) : 0;
       while (panes.length && avail - panes.length * (pH + GAP) - (showVol ? vh + GAP : 0) < 140) panes.pop();   /* short screens: price first */
       var bottom = H - BA, k;
       G.panes = [];
@@ -210,7 +221,7 @@
       layout();
       ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
       ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H);
-      st.labels = [];
+      st.labels = []; st.lblRects = []; st.lblN = 0;
       if (n < 5 || W < 60 || H < 60 || !(v.c > 0)) return;
       var i0 = Math.max(0, Math.floor(v.s)), i1 = Math.min(n - 1, Math.ceil(v.s + v.c) - 1);
       var pr = CM.scaleRange(CM.priceRange(st.H, st.L, i0, i1, st.series, st.opts.levels ? st.lvVals : null), st.yz, st.yo);   /* auto levels never stretch the axis; drag the price axis to scale it by hand */
@@ -219,27 +230,24 @@
       var Y = function (p) { return pt + (mx - p) / (mx - mn) * ph; };
 
       /* grid + price axis */
-      var tk = CM.niceTicks(mn, mx, Math.max(3, Math.round(ph / 62)));
+      var tk = CM.niceTicks(mn, mx, Math.max(3, Math.min(6, Math.round(ph / 100))));
       ctx.lineWidth = 1; ctx.strokeStyle = COL.grid; ctx.beginPath();
       for (i = 0; i < tk.ticks.length; i++) { var gy = Math.round(Y(tk.ticks[i])) + 0.5; ctx.moveTo(G.l, gy); ctx.lineTo(G.r, gy); }
       ctx.stroke();
-      var axFont = '600 11px ' + FONT;
+      var axFont = '500 10.5px ' + FONT;
       for (i = 0; i < tk.ticks.length; i++) text(CM.fmtTick(tk.ticks[i], tk.step), G.r + 6, Y(tk.ticks[i]) + 4, COL.axis, axFont, 'left');
       /* date axis */
       var dt = st.dRaw ? CM.dateTicks(st.dRaw, v, n, G.w, 46, st.meta) : [];
-      ctx.beginPath(); ctx.strokeStyle = COL.grid;
-      for (i = 0; i < dt.length; i++) { var dx = Math.round(CM.xOf(dt[i].i, v, G.l, G.w)) + 0.5; ctx.moveTo(dx, pt); ctx.lineTo(dx, G.bot); }
-      ctx.stroke();
       var tg0 = -1, tg1 = -1;      /* the crosshair's date tag covers the axis: skip the labels under it */
       if (st.cross >= 0 && st.cross < n) {
-        ctx.font = '700 11px ' + FONT;
+        ctx.font = '600 11px ' + FONT;
         var tdw = ctx.measureText(st.dRaw ? CM.fmtDate(st.dRaw[st.cross]) : '#' + (st.cross + 1)).width + 14, tcx = xOf(st.cross);
         tg0 = Math.max(G.l, Math.min(G.r - tdw, tcx - tdw / 2)) - 4; tg1 = tg0 + tdw + 8;
       }
       for (i = 0; i < dt.length; i++) {
         var tx = CM.xOf(dt[i].i, v, G.l, G.w);
         if (tg1 > 0) { var lx = Math.max(G.l + 14, Math.min(G.r - 14, tx)), lw = ctx.measureText(dt[i].text).width / 2; if (lx + lw > tg0 && lx - lw < tg1) continue; }
-        text(dt[i].text, Math.max(G.l + 14, Math.min(G.r - 14, tx)), H - 6, dt[i].major ? COL.text : COL.axis, (dt[i].major ? '700 ' : '600 ') + '11px ' + FONT, 'center');
+        text(dt[i].text, Math.max(G.l + 14, Math.min(G.r - 14, tx)), H - 6, dt[i].major ? COL.text : COL.axis, (dt[i].major ? '600 ' : '500 ') + '10.5px ' + FONT, 'center');
       }
 
       /* everything in the price pane is clipped to it */
@@ -292,7 +300,7 @@
       if (A) drawOverlays(A, io, i0, i1, X, Y);
 
       /* candles when few bars are visible, a close line otherwise */
-      if (v.c <= 180) {
+      if (st.type !== 'line' && v.c <= 260) {
         var bw = Math.max(1, Math.min(16, step * 0.7)), hw = bw / 2, pass, x, o, c, h, l, up;
         for (pass = 0; pass < 2; pass++) {
           var isUp = pass === 0;
@@ -315,7 +323,7 @@
         }
       } else {
         var c0 = 0, c1 = 0; for (i = Math.max(0, i0); i <= Math.min(n - 1, i1); i++) if (st.C[i] > 0) { if (!c0) c0 = st.C[i]; c1 = st.C[i]; }
-        var lineCol = c1 >= c0 ? COL.up : COL.dn;
+        var lineCol = COL.line;
         ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath();
         var op = false, fx = 0, lx = 0;
         for (i = Math.max(0, i0 - 1); i <= Math.min(n - 1, i1 + 1); i++) {
@@ -326,9 +334,8 @@
         if (lx > fx) {
           ctx.lineTo(lx, pb); ctx.lineTo(fx, pb); ctx.closePath();
           var gr = ctx.createLinearGradient(0, G.t || 0, 0, pb);
-          gr.addColorStop(0, c1 >= c0 ? 'rgba(49,196,141,.28)' : 'rgba(242,85,90,.26)'); gr.addColorStop(1, 'rgba(15,16,18,0)');
+          gr.addColorStop(0, 'rgba(65,132,243,.22)'); gr.addColorStop(1, 'rgba(65,132,243,0)');
           ctx.fillStyle = gr; ctx.fill();
-          if (c0 > 0) { var py = Y(c0); ctx.save(); ctx.strokeStyle = 'rgba(154,160,166,.55)'; ctx.lineWidth = 1; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.moveTo(G.l, Math.round(py) + 0.5); ctx.lineTo(G.r, Math.round(py) + 0.5); ctx.stroke(); ctx.restore(); }
         }
       }
       st.visMarks = 0;
@@ -339,9 +346,8 @@
       if (G.vol) {
         var maxV = 0; for (i = i0; i <= i1; i++) if (st.V[i] > maxV) maxV = st.V[i];
         var vh = G.vb - G.vt, vw = Math.max(1, Math.min(14, step * 0.7));
-        ctx.strokeStyle = COL.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(G.l, Math.round(G.vb) + 0.5); ctx.lineTo(G.r, Math.round(G.vb) + 0.5); ctx.stroke();
         for (var vp = 0; vp < 2; vp++) {
-          ctx.fillStyle = vp === 0 ? 'rgba(49,196,141,.45)' : 'rgba(242,85,90,.45)'; ctx.beginPath();
+          ctx.fillStyle = vp === 0 ? 'rgba(76,175,80,.32)' : 'rgba(229,83,75,.32)'; ctx.beginPath();
           for (i = i0; i <= i1; i++) {
             if (!(st.V[i] > 0) || !(maxV > 0)) continue;
             var upv = st.C[i] >= (st.O[i] > 0 ? st.O[i] : st.C[i]); if (upv !== (vp === 0)) continue;
@@ -358,8 +364,8 @@
           }
           ctx.stroke();
         }
-        text(SE && SE.volTxt ? 'Vol ' + SE.volTxt(maxV) : 'Vol', G.r + 6, G.vt + 10, COL.axis, '600 10px ' + FONT, 'left');
-        if (A && io.vavg) text('avg 20', G.r + 6, G.vt + 22, IC.amb, '600 10px ' + FONT, 'left');
+        text(SE && SE.volTxt ? SE.volTxt(maxV) : 'Vol', G.r + 6, G.vt + 10, COL.axis, '500 10px ' + FONT, 'left');
+        if (A && io.vavg) text('avg 20', G.r + 6, G.vt + 22, IC.amb, '500 10px ' + FONT, 'left');
       }
       if (A && G.panes.length) drawPanes(A, i0, i1, X, step);
 
@@ -370,9 +376,9 @@
       var lastC = st.C[n - 1];
       if (lastC > 0 && lastC >= mn && lastC <= mx) {
         var lcy = Y(lastC), lup = lastC >= (st.n > 1 && st.C[n - 2] > 0 ? st.C[n - 2] : lastC);
-        ctx.strokeStyle = 'rgba(169,182,196,.5)'; ctx.lineWidth = 1; ctx.setLineDash([1, 3]); ctx.beginPath(); ctx.moveTo(G.l, Math.round(lcy) + 0.5); ctx.lineTo(G.r, Math.round(lcy) + 0.5); ctx.stroke(); ctx.setLineDash(NODASH);
+        ctx.strokeStyle = lup ? 'rgba(76,175,80,.55)' : 'rgba(229,83,75,.55)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(G.l, Math.round(lcy) + 0.5); ctx.lineTo(G.r, Math.round(lcy) + 0.5); ctx.stroke(); ctx.setLineDash(NODASH);
         ctx.fillStyle = lup ? COL.up : COL.dn; roundRect(G.r + 1, lcy - 9, 53, 18, 4); ctx.fill();
-        text(CM.fmtPrice(lastC), G.r + 5, lcy + 4, '#06110C', '700 11px ' + FONT, 'left');
+        text(CM.fmtPrice(lastC), G.r + 5, lcy + 4, '#ffffff', '600 11px ' + FONT, 'left');
       }
 
       /* level labels on the right edge, stacked so they never overlap */
@@ -413,7 +419,7 @@
         var gp = A.gaps[i], ge = gp.fill >= 0 ? gp.fill : st.n - 1;
         if (ge < i0 || gp.i > i1) continue;
         var gx0 = X(gp.i - 1) - half, gx1 = gp.fill >= 0 ? X(ge) + half : G.r, gy0 = Y(gp.hi), gy1 = Y(gp.lo);
-        ctx.fillStyle = gp.dir > 0 ? 'rgba(49,196,141,.13)' : 'rgba(242,85,90,.13)'; ctx.fillRect(gx0, gy0, gx1 - gx0, Math.max(1, gy1 - gy0));
+        ctx.fillStyle = gp.dir > 0 ? 'rgba(76,175,80,.13)' : 'rgba(229,83,75,.13)'; ctx.fillRect(gx0, gy0, gx1 - gx0, Math.max(1, gy1 - gy0));
       }
       /* Bollinger fill */
       if (io.bb) {
@@ -441,7 +447,7 @@
         var bv = st.C[i0];
         if (bv > 0) {
           var by = Y(bv);
-          for (i = i0; i <= i1; i++) { var cv = st.C[i]; if (!(cv > 0)) continue; var cy = Y(cv); ctx.fillStyle = cv >= bv ? 'rgba(49,196,141,.07)' : 'rgba(242,85,90,.07)'; ctx.fillRect(X(i) - half - 0.5, Math.min(by, cy), half * 2 + 1, Math.abs(cy - by)); }
+          for (i = i0; i <= i1; i++) { var cv = st.C[i]; if (!(cv > 0)) continue; var cy = Y(cv); ctx.fillStyle = cv >= bv ? 'rgba(76,175,80,.07)' : 'rgba(229,83,75,.07)'; ctx.fillRect(X(i) - half - 0.5, Math.min(by, cy), half * 2 + 1, Math.abs(cy - by)); }
           ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = IC.grayA + '.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(G.l, Math.round(by) + 0.5); ctx.lineTo(G.r, Math.round(by) + 0.5); ctx.stroke(); ctx.restore();
           var lc = st.C[i1], pc = lc > 0 ? (lc / bv - 1) * 100 : NaN;
           if (pc === pc) label('Base ' + (pc >= 0 ? '+' : '') + pc.toFixed(1) + '%', G.l + 4, by - 9, pc >= 0 ? COL.up : COL.dn, 'left');
@@ -451,13 +457,13 @@
       if (io.tl && A.tl) for (i = 0; i < A.tl.length; i++) {
         var t = A.tl[i], xe = st.view.s + st.view.c, ye = t.a.p + t.slope * (xe - t.a.i);
         if (t.a.i > i1) continue;
-        ctx.strokeStyle = t.kind === 'res' ? 'rgba(242,85,90,.85)' : 'rgba(49,196,141,.85)'; ctx.lineWidth = 1.3;
+        ctx.strokeStyle = t.kind === 'res' ? 'rgba(229,83,75,.85)' : 'rgba(76,175,80,.85)'; ctx.lineWidth = 1.3;
         ctx.beginPath(); ctx.moveTo(X(t.a.i), Y(t.a.p)); ctx.lineTo(X(xe), Y(ye)); ctx.stroke();
         ctx.fillStyle = ctx.strokeStyle; [t.a, t.b].forEach(function (q) { ctx.beginPath(); ctx.arc(X(q.i), Y(q.p), 2.5, 0, 6.283); ctx.fill(); });
       }
       if (io.piv) {
-        stepSeries(A.piv.r2, i0, i1, X, Y, half, 'rgba(242,85,90,.45)', 1, [3, 3]); stepSeries(A.piv.r1, i0, i1, X, Y, half, 'rgba(242,85,90,.7)', 1, [3, 3]);
-        stepSeries(A.piv.s2, i0, i1, X, Y, half, 'rgba(49,196,141,.45)', 1, [3, 3]); stepSeries(A.piv.s1, i0, i1, X, Y, half, 'rgba(49,196,141,.7)', 1, [3, 3]);
+        stepSeries(A.piv.r2, i0, i1, X, Y, half, 'rgba(229,83,75,.45)', 1, [3, 3]); stepSeries(A.piv.r1, i0, i1, X, Y, half, 'rgba(229,83,75,.7)', 1, [3, 3]);
+        stepSeries(A.piv.s2, i0, i1, X, Y, half, 'rgba(76,175,80,.45)', 1, [3, 3]); stepSeries(A.piv.s1, i0, i1, X, Y, half, 'rgba(76,175,80,.7)', 1, [3, 3]);
         stepSeries(A.piv.p, i0, i1, X, Y, half, IC.grayA + '.85)', 1.2);
         var li = Math.min(st.n - 1, i1);
         if (A.piv.p[li] === A.piv.p[li]) {
@@ -483,6 +489,9 @@
     function label(t, x, y, color, align) {
       ctx.font = '700 10px ' + FONT; var w = ctx.measureText(t).width + 8, lx = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
       lx = Math.max(st.geo.l + 2, Math.min(st.geo.r - w - 2, lx)); y = Math.max(st.geo.t + 9, Math.min(st.geo.pb - 7, y));
+      if (st.lblN >= 6) return;                                 /* cap, and never stack one label on another */
+      for (var q = 0; q < st.lblRects.length; q++) { var Q = st.lblRects[q]; if (lx < Q[2] + 3 && lx + w + 3 > Q[0] && y - 8 < Q[3] + 2 && y + 6 + 2 > Q[1]) return; }
+      st.lblRects.push([lx, y - 8, lx + w, y + 6]); st.lblN++;
       ctx.fillStyle = COL.panel; roundRect(lx, y - 8, w, 14, 3); ctx.fill();
       ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(t, lx + 4, y + 2.5);
     }
@@ -553,18 +562,13 @@
       var G = st.geo, on = CI.kindsOn(io), seen = {}, rows = [], j, k;
       if (io.darvas) { on.dvU = true; on.dvD = true; }
       for (j = CI.lowerBound(A.marks, i0); j < A.marks.length && A.marks[j].i <= i1; j++) { k = A.marks[j].k; if (on[k] && !seen[k]) { seen[k] = 1; rows.push(k); } }
-      var lines = [];
-      if (io.bb) lines.push(['Bollinger 20,2', IC.acc2]);
-      if (io.st) lines.push(['Supertrend 10,3', COL.up]);
-      if (io.piv) lines.push(['Weekly pivots', IC.gray]);
-      if (io.cpr) lines.push(['CPR (prev. day)', IC.acc]);
-      if (io.vwap && A.vwap) lines.push(['VWAP', IC.amb]);
-      if (!rows.length && !lines.length) return;
+      var lines = [];                                          /* line studies are named in the readout strip above the chart; only marker meanings are listed here */
+      if (!rows.length) return;
       ctx.font = '600 10px ' + FONT; ctx.textAlign = 'left';
-      var items = lines.map(function (l) { return { t: l[0], c: l[1], g: 'line' }; }).concat(rows.slice(0, Math.max(0, 5 - lines.length)).map(function (k2) { var K = CI.KINDS[k2]; return { t: K.t, c: K.c, g: K.g, l: K.l }; }));
+      var items = lines.map(function (l) { return { t: l[0], c: l[1], g: 'line' }; }).concat(rows.slice(0, 3).map(function (k2) { var K = CI.KINDS[k2]; return { t: K.t, c: K.c, g: K.g, l: K.l }; }));
       var wmax = 0; items.forEach(function (it) { wmax = Math.max(wmax, ctx.measureText(it.t).width); });
       var x = G.l + 4, y = G.t + 4, w = Math.min(G.w * 0.62, wmax + 26), h = items.length * 13 + 6;
-      ctx.fillStyle = 'rgba(15,16,18,.78)'; roundRect(x, y, w, h, 5); ctx.fill();
+      ctx.fillStyle = 'rgba(16,17,19,.78)'; roundRect(x, y, w, h, 5); ctx.fill();
       items.forEach(function (it, q) {
         var cy = y + 10 + q * 13, gx = x + 9;
         ctx.fillStyle = it.c; ctx.strokeStyle = it.c; ctx.lineWidth = 1.4;
@@ -605,7 +609,7 @@
         } else if (id === 'macd') {
           var bw = Math.max(1, Math.min(10, step * 0.6)), zy = PY(0);
           for (var pass = 0; pass < 2; pass++) {
-            ctx.fillStyle = pass === 0 ? 'rgba(49,196,141,.5)' : 'rgba(242,85,90,.5)'; ctx.beginPath();
+            ctx.fillStyle = pass === 0 ? 'rgba(76,175,80,.5)' : 'rgba(229,83,75,.5)'; ctx.beginPath();
             for (i = i0; i <= i1; i++) { var hv = A.macd.h[i]; if (hv !== hv || (hv >= 0) !== (pass === 0)) continue; var hy = PY(hv); ctx.rect(Math.round(X(i) - bw / 2), Math.min(zy, hy), Math.max(1, Math.round(bw)), Math.max(1, Math.abs(hy - zy))); }
             ctx.fill();
           }
@@ -619,7 +623,7 @@
         }
         if (st.cross >= 0) { var cx = Math.round(X(st.cross)) + 0.5; ctx.strokeStyle = COL.cross; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(cx, P.t); ctx.lineTo(cx, P.b); ctx.stroke(); ctx.setLineDash(NODASH); }
         ctx.restore();
-        ctx.font = '700 10px ' + FONT; ctx.textAlign = 'left'; ctx.fillStyle = COL.axis; ctx.fillText(PANE_NAME[id], G.l + 4, P.t + 11);
+        ctx.font = '600 10px ' + FONT; ctx.textAlign = 'left'; ctx.fillStyle = COL.axis; ctx.fillText(PANE_NAME[id], G.l + 4, P.t + 11);
         var nw = ctx.measureText(PANE_NAME[id]).width;
         ctx.fillStyle = col; ctx.fillText(valNow === valNow ? (id === 'rsi' || id === 'rsi2' ? valNow.toFixed(1) : fmtN(valNow)) + sub : '—', G.l + 10 + nw, P.t + 11);
       }
@@ -646,7 +650,7 @@
         if (!clash) {
           capY.push(cy);
           ctx.font = '700 9px ' + FONT; var cw = ctx.measureText(L.cap).width;
-        ctx.fillStyle = 'rgba(15,16,18,.7)'; ctx.fillRect(G.l + 2, cy - 8, cw + 4, 10);
+        ctx.fillStyle = 'rgba(16,17,19,.7)'; ctx.fillRect(G.l + 2, cy - 8, cw + 4, 10);
           text(L.cap, G.l + 4, cy, L.c, '700 9px ' + FONT, 'left');
         }
         st.autoLabels.push({ t: L.t, y: ly[i], k: L.k });
@@ -681,51 +685,51 @@
       ctx.strokeStyle = COL.cross; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.moveTo(x, G.t); ctx.lineTo(x, G.vol ? G.vb : G.pb); ctx.moveTo(G.l, Math.round(cy) + 0.5); ctx.lineTo(G.r, Math.round(cy) + 0.5); ctx.stroke();
       ctx.setLineDash(NODASH);
-      if (c > 0) { ctx.fillStyle = COL.text; ctx.beginPath(); ctx.arc(x, Y(c), 3.4, 0, 6.2832); ctx.fill(); ctx.strokeStyle = COL.bg; ctx.lineWidth = 1.5; ctx.stroke(); }
+      if (c > 0) { ctx.fillStyle = COL.text; ctx.beginPath(); ctx.arc(x, Y(c), 3, 0, 6.2832); ctx.fill(); ctx.strokeStyle = COL.bg; ctx.lineWidth = 1.5; ctx.stroke(); }
       /* price tag on the axis */
       var price = CM.priceAt(cy, st.pr.min, st.pr.max, G.t, G.ph);
-      ctx.fillStyle = COL.text; roundRect(G.r + 1, cy - 9, 53, 18, 4); ctx.fill();
-      text(CM.fmtPrice(price), G.r + 5, cy + 4, '#0F1012', '700 11px ' + FONT, 'left');
+      ctx.fillStyle = COL.tag; roundRect(G.r + 1, cy - 9, 53, 18, 4); ctx.fill();
+      text(CM.fmtPrice(price), G.r + 5, cy + 4, COL.text, '600 11px ' + FONT, 'left');
       /* date tag */
       var dlab = st.dRaw ? CM.fmtDate(st.dRaw[i]) : '#' + (i + 1);
-      ctx.font = '700 11px ' + FONT; var dw = ctx.measureText(dlab).width + 14, dx = Math.max(G.l, Math.min(G.r - dw, x - dw / 2));
-      ctx.fillStyle = COL.text; roundRect(dx, st.h - 19, dw, 17, 4); ctx.fill();
-      text(dlab, dx + dw / 2, st.h - 6.5, '#0F1012', '700 11px ' + FONT, 'center');
+      ctx.font = '600 11px ' + FONT; var dw = ctx.measureText(dlab).width + 14, dx = Math.max(G.l, Math.min(G.r - dw, x - dw / 2));
+      ctx.fillStyle = COL.tag; roundRect(dx, st.h - 19, dw, 17, 4); ctx.fill();
+      text(dlab, dx + dw / 2, st.h - 6.5, COL.text, '600 11px ' + FONT, 'center');
       ctx.restore();
     }
 
     /* ---------- crosshair + readout ---------- */
-    function hideReadout() { if (ro) { ro.hidden = true; } st.crossReadIdx = -2; }
+    /* the readout is a compact strip above the chart: the last bar when idle, the bar under the crosshair while one shows */
+    function hideReadout() { st.crossReadIdx = -2; refreshReadout(true); }
     function emaKeysOn() { var out = [], k; for (k = 0; k < EMA_KEYS.length; k++) { if (st.opts.emas[EMA_KEYS[k]]) out.push(EMA_KEYS[k]); } return out.reverse(); }
     function refreshReadout(force) {
-      if (!ro || st.cross < 0 || !SE || !SE.cfReadout) return;
-      if (!force && st.crossReadIdx === st.cross) return;
-      st.crossReadIdx = st.cross;
-      ro.innerHTML = SE.cfReadout(CM.barInfo(st.res, st.cross, emaKeysOn())) + indReadout(st.cross);
+      if (!ro || !SE || !SE.cfReadout) return;
+      var i = st.cross >= 0 ? st.cross : st.n - 1;
+      if (i < 0 || !st.res) { ro.hidden = true; st.crossReadIdx = -2; return; }
+      if (!force && st.crossReadIdx === i) return;
+      st.crossReadIdx = i;
+      ro.innerHTML = SE.cfReadout(CM.barInfo(st.res, i, emaKeysOn()), indReadout(i));
       ro.hidden = false;
     }
     function escH(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
     function indReadout(i) {
       if (!CI || !st.ind || !st.ind.ok) return '';
       var rows = CI.readout(st.ind, i, st.io); if (!rows.length) return '';
-      var vals = rows.filter(function (r) { return !r.mark; }), marks = rows.filter(function (r) { return r.mark; }), h = '';
-      if (vals.length) h += '<div class="re cix">' + vals.map(function (r) { return '<div><span><i style="background:' + r.c + '"></i>' + escH(r.t) + '</span><b class="num">' + escH(r.v) + '</b></div>'; }).join('') + '</div>';
-      if (marks.length) h += '<div class="cik">' + marks.map(function (r) { return '<div><i style="background:' + r.c + '"></i>' + escH(r.t) + '</div>'; }).join('') + '</div>';
-      return h;
+      return rows.map(function (r) {
+        return r.mark ? '<span class="rk"><i style="background:' + r.c + '"></i>' + escH(r.t) + '</span>' : '<span><i style="background:' + r.c + '"></i>' + escH(r.t) + ' <b class="num">' + escH(r.v) + '</b></span>';
+      }).join('');
     }
     function setCross(x, y) {
       if (st.n < 1) return;
       var G = st.geo, i = CM.idxAt(Math.max(G.l, Math.min(G.r, x)), st.view, G.l, G.w, st.n);
       if (i < 0) return;
       st.cross = i; st.crossY = y; st.crossX = x;
-      if (ro) ro.className = 'cfro ' + (x > st.w * 0.5 ? 'l' : 'r');   // the panel sits on the side away from the finger
       refreshReadout(false);
       invalidate();
     }
     function setCrossIdx(i) {
       if (!(i >= 0 && i < st.n)) return;
       st.cross = Math.floor(i); st.crossY = null;
-      var x = xOf(st.cross); if (ro) ro.className = 'cfro ' + (x > st.w * 0.5 ? 'l' : 'r');
       refreshReadout(true); invalidate();
     }
     function clearCross() { if (st.cross >= 0) { st.cross = -1; st.crossY = null; hideReadout(); invalidate(); } }
@@ -850,6 +854,12 @@
     function findBtn() { if (!btn || !btn.isConnected) { var sh = stage.closest ? stage.closest('.sheet') : null; btn = (sh || root.document).querySelector ? (sh || root.document).querySelector('#cf-indb') : null; } return btn; }
     function menuHtml() {
       var io = st.io, A = st.ind, h = '<div class="cfimh"><b>Indicators</b><span>' + countOn() + ' on</span><button type="button" class="cfimx" data-ci="_close">Done</button></div>';
+      h += '<div class="cfimg">Chart</div><div class="cfimr">' + [10, 20, 50, 100, 200].map(function (k) {
+        var on = !!st.opts.emas[k];
+        return '<button type="button" class="cfic' + (on ? ' on' : '') + '" data-ci="ema:' + k + '" aria-pressed="' + on + '"><i class="g-line" style="--c:' + EMA_COL[k] + '"></i><span>EMA ' + k + '</span></button>';
+      }).join('') + [['_vol', 'Volume', st.opts.vol], ['_lv', 'Trade levels', st.opts.levels]].map(function (it) {
+        return '<button type="button" class="cfic' + (it[2] ? ' on' : '') + '" data-ci="' + it[0] + '" aria-pressed="' + !!it[2] + '"><i class="g-' + (it[0] === '_vol' ? 'tiny' : 'line') + '" style="--c:' + (it[0] === '_vol' ? COL.up : COL.acc) + '"></i><span>' + it[1] + '</span></button>';
+      }).join('') + '</div>';
       CI.GROUPS.forEach(function (g) {
         var items = g.items.filter(function (it) { return it[0] !== 'vwap' || (A && A.vwap); });   /* VWAP needs intraday bars */
         if (!items.length) return;
@@ -866,7 +876,7 @@
       var g = ks && ks.length ? CI.KINDS[ks[0]].g : 'line';
       return '<i class="g-' + g + '" style="--c:' + (c || IC.acc) + '"></i>';
     }
-    function countOn() { var k, c = 0; for (k in st.io) if (k.charAt(0) !== '_' && st.io[k] === true) c++; return c; }
+    function countOn() { var k, c = 0; for (k in st.io) if (k.charAt(0) !== '_' && st.io[k] === true) c++; for (k in st.opts.emas) if (st.opts.emas[k]) c++; if (st.opts.levels) c++; return c; }
     function paintMenu() {
       var b = findBtn(); if (b && CI) { var c = countOn(), em = b.querySelector('em'); if (em) em.textContent = c ? String(c) : ''; b.setAttribute('aria-expanded', st.menu && !st.menu.hidden ? 'true' : 'false'); }
       if (!st.menu || st.menu.hidden || !CI) return;
@@ -878,6 +888,12 @@
       e.stopPropagation(); e.preventDefault();
       var id = el.getAttribute('data-ci');
       if (id === '_close') { closeMenu(); return; }
+      if (id === '_vol' || id === '_lv' || id.indexOf('ema:') === 0) {      /* the chart's own basics live in this sheet too */
+        if (id === '_vol') st.opts.vol = !st.opts.vol; else if (id === '_lv') st.opts.levels = !st.opts.levels; else st.opts.emas[id.slice(4)] = !st.opts.emas[id.slice(4)];
+        rebuildSeries(); layout(); paintMenu(); refreshReadout(true); invalidate();
+        if (cfg.onOpts) { try { cfg.onOpts({ emas: JSON.parse(JSON.stringify(st.opts.emas)), levels: st.opts.levels, vol: st.opts.vol }); } catch (e2) { /* ignore */ } }
+        return;
+      }
       toggleInd(id);
     }
     function openMenu() {
@@ -894,7 +910,7 @@
 
     function state() {
       var G = st.geo;
-      return { n: st.n, s: st.view.s, c: st.view.c, cross: st.cross, w: st.w, h: st.h, dpr: st.dpr, frames: st.frames, mode: st.view.c > 180 ? 'line' : 'candles',
+      return { n: st.n, s: st.view.s, c: st.view.c, cross: st.cross, w: st.w, h: st.h, dpr: st.dpr, frames: st.frames, mode: (st.type === 'line' || st.view.c > 260) ? 'line' : 'candles', type: st.type, mvol: st.opts.vol,
         pmin: st.pr.min, pmax: st.pr.max, plot: { l: G.l, t: G.t, r: G.r, b: G.pb, w: G.w, h: G.ph }, labels: st.labels.slice(), fling: st.fling, vol: !!G.vol,
         emas: emaKeysOn(), levels: st.opts.levels, ranges: CM.activeRanges(st.view, st.n),
         ind: CI ? Object.keys(st.io).filter(function (k) { return k.charAt(0) !== '_' && st.io[k] === true; }) : [], panes: G.panes.map(function (p) { return p.id; }),
@@ -909,7 +925,7 @@
       root.removeEventListener('mousemove', onMouseMoveDrag); root.removeEventListener('mouseup', onMouseUp);
     }
     resize(); paintMenu();
-    return { setData: setData, setOpts: setOpts, setLevels: setLevels, setView: setView, setRange: setRange, reset: resetView, setCrossIdx: setCrossIdx, clearCross: clearCross,
+    return { setData: setData, setOpts: setOpts, setLevels: setLevels, setView: setView, setRange: setRange, setType: setType, reset: resetView, setCrossIdx: setCrossIdx, clearCross: clearCross,
       resize: resize, flush: flush, state: state, destroy: destroy, xOf: xOf, yOf: yOfPrice, canvas: canvas,
       setInd: setInd, toggleInd: toggleInd, toggleMenu: toggleMenu, openMenu: openMenu, closeMenu: closeMenu };
   }

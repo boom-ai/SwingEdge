@@ -16,8 +16,8 @@
   var TABS = { today: 1, setups: 1, money: 1, markets: 1, funds: 1, bot: 1, trades: 1, portfolio: 1, alerts: 1 };
   var S = {}, lastJson = null, lastDevJson = null;
   var ui = { tab: qs.tab === 'trades' ? 'portfolio' : TABS[qs.tab] ? qs.tab : 'today', pseg: qs.tab === 'trades' ? 'trades' : 'holdings', expanded: {}, pending: {}, device: null, bannerDismissed: false, importResult: null, now: Date.now(),
-    recent: loadRecent(), search: { q: '', sent: null, shown: '', results: null, loading: false, err: '', filter: 'all', newList: null, newErr: '' }, emaOn: { 10: true, 20: true, 50: true, 100: false, 200: true }, watchEdit: false, stock: null, pnl: {}, vOpen: {}, listMeta: null,
-    cf: null, cfOpts: { levels: true, vol: true, rangeOn: '6M' }, confirmTarget: {}, cfBoot: null, afterInfo: null, lastTarget: null };
+    recent: loadRecent(), search: { q: '', sent: null, shown: '', results: null, loading: false, err: '', filter: 'all', newList: null, newErr: '' }, emaOn: { 10: false, 20: true, 50: true, 100: false, 200: false }, watchEdit: false, stock: null, pnl: {}, vOpen: {}, listMeta: null,
+    cf: null, cfOpts: { levels: false, vol: true, rangeOn: '6M', type: 'candle' }, confirmTarget: {}, cfBoot: null, afterInfo: null, lastTarget: null };
   var cache = { top: null, view: null, tabs: null };
   var scrollPos = {};
   var stack = [];              // open sheets, top last: {kind, data, pushed, waiting, scroll}
@@ -995,7 +995,7 @@
   function paintCfTog() { var el = $('cf-tog'); if (el) el.innerHTML = SE.cfToggles(ui); }
   function paintCfRange() {
     var el = $('cf-rng'); if (!el) return;
-    var h = SE.cfRangeChips(ui.cfOpts.rangeOn, !!(ui.stock && ui.stock.info && ui.stock.info.listing));
+    var h = SE.cfRangeChips(ui.cfOpts.rangeOn, !!(ui.stock && ui.stock.info && ui.stock.info.listing), cfInst ? cfInst.state().n : 0);
     if (el._h !== h) { el.innerHTML = h; el._h = h; }
   }
   function cfMsg() {
@@ -1009,9 +1009,11 @@
     if (el && h !== cfHeadHtml) { el.innerHTML = h; cfHeadHtml = h; }
     if (cfInst) cfInst.setLevels(cfLevels());
   }
+  function paintCfType() { var el = $('cf-typ'); if (el) el.innerHTML = SE.cfTypeBtns(ui.cfOpts.type); }
   function onCfView(state) {
     var on = state.ranges || [], cur = ui.cfOpts.rangeOn, key = on.indexOf(cur) >= 0 ? cur : (on[0] || '');
-    if (key !== cur) { ui.cfOpts.rangeOn = key; paintCfRange(); }
+    if (key !== cur) { ui.cfOpts.rangeOn = key; }
+    paintCfRange();
   }
   function applyCfBoot() {
     var b = ui.cfBoot; ui.cfBoot = null;
@@ -1030,9 +1032,11 @@
     unmountChartFull();
     var stage = $('cf-stage'); if (!stage || !window.SEChart || !ui.cf) return;
     cfHeadHtml = SE.cfHead(S, ui, ui.cf.sym);
-    cfInst = SEChart.create(stage, { onView: onCfView, onReset: function () { ui.cfOpts.rangeOn = '6M'; paintCfRange(); } });
+    cfInst = SEChart.create(stage, { onView: onCfView, onReset: function () { ui.cfOpts.rangeOn = '6M'; paintCfRange(); },
+      onOpts: function (o) { ui.cfOpts.levels = !!o.levels; ui.cfOpts.vol = !!o.vol; for (var k in o.emas) ui.emaOn[k] = !!o.emas[k]; } });   /* the Indicators sheet owns EMAs / volume / trade levels */
     if (!cfInst) return;
-    cfInst.setOpts({ emas: cfEmas(), levels: ui.cfOpts.levels !== false, vol: ui.cfOpts.vol !== false });
+    cfInst.setOpts({ emas: cfEmas(), levels: ui.cfOpts.levels === true, vol: ui.cfOpts.vol !== false });
+    cfInst.setType(ui.cfOpts.type);
     cfInst.setLevels(cfLevels());
     if (isChartRes(ui.cf.res)) cfInst.setData(ui.cf.res);
     var el = $('cf-rng'); if (el) el._h = el.innerHTML;
@@ -1266,6 +1270,8 @@
       case 'ema': if (SE.N(id) !== null) { ui.emaOn[id] = !ui.emaOn[id]; paintStock(['chart']); } break;
       case 'chartfull': openChartFull(); break;
       case 'cf-range': if (cfInst) { ui.cfOpts.rangeOn = id; cfInst.setRange(id); paintCfRange(); } break;
+      case 'ctype': ui.cfOpts.type = id === 'line' ? 'line' : 'candle'; paintStock(['chart']); break;
+      case 'cf-type': ui.cfOpts.type = id === 'line' ? 'line' : 'candle'; if (cfInst) cfInst.setType(ui.cfOpts.type); paintCfType(); break;
       case 'cf-ema': if (SE.N(id) !== null) { ui.emaOn[id] = !ui.emaOn[id]; var eo = {}; eo[id] = !!ui.emaOn[id]; if (cfInst) cfInst.setOpts({ emas: eo }); paintCfTog(); } break;
       case 'cf-levels': ui.cfOpts.levels = ui.cfOpts.levels === false; if (cfInst) cfInst.setOpts({ levels: ui.cfOpts.levels }); paintCfTog(); break;
       case 'cf-vol': ui.cfOpts.vol = ui.cfOpts.vol === false; if (cfInst) cfInst.setOpts({ vol: ui.cfOpts.vol }); paintCfTog(); break;

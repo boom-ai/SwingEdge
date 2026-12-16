@@ -434,13 +434,14 @@
     { t: 'Strategy signals', items: [['sx', 'EMA 10/20 cross'], ['sst', 'Supertrend flip'], ['sr2', 'RSI(2) dip (Connors)'], ['sdv', 'Darvas breakouts']] }
   ];
   var PANES = ['rsi', 'rsi2', 'macd', 'atr'];
-  var DEFAULTS = { rsi: true, sr: true, tl: true, base: true, vavg: true, darvas: true, flag: true, vcp: true, dtb: true, cup: true, b52: true, st: true };
-  var LS_KEY = 'se_cf_ind3', LS_INLINE = 'se_cx_ind3';   /* bumped when the defaults change */
+  /* Kite-style clean default: every study off (candles + volume + EMA 20/50 are the chart's own basics); switch studies on from the Indicators sheet */
+  var DEFAULTS = { rsi: false, sr: false, tl: false, base: false, vavg: false, darvas: false, flag: false, vcp: false, dtb: false, cup: false, b52: false, st: false };
+  var LS_KEY = 'se_cf_ind4', LS_INLINE = 'se_cx_ind4';   /* bumped when the defaults change */
   function ls() { try { return root.localStorage || null; } catch (e) { return null; } }
   function loadOpts() {
     var o = {}, k, s = ls(), j = null;
     for (k in DEFAULTS) o[k] = DEFAULTS[k];
-    o._panes = ['rsi'];
+    o._panes = [];
     try { j = s ? JSON.parse(s.getItem(LS_KEY) || 'null') : null; } catch (e) { j = null; }
     if (j && typeof j === 'object') {
       for (k in j) if (k !== '_panes' && Object.prototype.hasOwnProperty.call(j, k)) o[k] = j[k] === true;
@@ -463,9 +464,9 @@
     return o;
   }
   function inlineOpts() {
-    var s = ls(), j = null, o = { rsi: true, lv: true, dv: true };
+    var s = ls(), j = null, o = { rsi: false, lv: false, dv: false };
     try { j = s ? JSON.parse(s.getItem(LS_INLINE) || 'null') : null; } catch (e) { j = null; }
-    if (j && typeof j === 'object') { o.rsi = j.rsi !== false; o.lv = j.lv !== false; o.dv = j.dv !== false; }
+    if (j && typeof j === 'object') { o.rsi = j.rsi === true; o.lv = j.lv === true; o.dv = j.dv === true; }
     return o;
   }
   function toggleInline(id) {

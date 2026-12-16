@@ -156,6 +156,7 @@
     moon: '<path d="M19.5 14.500A8 8 0 0 1 9.5 4.500a8 8 0 1 0 10 10z"/>',
     minus: '<path d="M6 12h12"/>',
     expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+    candle: '<path d="M7 3.500v3M7 17.500v3M17 6.500v3M17 17.500v3"/><rect x="5" y="6.500" width="4" height="11" rx=".6"/><rect x="15" y="9.500" width="4" height="8" rx=".6"/>',
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
     reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4h4"/>',
     layers: '<path d="M4 8l8-4 8 4-8 4zM4 12.500l8 4 8-4M4 16.500l8 4 8-4"/>',
@@ -1346,9 +1347,13 @@
   }
 
   /* ---------- full-screen chart chrome ---------- */
-  var CF_RANGES = ['3M', '6M', '1Y', '2Y', 'All'];
-  function cfRangeChips(on, listing) {
-    return (listing ? ['3M', 'All'] : CF_RANGES).map(function (k) {
+  var CF_RANGES = [['1M', 21], ['3M', 63], ['6M', 126], ['1Y', 252], ['3Y', 756], ['All', 0]];
+  /* n = bars loaded: a chip shows only when the data covers it (All always; 3 default chips until n is known) */
+  function cfRangeChips(on, listing, n) {
+    n = N(n) > 0 ? N(n) : 0;
+    var keys = CF_RANGES.filter(function (r) { return r[0] === 'All' || (n ? r[1] <= n : r[1] > 0 && r[1] <= 252) && (!listing || r[1] <= 63); }).map(function (r) { return r[0]; });
+    if (listing && keys.indexOf('3M') < 0) keys.unshift('3M');
+    return keys.map(function (k) {
       return '<button type="button" class="rchip' + (k === on ? ' on' : '') + '" data-c="cf-range" data-id="' + k + '" aria-pressed="' + (k === on) + '"><span>' + (listing && k === 'All' ? 'Since listing' : k) + '</span></button>';
     }).join('');
   }
@@ -1384,35 +1389,41 @@
     if (cf.loading === true && cf.have500 !== true) return '<div class="cfm mini"><span class="spin"></span><span>Loading the longer history…</span></div>';
     return '';
   }
+  function cfTypeBtns(type, cmd) {
+    return '<span class="cfty" role="group" aria-label="Chart type">' + [['candle', 'Candles', 'candle'], ['line', 'Line', 'chart']].map(function (t) {
+      var on = (type === 'line') === (t[0] === 'line');
+      return '<button type="button" class="' + (on ? 'on' : '') + '" data-c="' + (cmd || 'cf-type') + '" data-id="' + t[0] + '" aria-pressed="' + on + '" aria-label="' + t[1] + '">' + ic(t[2]) + '</button>';
+    }).join('') + '</span>';
+  }
   function cfSheet(S, ui, data) {
     var sym = T(data.id).trim() || T(O(ui.cf).sym).trim(), msg = cfMsg(ui);
     return '<div class="scrim"></div><section class="sheet full cfs" role="dialog" aria-modal="true" aria-label="' + esc((sym || 'Stock') + ' full-screen chart') + '">' +
       '<div class="sh cfh" id="cf-head">' + cfHead(S, ui, sym) + '</div>' +
-      '<div class="cfbar"><div class="rc" id="cf-rng" role="group" aria-label="Chart range">' + cfRangeChips(T(O(ui.cfOpts).rangeOn), isObj(O(O(ui.stock).info).listing)) + '</div>' + cfIndBtn() + '</div>' +
+      '<div class="cfbar"><div class="rc" id="cf-rng" role="group" aria-label="Chart range">' + cfRangeChips(T(O(ui.cfOpts).rangeOn), isObj(O(O(ui.stock).info).listing), cfBars(O(ui.cf).res)) + '</div><span class="cfsp"></span><span id="cf-typ">' + cfTypeBtns(T(O(ui.cfOpts).type)) + '</span>' + cfIndBtn() + '</div>' +
+      '<div class="cfro" id="cf-ro" aria-live="off" hidden></div>' +
       '<div class="cfstage" id="cf-stage"><canvas id="cf-canvas" class="cfcv" role="img" aria-label="' + esc((sym || 'Stock') + ' price chart. Pinch to zoom, drag to pan, press and hold for a crosshair.') + '"></canvas>' +
-      '<div class="cfro" id="cf-ro" hidden></div><div class="cfmsg" id="cf-msg"' + (msg ? '' : ' hidden') + '>' + msg + '</div></div>' +
-      '<div class="cftog" id="cf-tog">' + cfToggles(ui) + '</div>' +
-      '<p class="cfhint">Pinch zoom · drag pan · hold for crosshair · double-tap reset</p></section>';
+      '<div class="cfmsg" id="cf-msg"' + (msg ? '' : ' hidden') + '>' + msg + '</div></div>' +
+      '</section>';
   }
   /* readout for one bar (b = CM.barInfo result) */
   function dateFull(t) { var n = ts(t); if (n === null) return DASH; var d = ist(n); return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
-  function cfReadout(b) {
+  function dateShort(t) { var n = ts(t); if (n === null) return DASH; var d = ist(n); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear()).slice(2); }
+  /* strip above the full chart: O H L C + change on one line; date, volume, EMAs and active studies (extra = prebuilt html) on the next */
+  function cfReadout(b, extra) {
     b = O(b);
-    var chg = N(b.chg), v = N(b.v);
-    var h = '<div class="rh"><b>' + esc(dateFull(b.d)) + '</b></div>' +
-      '<div class="rg"><span>O</span><b class="num">' + pxBare(b.o) + '</b><span>H</span><b class="num">' + pxBare(b.h) + '</b><span>L</span><b class="num">' + pxBare(b.l) + '</b><span>C</span><b class="num">' + pxBare(b.c) + '</b></div>' +
-      '<div class="rv"><span>Change</span><b class="num ' + tone(chg) + '">' + (chg === null ? DASH : arrow(chg) + pc(Math.abs(chg), false, true)) + '</b></div>' +
-      '<div class="rv"><span>Volume</span><b class="num">' + (v !== null && v > 0 ? volTxt(v) : DASH) + '</b></div>';
-    var em = A(b.emas);
-    if (em.length) h += '<div class="re">' + em.map(function (e) {
-      var k = N(e.k), col = EMA_COL[k] || '#A9B6C4';
-      return '<div><span><i style="background:' + col + '"></i>EMA ' + (k === null ? DASH : k) + '</span><b class="num">' + pxBare(e.v) + '</b></div>';
-    }).join('') + '</div>';
-    return h;
+    var chg = N(b.chg), v = N(b.v), c = N(b.c), o = N(b.o), t = chg === null ? (c !== null && o !== null ? tone(c - o) : '') : tone(chg);
+    var h = '<div class="r1"><span>O <b class="num">' + pxBare(b.o) + '</b></span><span>H <b class="num">' + pxBare(b.h) + '</b></span><span>L <b class="num">' + pxBare(b.l) + '</b></span><span>C <b class="num ' + t + '">' + pxBare(b.c) + '</b></span>' +
+      '<span class="num ' + t + '">' + (chg === null ? '' : arrow(chg) + pc(Math.abs(chg), false, true)) + '</span></div>' +
+      '<div class="r2"><span class="rd">' + esc(dateShort(b.d)) + '</span><span>Vol <b class="num">' + (v !== null && v > 0 ? volTxt(v) : DASH) + '</b></span>';
+    A(b.emas).forEach(function (e) {
+      var k = N(e.k);
+      h += '<span><i style="background:' + (EMA_COL[k] || '#a9b6c4') + '"></i>EMA ' + (k === null ? DASH : k) + ' <b class="num">' + pxBare(e.v) + '</b></span>';
+    });
+    return h + (extra || '') + '</div>';
   }
   /* small readout above the inline chart; null = idle hint */
   function croHtml(b) {
-    if (!b) return '<span class="cro-i">Press and hold, then drag to read a bar</span><span class="cro-x">' + ic('expand') + 'Tap chart to expand</span>';
+    if (!b) return '<span class="cro-i">Press and hold, then drag to read a bar</span>';
     b = O(b);
     var chg = N(b.chg), v = N(b.v);
     return '<span class="cro-a"><b>' + esc(dateFull(b.d)) + '</b><span class="num"> C ' + pxBare(b.c) + '</span> <span class="num ' + tone(chg) + '">' + (chg === null ? '' : arrow(chg) + pc(Math.abs(chg), false, true)) + '</span></span>' +
@@ -2081,7 +2092,7 @@
     if (n < 5) return '<p class="lead">Not enough price history to draw a chart.</p>';
     var useVol = !!(o && o.vol) && vv.length >= n && vv.slice(0, n).some(function (x) { return x > 0; });
     var Wd = 360, L = 6, R = o ? 50 : 52, Tp = 8, pw = Wd - L - R, i;
-    var ph = o ? 190 : 202, vTop = Tp + ph + 6, vh = useVol ? 44 : 0;
+    var ph = o ? 190 : 202, vTop = Tp + ph + 8, vh = useVol ? 30 : 0;
     var Ht = o ? (useVol ? vTop + vh + 18 : Tp + ph + 22) : 230, labY = Ht - 5;
     var xa = o && o.ext ? chartExt(res) : null, rTop = Ht - 12, rH = 40;            /* indicators (chartind.js): RSI pane, Darvas boxes */
     if (xa && O(o.ext).rsi) { Ht += rH + 6; labY = Ht - 5; }
@@ -2100,8 +2111,8 @@
     var area = !!(o && o.area), lineMode = !!o && (n > 300 || area);
     var bw = Math.max(o ? 0.7 : 1, Math.min(5, pw / n * 0.62));
     var g = '<defs><clipPath id="cclip"><rect x="' + L + '" y="' + Tp + '" width="' + pw + '" height="' + ph + '"/></clipPath></defs>';
-    for (i = 0; i <= 3; i++) {
-      var gv = mn + (mx - mn) * i / 3, gy = Y(gv);
+    for (i = 0; i < 3; i++) {                                  /* three quiet gridlines, price labels in the right gutter */
+      var gv = mn + (mx - mn) * (i + 0.5) / 3, gy = Y(gv);
       g += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" class="grid"/><text x="' + (Wd - R + 4) + '" y="' + (gy + 3.5).toFixed(1) + '" class="ax">' + esc(pxNum(gv)) + '</text>';
     }
     var lastM = -1, lastLX = -99;
@@ -2165,13 +2176,11 @@
     if (useVol) {
       var maxV = 0; for (i = 0; i < n; i++) if (vv[i] > maxV) maxV = vv[i];
       var vw = Math.max(0.6, Math.min(5, pw / n * 0.7));
-      g += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + (vTop + vh) + '" y2="' + (vTop + vh) + '" class="grid"/>';
       for (i = 0; i < n; i++) {
         if (!(vv[i] > 0) || !(maxV > 0)) continue;
         var bh = Math.max(0.6, vv[i] / maxV * vh);
         g += '<rect x="' + (X(i) - vw / 2).toFixed(1) + '" y="' + (vTop + vh - bh).toFixed(1) + '" width="' + vw.toFixed(1) + '" height="' + bh.toFixed(1) + '" class="' + (c[i] >= op[i] ? 'vu' : 'vd') + '"/>';
       }
-      g += '<text x="' + (Wd - R + 4) + '" y="' + (vTop + 8) + '" class="ax">' + esc(volTxt(maxV)) + '</text><text x="' + (Wd - R + 4) + '" y="' + (vTop + vh) + '" class="ax">Volume</text>';
     }
     var geo = '', xh = '';
     if (o) { /* geometry for the press-and-hold crosshair (app.js reads these) */
@@ -2208,7 +2217,7 @@
   var EMA_COL = { 10: '#E5B04C', 20: '#F08A5D', 50: '#6BA6FF', 100: '#4DC4D8', 200: '#B48CF2' };
   var RANGES = [[130, '6M'], [260, '1Y'], [500, '2Y']];
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-  function emaOn(ui) { var o = O(ui.emaOn), r = {}; EMAS.forEach(function (k) { r[k] = (k in o) ? !!o[k] : k !== 100; }); return r; }
+  function emaOn(ui) { var o = O(ui.emaOn), r = {}; EMAS.forEach(function (k) { r[k] = (k in o) ? !!o[k] : (k === 20 || k === 50); }); return r; }
   /* a value the page can trust: null when unknown (missing, or 0 meaning "not enough bars") */
   function pv(v, need, bars) {
     var n = N(v); if (n === null) return null;
@@ -2269,17 +2278,18 @@
     if (!res && T(st.err).trim() && !isObj(st.info)) return '';
     var NL = isObj(info.listing), nb = N(O(info.listing).bars) || N(info.bars) || 0;
     var rl = !NL ? RANGES : nb > 130 ? [[130, '6M'], [500, 'Since listing']] : [[500, 'Since listing']];
-    var chips = '<div class="rng"><span class="rl">Price</span><span class="rc" role="group" aria-label="Chart range">' + rl.map(function (r) {
+    var ctype = T(O(ui.cfOpts).type) === 'line' ? 'line' : 'candle';
+    var chips = '<div class="cxbar"><span class="rc" role="group" aria-label="Chart range">' + rl.map(function (r) {
       var on = want === r[0] || (NL && nb <= 130);
       return '<button type="button" class="rchip' + (on ? ' on' : '') + '" data-c="range" data-id="' + r[0] + '" aria-pressed="' + on + '"><span>' + r[1] + '</span></button>';
-    }).join('') + '</span></div>';
+    }).join('') + '</span><span class="cfsp"></span>' + cfTypeBtns(ctype, 'ctype') + (res ? '<button type="button" class="xpand" data-c="chartfull" aria-label="Expand the chart to full screen">' + ic('expand') + '</button>' : '') + '</div>';
     var lvls = [], lv = O(info.levels);
     if (N(lv.support) > 0) lvls.push({ k: 'sup', t: 'Support', v: lv.support });
     if (N(lv.resistance) > 0) lvls.push({ k: 'res', t: 'Resistance', v: lv.resistance });
     if (N(lv.trailStop) > 0) lvls.push({ k: 'stop', t: 'Trail stop', v: lv.trailStop });
     var body;
     var cx = CIx() ? CIx().inlineOpts() : null, xa = cx && res ? chartExt(res) : null, alv = xa && cx.lv ? CIx().inlineLevels(xa) : [];
-    if (res) body = chartSvg(res, O(ui).fullCards === true ? { emas: on, vol: true, levels: lvls.concat(alv), ext: cx } : { emas: {}, vol: true, levels: alv, area: true, ext: cx }) + '<button type="button" class="xpand" data-c="chartfull" aria-label="Expand the chart to full screen">' + ic('expand') + '</button>';
+    if (res) body = chartSvg(res, { emas: on, vol: true, levels: cx && cx.lv ? (O(ui).fullCards === true ? lvls.concat(alv) : alv) : [], area: ctype === 'line', ext: cx });
     else if (T(st.chartErr).trim()) body = '<div class="cerr">' + ic('warn') + '<span>' + esc(T(st.chartErr).trim()) + '</span>' + btn('chart-retry', null, 'Retry', 'sm') + '</div>';
     else body = '<div class="skel chartsk"></div>';
     var ema = EMAS.map(function (k) {
@@ -2289,7 +2299,7 @@
       return '<button type="button" class="echip' + (on[k] ? ' on' : '') + '" data-c="ema" data-id="' + k + '" aria-pressed="' + (on[k] ? 'true' : 'false') + '" style="--c:' + EMA_COL[k] + '">' +
         '<span class="el"><i></i>EMA ' + k + '</span><span class="ev num">' + emaNum(v) + '</span></button>';
     }).join('');
-    var legend = lvls.length ? '<div class="clg">' + lvls.map(function (x) { return '<span class="' + (x.k === 'stop' ? 'lstop' : x.k === 'sup' ? 'lsup' : 'lres') + '"><i></i>' + esc(x.t) + '</span>'; }).join('') + '</div>' : '';
+    var legend = lvls.length && cx && cx.lv ? '<div class="clg">' + lvls.map(function (x) { return '<span class="' + (x.k === 'stop' ? 'lstop' : x.k === 'sup' ? 'lsup' : 'lres') + '"><i></i>' + esc(x.t) + '</span>'; }).join('') + '</div>' : '';
     return chips + (res ? '<div class="cro" id="st-cro" aria-live="off">' + croHtml(null) + '</div>' : '') + '<div class="cwrap' + (loading && res ? ' loading' : '') + (res ? ' live' : '') + '">' + body + (loading && res ? '<div class="cov"><span class="spin"></span>Loading</div>' : '') + '</div>' +
       '<div class="elg" role="group" aria-label="Moving averages">' + ema + '</div>' + (cx && res ? inlineIndChips(cx, xa) : '') + legend;
   }
@@ -2302,13 +2312,13 @@
   function chartExt(res) { var C = CIx(); if (!C) return null; try { var a = C.analyze(res); return a && a.ok ? a : null; } catch (e) { return null; } }
   function inlineIndChips(cx, xa) {
     var rv = xa ? xa.rsi[xa.n - 1] : NaN, nb = xa ? xa.sr.res.length + xa.sr.sup.length : 0, db = xa && xa.darvas.length ? xa.darvas[xa.darvas.length - 1] : null;
-    var items = [['rsi', 'RSI 14', rv === rv && rv !== undefined ? rv.toFixed(1) : DASH], ['lv', 'Levels', nb ? nb + ' auto' : DASH], ['dv', 'Darvas', db ? (db.out === 0 ? 'in box' : db.out > 0 ? 'broke out' : 'broke down') : 'none']];
-    return '<div class="elg xlg" role="group" aria-label="Chart indicators">' + items.map(function (it) {
+    var items = [['rsi', 'RSI', rv === rv && rv !== undefined ? rv.toFixed(0) : ''], ['lv', 'Levels', nb ? String(nb) : ''], ['dv', 'Darvas', db ? (db.out === 0 ? 'in box' : db.out > 0 ? 'out' : 'down') : '']];
+    return '<div class="xlg" role="group" aria-label="Chart indicators">' + items.map(function (it) {
       var on = cx[it[0]] === true;
-      return '<button type="button" class="xchip' + (on ? ' on' : '') + '" data-c="cx" data-id="' + it[0] + '" aria-pressed="' + on + '"><span class="el">' + esc(it[1]) + '</span><span class="ev num">' + esc(it[2]) + '</span></button>';
+      return '<button type="button" class="xchip' + (on ? ' on' : '') + '" data-c="cx" data-id="' + it[0] + '" aria-pressed="' + on + '"><span class="el">' + esc(it[1]) + '</span>' + (it[2] ? '<span class="ev num">' + esc(it[2]) + '</span>' : '') + '</button>';
     }).join('') + '</div>';
   }
-  function cfIndBtn() { return CIx() ? '<button type="button" class="cfib" id="cf-indb" data-c="cf-ind" aria-haspopup="dialog" aria-expanded="false">' + ic('layers') + '<span>Indicators</span><em></em></button>' : ''; }
+  function cfIndBtn() { return CIx() ? '<button type="button" class="cfib" id="cf-indb" data-c="cf-ind" aria-haspopup="dialog" aria-expanded="false" aria-label="Indicators">' + ic('layers') + '<span class="cfit">Indicators</span><em></em></button>' : ''; }
 
   function daysAgo(n) { n = N(n); if (n === null) return ''; if (n < 0) return 'over 60 days ago'; if (n === 0) return 'today'; return n === 1 ? '1 day ago' : n + ' days ago'; }
   function crossCard(d) {
@@ -2853,7 +2863,7 @@
 
   var api = {
     N: N, T: T, O: O, A: A, esc: esc, rs: rs, px: px, pc: pc, cnt: cnt, hm: hm, dm: dm, rel: rel, ts: ts, ic: ic, volTxt: volTxt, pxBare: pxBare,
-    trackSummary: trackSummary, cfReadout: cfReadout, croHtml: croHtml, cfRangeChips: cfRangeChips, cfToggles: cfToggles, cfHead: function (S, ui, sym) { return cfHead(O(S), O(ui), sym); }, cfMsg: function (ui) { return cfMsg(O(ui)); },
+    trackSummary: trackSummary, cfReadout: cfReadout, cfTypeBtns: cfTypeBtns, croHtml: croHtml, cfRangeChips: cfRangeChips, cfToggles: cfToggles, cfHead: function (S, ui, sym) { return cfHead(O(S), O(ui), sym); }, cfMsg: function (ui) { return cfMsg(O(ui)); },
     targetCalc: targetCalc, targetOf: function (S, sym) { return targetOf(S, sym); }, myTarget: function (S, ui) { return myTarget(O(S), O(ui)); }, scoreRing: scoreRing,
     header: function (S, ui) { return header(O(S), O(ui)); },
     tabbar: function (S, ui) { return tabbar(O(S), O(ui)); },

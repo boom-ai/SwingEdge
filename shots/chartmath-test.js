@@ -29,7 +29,7 @@ ok(CM.rangeCount('3M', 10) === 10, 'range with 10 bars = 10');
 ok(CM.rangeCount('nope', 200) === 200, 'unknown range = all');
 v = CM.rangeView('6M', 500); ok(v.s === 374 && v.c === 126 + CM.gapOf(126), '6M view is right-aligned with a gap');
 ok(CM.activeRanges(CM.rangeView('6M', 500), 500).join() === '6M', 'active range 6M');
-ok(CM.activeRanges(CM.rangeView('All', 500), 500).join() === '2Y,All', 'full 500 bars matches both 2Y and All');
+ok(CM.activeRanges(CM.rangeView('All', 500), 500).join() === '2Y,3Y,All', 'full 500 bars matches 2Y, 3Y and All (3Y chip is hidden until there are more than 500 bars)');
 ok(CM.activeRanges({ s: 300, c: 126 }, 500).length === 0, 'a view panned away from the right edge matches no chip');
 ok(CM.activeRanges({ s: 440, c: 60 }, 500).length === 0, 'a custom zoom matches no chip');
 ok(CM.activeRanges(null, 500).length === 0 && CM.activeRanges({ s: 0, c: 5 }, 0).length === 0, 'active range with junk');

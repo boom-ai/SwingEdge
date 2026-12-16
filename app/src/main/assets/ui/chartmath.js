@@ -7,7 +7,7 @@
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var MINB = 20;                                   // fewest bars the user can zoom in to
-  var RANGES = [['3M', 63], ['6M', 126], ['1Y', 252], ['2Y', 500], ['All', 0]];
+  var RANGES = [['1M', 21], ['3M', 63], ['6M', 126], ['1Y', 252], ['2Y', 500], ['3Y', 756], ['All', 0]];
   var DEFAULT_BARS = 126;                          // "default window" = about 6 months
 
   function fin(v) { return typeof v === 'number' && isFinite(v); }

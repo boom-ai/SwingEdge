@@ -668,10 +668,12 @@
       '<div class="btns hintpad">' + btn('fnorat-all', null, more ? 'Show fewer' : 'Show all', 'sm ghost') + '</div>';
   }
   /* ---------- Calls: only the buy calls, intraday vs swing, bare verdicts ---------- */
+  var CALL_RS = { intraday: 10000, swing: 30000 };   /* money per call: user's choice */
+  function callQty(rs, price) { var p = N(price); return p > 0 ? Math.floor(rs / p) : 0; }
   function callPx(v) { var n = N(v); return n === null ? DASH : n >= 1000 ? '₹' + grp(String(Math.round(n))) : px(v); }
   function callRow(c) {
     return '<button type="button" class="call" data-c="stock" data-id="' + esc(c.sym) + '" data-name="' + esc(c.name || c.sym) + '">' +
-      '<span class="ct"><b>' + esc(c.sym) + '</b>' + (c.hc ? '<i class="cdot" title="High conviction"></i>' : '') + '<span class="cq num">' + (c.qty > 0 ? c.qty + ' sh' : '') + '</span></span>' +
+      '<span class="ct"><b>' + esc(c.sym) + '</b>' + (c.hc ? '<i class="cdot" title="High conviction"></i>' : '') + '<span class="cq num">' + (c.qty > 0 ? c.qty + ' sh · ' + rs(c.qty * c.px) : 'price above ' + rs(c.cap)) + '</span></span>' +
       '<span class="cb num">' + esc(c.buy) + '</span>' +
       '<span class="cl num">Target ' + callPx(c.target) + ' · Stop ' + callPx(c.stop) + '</span>' +
       '<span class="cx">' + esc(c.exit) + '</span></button>';
@@ -681,7 +683,7 @@
     return A(d.setups).map(O).filter(function (x) { return T(x.kind) !== 'swing' && T(x.side) === 'BUY' && N(x.avgR) > 0 && N(x.trigger) > 0; })
       .sort(function (a, b) { return (b.hc === true) - (a.hc === true) || (N(b.avgR) || 0) - (N(a.avgR) || 0); })
       .filter(function (x, i, arr) { return arr.findIndex(function (y) { return T(y.sym) === T(x.sym); }) === i; })
-      .slice(0, 10).map(function (x) { return { sym: T(x.sym), name: T(x.name), hc: x.hc === true, qty: N(x.qty) | 0, buy: 'Buy above ' + callPx(x.trigger), target: x.target, stop: x.stop, exit: 'Sell by 3:15 pm the same day' }; });
+      .slice(0, 10).map(function (x) { return { sym: T(x.sym), name: T(x.name), hc: x.hc === true, px: N(x.trigger), cap: CALL_RS.intraday, qty: callQty(CALL_RS.intraday, x.trigger), buy: 'Buy above ' + callPx(x.trigger), target: x.target, stop: x.stop, exit: 'Sell by 3:15 pm the same day' }; });
   }
   function callsSwing(S, ui) {
     var d = O(ui.intraday), out = [], seen = {};
@@ -689,10 +691,11 @@
       .sort(function (a, b) { return (b.hc === true) - (a.hc === true) || (N(b.avgR) || 0) - (N(a.avgR) || 0); })
       .forEach(function (x) { var k = T(x.sym); if (seen[k] || out.length >= 10) return; seen[k] = 1;
         var days = (/(\d+)\s*days?/i.exec(T(x.exit)) || [])[1];
-        out.push({ sym: k, name: T(x.name), hc: x.hc === true, qty: N(x.qty) | 0, buy: 'Buy at the open ≈ ' + callPx(x.trigger), target: x.target, stop: x.stop, exit: days ? 'Hold up to ' + days + ' days' : 'Hold a few days' }); });
+        out.push({ sym: k, name: T(x.name), hc: x.hc === true, px: N(x.trigger), cap: CALL_RS.swing, qty: callQty(CALL_RS.swing, x.trigger), buy: 'Buy at the open ≈ ' + callPx(x.trigger), target: x.target, stop: x.stop, exit: days ? 'Hold up to ' + days + ' days' : 'Hold a few days' }); });
     newSignals(S).forEach(function (g) {
       var k = T(g.sym); if (!k || seen[k] || out.length >= 15 || !(N(g.entry) > 0)) return; seen[k] = 1;
-      out.push({ sym: k, name: T(g.name), hc: false, qty: N(g.qty) | 0, buy: (N(g.entryMax) > 0 ? 'Buy ' + callPx(g.entry) + '–' + callPx(g.entryMax) : 'Buy at ' + callPx(g.entry)),
+      var gp = N(g.entryMax) > 0 ? N(g.entryMax) : N(g.entry);
+      out.push({ sym: k, name: T(g.name), hc: false, px: gp, cap: CALL_RS.swing, qty: callQty(CALL_RS.swing, gp), buy: (N(g.entryMax) > 0 ? 'Buy ' + callPx(g.entry) + '–' + callPx(g.entryMax) : 'Buy at ' + callPx(g.entry)),
         target: N(g.t1) > 0 ? g.t1 : g.t2, stop: g.sl, exit: N(g.holdDays) > 0 ? 'Hold up to ' + (N(g.holdDays) | 0) + ' days' : 'Hold a few days' });
     });
     return out;
@@ -708,7 +711,7 @@
     if (seg === 'intraday' && d.ok !== true) return h + skCard('', 4);
     if (!list.length) return h + '<p class="none">' + (seg === 'intraday' ? (d.none === true ? 'Tomorrow’s calls arrive after 8:15 pm.' : 'No intraday buy call for this session.') : 'No swing buy call right now.') + '</p>';
     h += '<div class="calls">' + list.map(callRow).join('') + '</div>';
-    return h + '<p class="callf">' + (seg === 'intraday' ? 'Buy only if the price crosses the buy level after 9:30 am. ' : '') + 'Place the stop as soon as you buy. <i class="cdot"></i> high conviction. ₹1 lakh, 1% risk per trade. Not investment advice.</p>';
+    return h + '<p class="callf">' + (seg === 'intraday' ? 'Buy only if the price crosses the buy level after 9:30 am. ' : '') + 'Place the stop as soon as you buy. <i class="cdot"></i> high conviction. ' + (seg === 'intraday' ? '₹10,000' : '₹30,000') + ' per call. Not investment advice.</p>';
   }
   /* ---------- Setups: tonight's back-tested list (intraday.csv) with filters ---------- */
   var SF_PRICE = [['any', 'Any price'], ['lt200', 'Under ₹200'], ['m', '₹200–1,000'], ['gt1k', 'Over ₹1,000']];

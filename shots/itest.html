@@ -536,8 +536,10 @@ document.getElementById('f').onload=async()=>{
     ok(/Buy calls/.test(q('#view').textContent)&&!!q('#view [data-c="call-seg"][data-id="intraday"].on'),'Calls tab opens on intraday buy calls');
     ok(rows().length>0&&rows().every(r=>/Buy above ₹/.test(r.textContent)&&/Target ₹/.test(r.textContent)&&/Stop ₹/.test(r.textContent)&&/3:15 pm/.test(r.textContent)),'intraday rows: buy above, target, stop, sell by 3:15 ('+rows().length+')');
     ok(!rows().some(r=>r.getAttribute('data-id')==='DIXON'),'no calls from setup types that lost money');
+    ok(rows().every(r=>{const m=/(\d+) sh · ₹([\d,]+)/.exec(r.querySelector('.cq').textContent);return !!m&&+m[2].replace(/,/g,'')<=10000&&+m[2].replace(/,/g,'')>5000;}),'intraday: shares for about ₹10,000 per call');
     click('#view [data-c="call-seg"][data-id="swing"]');await sleep(100);
     ok(rows().length>0&&rows().every(r=>/Buy/.test(r.textContent)&&/Hold/.test(r.textContent)),'swing rows: buy and how long to hold ('+rows().length+')');
+    ok(rows().every(r=>{const m=/(\d+) sh · ₹([\d,]+)/.exec(r.querySelector('.cq').textContent);return !!m&&+m[2].replace(/,/g,'')<=30000&&+m[2].replace(/,/g,'')>15000;}),'swing: shares for about ₹30,000 per call');
     const s0=rows()[0].getAttribute('data-id');rows()[0].click();await sleep(300);ok(stockOpen()&&q('#st-head').textContent.indexOf(s0)>=0,'tapping a call opens its stock page');await closeAll();
     click('#view [data-c="call-seg"][data-id="intraday"]');
   });

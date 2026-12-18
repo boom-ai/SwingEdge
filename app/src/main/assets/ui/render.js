@@ -125,6 +125,7 @@
     today: '<path d="M4 13h3l2.5-7 4 13 2.5-6H20"/>',
     trades: '<path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/>',
     setups: '<path d="M3 17c4 0 5-9 9-9s4 6 9 6"/><path d="M3 9c5 0 6 7 10 7s4-5 8-5"/>',
+    calls: '<path d="M4 12.5l5 5L20 6.5"/>',
     chart: '<path d="M4 4.5v15h16"/><path d="M7.5 14.5l3.5-4 3 2.5 4.5-6"/>',
     portfolio: '<rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/>',
     alerts: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/>',
@@ -330,7 +331,7 @@
     }
     return h;
   }
-  var TABS = [['today', 'Today'], ['setups', 'Setups'], ['markets', 'Markets'], ['portfolio', 'Portfolio'], ['fno', 'F&O']];
+  var TABS = [['today', 'Today'], ['calls', 'Calls'], ['setups', 'Setups'], ['markets', 'Markets'], ['portfolio', 'Portfolio'], ['fno', 'F&O']];
   function tabbar(S, ui) {
     var c = counts(S);
     return TABS.map(function (t) {
@@ -665,6 +666,49 @@
     return sech('F&amp;O stocks by rating', { id: 'fnorat', info: ['fnorat', 'The ' + rows.length + ' F&O stocks ranked by the factor rating. Top = strongest on the factors that worked over the last year (a bias for calls); bottom = weakest (a bias for puts). A rating is a 2-week tilt, not an intraday signal. ' + ratModelLine(r.meta), 'About this list'] }, ui) +
       '<div class="card mv"><div class="subh"><span>Strongest</span></div>' + top.map(function (x) { return line(x, true); }).join('') + '<div class="subh"><span>Weakest</span></div>' + bot.map(function (x) { return line(x, false); }).join('') + '</div>' +
       '<div class="btns hintpad">' + btn('fnorat-all', null, more ? 'Show fewer' : 'Show all', 'sm ghost') + '</div>';
+  }
+  /* ---------- Calls: only the buy calls, intraday vs swing, bare verdicts ---------- */
+  function callPx(v) { var n = N(v); return n === null ? DASH : n >= 1000 ? '₹' + grp(String(Math.round(n))) : px(v); }
+  function callRow(c) {
+    return '<button type="button" class="call" data-c="stock" data-id="' + esc(c.sym) + '" data-name="' + esc(c.name || c.sym) + '">' +
+      '<span class="ct"><b>' + esc(c.sym) + '</b>' + (c.hc ? '<i class="cdot" title="High conviction"></i>' : '') + '<span class="cq num">' + (c.qty > 0 ? c.qty + ' sh' : '') + '</span></span>' +
+      '<span class="cb num">' + esc(c.buy) + '</span>' +
+      '<span class="cl num">Target ' + callPx(c.target) + ' · Stop ' + callPx(c.stop) + '</span>' +
+      '<span class="cx">' + esc(c.exit) + '</span></button>';
+  }
+  function callsIntraday(ui) {
+    var d = O(ui.intraday);
+    return A(d.setups).map(O).filter(function (x) { return T(x.kind) !== 'swing' && T(x.side) === 'BUY' && N(x.avgR) > 0 && N(x.trigger) > 0; })
+      .sort(function (a, b) { return (b.hc === true) - (a.hc === true) || (N(b.avgR) || 0) - (N(a.avgR) || 0); })
+      .filter(function (x, i, arr) { return arr.findIndex(function (y) { return T(y.sym) === T(x.sym); }) === i; })
+      .slice(0, 10).map(function (x) { return { sym: T(x.sym), name: T(x.name), hc: x.hc === true, qty: N(x.qty) | 0, buy: 'Buy above ' + callPx(x.trigger), target: x.target, stop: x.stop, exit: 'Sell by 3:15 pm the same day' }; });
+  }
+  function callsSwing(S, ui) {
+    var d = O(ui.intraday), out = [], seen = {};
+    A(d.setups).map(O).filter(function (x) { return T(x.kind) === 'swing' && N(x.avgR) > 0 && N(x.trigger) > 0; })
+      .sort(function (a, b) { return (b.hc === true) - (a.hc === true) || (N(b.avgR) || 0) - (N(a.avgR) || 0); })
+      .forEach(function (x) { var k = T(x.sym); if (seen[k] || out.length >= 10) return; seen[k] = 1;
+        var days = (/(\d+)\s*days?/i.exec(T(x.exit)) || [])[1];
+        out.push({ sym: k, name: T(x.name), hc: x.hc === true, qty: N(x.qty) | 0, buy: 'Buy at the open ≈ ' + callPx(x.trigger), target: x.target, stop: x.stop, exit: days ? 'Hold up to ' + days + ' days' : 'Hold a few days' }); });
+    newSignals(S).forEach(function (g) {
+      var k = T(g.sym); if (!k || seen[k] || out.length >= 15 || !(N(g.entry) > 0)) return; seen[k] = 1;
+      out.push({ sym: k, name: T(g.name), hc: false, qty: N(g.qty) | 0, buy: (N(g.entryMax) > 0 ? 'Buy ' + callPx(g.entry) + '–' + callPx(g.entryMax) : 'Buy at ' + callPx(g.entry)),
+        target: N(g.t1) > 0 ? g.t1 : g.t2, stop: g.sl, exit: N(g.holdDays) > 0 ? 'Hold up to ' + (N(g.holdDays) | 0) + ' days' : 'Hold a few days' });
+    });
+    return out;
+  }
+  function callsView(S, ui) {
+    var seg = ui.callSeg === 'swing' ? 'swing' : 'intraday', d = O(ui.intraday);
+    var intra = callsIntraday(ui), sw = callsSwing(S, ui), list = seg === 'swing' ? sw : intra;
+    var when = d.ok === true && T(d.forLabel) ? (d.isToday === true ? 'Today' : T(d.forLabel)) : '';
+    var h = '<div class="callh"><h2>Buy calls</h2><span class="mut">' + (seg === 'intraday' ? (when ? 'For ' + esc(when) : 'Next session') : 'Hold for days') + '</span></div>' +
+      '<div class="callseg" role="tablist">' +
+      '<button type="button" data-c="call-seg" data-id="intraday" class="' + (seg === 'intraday' ? 'on' : '') + '" aria-pressed="' + (seg === 'intraday') + '">Intraday <span class="num">' + intra.length + '</span></button>' +
+      '<button type="button" data-c="call-seg" data-id="swing" class="' + (seg === 'swing' ? 'on' : '') + '" aria-pressed="' + (seg === 'swing') + '">Swing <span class="num">' + sw.length + '</span></button></div>';
+    if (seg === 'intraday' && d.ok !== true) return h + skCard('', 4);
+    if (!list.length) return h + '<p class="none">' + (seg === 'intraday' ? (d.none === true ? 'Tomorrow’s calls arrive after 8:15 pm.' : 'No intraday buy call for this session.') : 'No swing buy call right now.') + '</p>';
+    h += '<div class="calls">' + list.map(callRow).join('') + '</div>';
+    return h + '<p class="callf">' + (seg === 'intraday' ? 'Buy only if the price crosses the buy level after 9:30 am. ' : '') + 'Place the stop as soon as you buy. <i class="cdot"></i> high conviction. ₹1 lakh, 1% risk per trade. Not investment advice.</p>';
   }
   /* ---------- Setups: tonight's back-tested list (intraday.csv) with filters ---------- */
   var SF_PRICE = [['any', 'Any price'], ['lt200', 'Under ₹200'], ['m', '₹200–1,000'], ['gt1k', 'Over ₹1,000']];
@@ -1515,6 +1559,7 @@
     if (ts(ui.now) === null) ui.now = Date.now();
     if (ui.tab === 'trades' || ui.tab === 'portfolio') return portTab(S, ui);
     if (ui.tab === 'alerts') return alerts(S, ui);
+    if (ui.tab === 'calls') return callsView(S, ui);
     if (ui.tab === 'setups') return setups(S, ui);
     if (ui.tab === 'money') return money(S, ui);
     if (ui.tab === 'markets') return marketsView(S, ui);

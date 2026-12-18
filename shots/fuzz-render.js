@@ -151,7 +151,7 @@ bases.forEach((b, i) => run(b.state, { tab: 'today', expanded: {}, pending: {}, 
     must('markets money', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'money', res: MK[1] } })), /Money flow/);
     must('markets funds segment', SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'funds', res: MK[0] }, funds: { res: mockReply('funds', {}) } })), /Best for 5\+ years/);
     must('funds tab alias still renders', SE.view(b.state, Object.assign({}, mo, { tab: 'funds', funds: { res: mockReply('funds', {}) } })), /Best for 5\+ years/);
-    renders++; if ((SE.tabbar(b.state, mo).match(/data-c="tab"/g) || []).length !== 5 || /Funds/.test(SE.tabbar(b.state, mo))) { fails++; console.log('FAIL tab bar must have 5 tabs without Funds'); }
+    renders++; if ((SE.tabbar(b.state, mo).match(/data-c="tab"/g) || []).length !== 6 || !/data-id="calls"/.test(SE.tabbar(b.state, mo)) || /Funds/.test(SE.tabbar(b.state, mo))) { fails++; console.log('FAIL tab bar must have 6 tabs incl. Calls, without Funds'); }
     const bad = SE.view(b.state, Object.assign({}, mo, { mk: { seg: 'news', res: MK[5] } })); renders++; if (/javascript:/.test(bad)) { fails++; console.log('FAIL markets news javascript: link'); } }
   const hb = SE.sheet('stock', b.state, u, { id: 'RELIANCE' }); const ri = mockReply('stockInfo', { sym: 'RELIANCE' });
   const u3 = Object.assign({}, u, { stock: { sym: 'RELIANCE', info: ri, chart: t.chart, want: 260, range: 260 } });

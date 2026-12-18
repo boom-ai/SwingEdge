@@ -1852,3 +1852,22 @@ details.disc ul.risk { padding: 0 0 8px 16px; list-style: disc; font-size: 13px;
 .mk-r.fdn .l, .mk-t.fdn b, .lti.fdn b { animation: txd .9s ease-out; }
 @keyframes txu { 0% { color: var(--green); } 100% { color: inherit; } }
 @keyframes txd { 0% { color: var(--red); } 100% { color: inherit; } }
+/* Calls tab: only buy calls, bare verdicts */
+.callh { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 10px; }
+.callh h2 { font-size: 20px; font-weight: 600; }
+.callh .mut { font-size: var(--t-sec); }
+.callseg { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.callseg button { padding: 10px 0; font-size: 15px; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.callseg button.on { color: var(--text); border-bottom-color: var(--accent); }
+.callseg .num { font-size: 13px; color: var(--muted); margin-left: 3px; }
+.calls { display: flex; flex-direction: column; }
+.call { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 3px; padding: 14px 0; border-bottom: 1px solid var(--line); width: 100%; color: var(--text); }
+.call .ct { display: flex; align-items: center; gap: 6px; }
+.call .ct b { font-size: 16px; font-weight: 600; }
+.call .cdot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.call .cq { margin-left: auto; color: var(--muted); font-size: 13px; }
+.call .cb { font-size: 15px; color: var(--green); font-weight: 600; }
+.call .cl { font-size: 13px; color: var(--text-2); }
+.call .cx { font-size: 12px; color: var(--muted); }
+.callf { font-size: 11px; color: var(--muted); margin: 14px 0 6px; line-height: 1.5; }
+.call > span { margin: 0; padding: 0; min-height: 0; background: none; box-shadow: none; }

@@ -13,9 +13,9 @@
     });
   } catch (e) { /* ignore */ }
 
-  var TABS = { today: 1, setups: 1, money: 1, markets: 1, funds: 1, bot: 1, trades: 1, portfolio: 1, alerts: 1 };
+  var TABS = { today: 1, calls: 1, setups: 1, money: 1, markets: 1, funds: 1, bot: 1, trades: 1, portfolio: 1, alerts: 1 };
   var S = {}, lastJson = null, lastDevJson = null;
-  var ui = { tab: qs.tab === 'trades' ? 'portfolio' : qs.tab === 'funds' ? 'markets' : TABS[qs.tab] ? qs.tab : 'today', pseg: qs.tab === 'trades' ? 'trades' : 'holdings', expanded: {}, pending: {}, device: null, bannerDismissed: false, importResult: null, now: Date.now(),
+  var ui = { tab: qs.tab === 'trades' ? 'portfolio' : qs.tab === 'funds' ? 'markets' : TABS[qs.tab] ? qs.tab : 'today', pseg: qs.tab === 'trades' ? 'trades' : 'holdings', callSeg: qs.callseg === 'swing' ? 'swing' : 'intraday', expanded: {}, pending: {}, device: null, bannerDismissed: false, importResult: null, now: Date.now(),
     recent: loadRecent(), search: { q: '', sent: null, shown: '', results: null, loading: false, err: '', filter: 'all', newList: null, newErr: '' }, emaOn: { 10: false, 20: true, 50: true, 100: false, 200: false }, watchEdit: false, stock: null, pnl: {}, vOpen: {}, listMeta: null,
     cf: null, cfOpts: { levels: false, vol: true, rangeOn: '6M', type: 'candle' }, confirmTarget: {}, cfBoot: null, afterInfo: null, lastTarget: null };
   var cache = { top: null, view: null, tabs: null };
@@ -170,7 +170,7 @@
       if (name === 'fnoTicker' || name === 'fnoLab') { onLive(name, res, ok); return; }
       if (name === 'liveQuotes') { onStockLive(res, ok); return; }
       if (name === 'liveScan' || name === 'liveScanSet') { onLiveScan(name, res, ok); return; }
-      if (name === 'intraday') { ntBusy = 0; if (ok) { ui.intraday = res; ntAt = Date.now(); if (!sheet && (ui.tab === 'today' || ui.tab === 'setups')) render(true); } return; }
+      if (name === 'intraday') { ntBusy = 0; if (ok) { ui.intraday = res; ntAt = Date.now(); if (!sheet && (ui.tab === 'today' || ui.tab === 'setups' || ui.tab === 'calls')) render(true); } return; }
       if (name === 'updateCheck' || name === 'updateProgress' || name === 'updateInstall') { onUpdate(name, res, ok, err); return; }
       if (name === 'ratings') { ratBusy = 0; if (ok) { ui.rat = res; ratAt = Date.now(); if (!sheet && (ui.tab === 'today' || ui.tab === 'setups')) render(true); } return; }
       if (name === 'ratingsFno') { if (ok) { ui.ratFno = res; if (sheet && sheet.kind === 'fno') paintSheet(true); } return; }
@@ -651,7 +651,7 @@
   var ntAt = 0, ntBusy = 0;
   function nightLoop() {
     try {
-      if (document.hidden || (ui.tab !== 'today' && ui.tab !== 'setups')) return;
+      if (document.hidden || (ui.tab !== 'today' && ui.tab !== 'setups' && ui.tab !== 'calls')) return;
       var t = Date.now();
       if ((t - ntAt >= 600000 || !ui.intraday) && !(ntBusy && t - ntBusy < 15000)) { ntBusy = t; ntAt = t; bridge().action('intraday', '{}'); }
     } catch (e) { ntBusy = 0; }
@@ -1242,6 +1242,7 @@
         break;
       case 'dismiss-banner': ui.bannerDismissed = true; render(true); break;
       case 'upd-check': updCheck(); break;
+      case 'call-seg': ui.callSeg = id === 'swing' ? 'swing' : 'intraday'; render(true); break;
       case 'sf-type': sfSet({ type: id }); break;
       case 'sf-fno': sfSet({ fno: !(ui.sf && ui.sf.fno) }); break;
       case 'sf-lose': sfSet({ lose: !(ui.sf && ui.sf.lose) }); break;

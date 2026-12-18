@@ -507,7 +507,7 @@ document.getElementById('f').onload=async()=>{
     await closeAll();
   });
   await sect('funds inside markets',async()=>{
-    ok(qa('#tabbar .tab').length===5&&!q('#tabbar [data-id="funds"]'),'bottom bar has 5 tabs, Funds is not one of them');
+    ok(qa('#tabbar .tab').length===6&&!!q('#tabbar [data-id="calls"]')&&!q('#tabbar [data-id="funds"]'),'bottom bar has 6 tabs incl. Calls, Funds is not one of them');
     click('[data-c="tab"][data-id="markets"]');await sleep(200);click('#view [data-c="mk-seg"][data-id="funds"]');await sleep(1500);
     ok(/Funds/.test(q('#view .mk-seg.on').textContent)&&/Best for 5\+ years/.test(q('#view').textContent)&&!!q('#view [data-c="fund"]'),'Markets > Funds lists the fund rankings');
     ok(!!q('#tabbar .tab.on[data-id="markets"]'),'Markets tab stays highlighted on Funds');
@@ -529,6 +529,17 @@ document.getElementById('f').onload=async()=>{
     click('#view [data-c="sf-type"][data-id="all"]');ok(qa('#view .lrow.nr .hcb').length===4,'HC dot shown on the 4 high-conviction rows when not filtering by HC');
     ok(qa('#view .sfrow .chip').length===6&&/Filters/.test(q('#view .sfrow .chip.fbtn').textContent),'one chip row: High conviction, Intraday, Swing, All, Top rated, Filters');
     click('#view [data-c="sf-open"]');ok(!q('#view .fpanel'),'Filters panel closes');click('#view [data-c="sf-open"]');
+  });
+  await sect('calls tab',async()=>{
+    click('[data-c="tab"][data-id="calls"]');await sleep(600);
+    const rows=()=>qa('#view .call');
+    ok(/Buy calls/.test(q('#view').textContent)&&!!q('#view [data-c="call-seg"][data-id="intraday"].on'),'Calls tab opens on intraday buy calls');
+    ok(rows().length>0&&rows().every(r=>/Buy above ₹/.test(r.textContent)&&/Target ₹/.test(r.textContent)&&/Stop ₹/.test(r.textContent)&&/3:15 pm/.test(r.textContent)),'intraday rows: buy above, target, stop, sell by 3:15 ('+rows().length+')');
+    ok(!rows().some(r=>r.getAttribute('data-id')==='DIXON'),'no calls from setup types that lost money');
+    click('#view [data-c="call-seg"][data-id="swing"]');await sleep(100);
+    ok(rows().length>0&&rows().every(r=>/Buy/.test(r.textContent)&&/Hold/.test(r.textContent)),'swing rows: buy and how long to hold ('+rows().length+')');
+    const s0=rows()[0].getAttribute('data-id');rows()[0].click();await sleep(300);ok(stockOpen()&&q('#st-head').textContent.indexOf(s0)>=0,'tapping a call opens its stock page');await closeAll();
+    click('#view [data-c="call-seg"][data-id="intraday"]');
   });
   await sect('track record screen',async()=>{
     const open=async(how)=>{await how();await sleep(300);};

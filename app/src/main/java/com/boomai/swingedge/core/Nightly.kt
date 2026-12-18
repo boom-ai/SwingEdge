@@ -538,7 +538,7 @@ object NightCalls {
     fun build(stocks: List<MarketStock>, fno: Set<String>, index: List<IndexLevels>, hol: Set<Int>, builtAt: Long): NightData {
         val stats = LinkedHashMap<String, RuleStat>()
         for ((id, nm, tx) in RULES) stats[id] = RuleStat(id, if (isSwing(id)) "swing" else "intraday", nm, tx)
-        val have = stocks.filter { it.s.n > 30 }
+        val have = stocks.filter { it.s.n > 30 && FactorModel.isStock(it) }   // no ETFs / liquid or gold funds
         if (have.isEmpty()) return NightData(0, 0, builtAt, 0, 0, stats.values.toList(), emptyList(), index, emptyList())
         val count = HashMap<Int, Int>()
         for (x in have) count[x.s.lastDay()] = (count[x.s.lastDay()] ?: 0) + 1

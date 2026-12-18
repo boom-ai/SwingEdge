@@ -680,6 +680,7 @@
   }
   function callsIntraday(ui) {
     var d = O(ui.intraday);
+    if (d.stale === true) return [];   /* an old list never shows as current */
     return A(d.setups).map(O).filter(function (x) { return T(x.kind) !== 'swing' && T(x.side) === 'BUY' && N(x.avgR) > 0 && N(x.trigger) > 0; })
       .sort(function (a, b) { return (b.hc === true) - (a.hc === true) || (N(b.avgR) || 0) - (N(a.avgR) || 0); })
       .filter(function (x, i, arr) { return arr.findIndex(function (y) { return T(y.sym) === T(x.sym); }) === i; })
@@ -687,7 +688,7 @@
   }
   function callsSwing(S, ui) {
     var d = O(ui.intraday), out = [], seen = {};
-    A(d.setups).map(O).filter(function (x) { return T(x.kind) === 'swing' && N(x.avgR) > 0 && N(x.trigger) > 0; })
+    (d.stale === true ? [] : A(d.setups)).map(O).filter(function (x) { return T(x.kind) === 'swing' && N(x.avgR) > 0 && N(x.trigger) > 0; })
       .sort(function (a, b) { return (b.hc === true) - (a.hc === true) || (N(b.avgR) || 0) - (N(a.avgR) || 0); })
       .forEach(function (x) { var k = T(x.sym); if (seen[k] || out.length >= 10) return; seen[k] = 1;
         var days = (/(\d+)\s*days?/i.exec(T(x.exit)) || [])[1];
@@ -703,13 +704,14 @@
   function callsView(S, ui) {
     var seg = ui.callSeg === 'swing' ? 'swing' : 'intraday', d = O(ui.intraday);
     var intra = callsIntraday(ui), sw = callsSwing(S, ui), list = seg === 'swing' ? sw : intra;
-    var when = d.ok === true && T(d.forLabel) ? (d.isToday === true ? 'Today' : T(d.forLabel)) : '';
+    var when = d.ok === true && T(d.forLabel) && d.stale !== true ? (d.isToday === true ? 'Today' : T(d.forLabel)) : '';
     var h = '<div class="callh"><h2>Buy calls</h2><span class="mut">' + (seg === 'intraday' ? (when ? 'For ' + esc(when) : 'Next session') : 'Hold for days') + '</span></div>' +
       '<div class="callseg" role="tablist">' +
       '<button type="button" data-c="call-seg" data-id="intraday" class="' + (seg === 'intraday' ? 'on' : '') + '" aria-pressed="' + (seg === 'intraday') + '">Intraday <span class="num">' + intra.length + '</span></button>' +
       '<button type="button" data-c="call-seg" data-id="swing" class="' + (seg === 'swing' ? 'on' : '') + '" aria-pressed="' + (seg === 'swing') + '">Swing <span class="num">' + sw.length + '</span></button></div>';
     if (seg === 'intraday' && d.ok !== true) return h + skCard('', 4);
-    if (!list.length) return h + '<p class="none">' + (seg === 'intraday' ? (d.none === true ? 'Tomorrow’s calls arrive after 8:15 pm.' : 'No intraday buy call for this session.') : 'No swing buy call right now.') + '</p>';
+    var old = d.stale === true ? 'The last list was for ' + esc(T(d.forLabel)) + ', so it is hidden. A new one is built every trading evening around 8:15 pm.' : '';
+    if (!list.length) return h + '<p class="none">' + (old && seg === 'intraday' ? old : seg === 'intraday' ? (d.none === true ? 'Tomorrow’s calls arrive after 8:15 pm.' : 'No intraday buy call for this session.') : 'No swing buy call right now.') + '</p>';
     h += '<div class="calls">' + list.map(callRow).join('') + '</div>';
     return h + '<p class="callf">' + (seg === 'intraday' ? 'Buy only if the price crosses the buy level after 9:30 am. ' : '') + 'Place the stop as soon as you buy. <i class="cdot"></i> high conviction. ' + (seg === 'intraday' ? '₹10,000' : '₹30,000') + ' per call. Not investment advice.</p>';
   }

@@ -1,4 +1,4 @@
-#SWINGEDGE_RATING,v=1,asof=2026-12-17,builtAt=1797568824850,sessions=259,universe=1308,h=10,oosDays=48,oosSpread=0.0091,oosHit=77.08,oosIc=0.0805,oosTop=0.007,oosAll=-0.0021,model=PRIOR,cands=GATED:-5.0E-4:52.08:48;SHRUNK:0.0031:66.67:48;BLEND:0.0056:79.17:48;PRIOR:0.0091:77.08:48
+#SWINGEDGE_RATING,v=1,asof=2026-12-17,builtAt=1797568986545,sessions=259,universe=1308,h=10,oosDays=48,oosSpread=0.0091,oosHit=77.08,oosIc=0.0805,oosTop=0.007,oosAll=-0.0021,model=PRIOR,cands=GATED:-5.0E-4:52.08:48;SHRUNK:0.0031:66.67:48;BLEND:0.0056:79.17:48;PRIOR:0.0091:77.08:48
 #FACTOR,mom6,6-month momentum,0.0437,0.3873,1.34,0.25,60,Return from 6 months ago to 1 month ago (skips the last month).
 #FACTOR,mom3,3-month momentum,0.0314,0.3295,1.14,0.0,60,Return over the last 3 months.
 #FACTOR,rev5,1-week pullback,0.0141,0.2415,0.84,0.1,60,Minus the last 5 days' return: high when the stock just dipped.

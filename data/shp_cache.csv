@@ -338,6 +338,7 @@ APLLTD,2026-09-30,2026-10-16,69.87,4.55,8.5,6.93,6.48,https://nsearchives.nseind
 APOLLO,2026-06-17,2026-06-24,50.27,6.21,1.48,0.27,32.01,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1683955_24062026040754_WEB.xml
 APOLLO,2026-06-30,2026-07-21,49.98,7.59,1.47,0.25,30.5,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1697701_21072026100921_WEB.xml
 APOLLO,2026-09-30,2026-10-12,49.98,5.95,1.19,0.3,32.19,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1735910_12102026125906_WEB.xml
+APOLLO,2026-12-11,2026-12-19,48.25,8.5,1.46,0.32,31.22,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1766609_19122026125119_WEB.xml
 APOLLOHOSP,2026-06-30,2026-07-03,28.02,41.5,17.33,6.39,4.3,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1687831_03072026043226_WEB.xml
 APOLLOHOSP,2026-09-30,2026-10-07,28.02,43.18,17.19,4.88,4.28,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1733654_07102026112959_WEB.xml
 APOLLOPIPE,2026-06-30,2026-07-16,51.72,2.54,4.59,2.61,13.32,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1694522_16072026063034_WEB.xml
@@ -629,7 +630,6 @@ BBTC,2026-06-30,2026-07-21,74.05,9.46,0.5,0.53,11.71,https://nsearchives.nseindi
 BBTC,2026-09-30,2026-10-19,74.05,9.61,0.28,0.53,11.79,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741960_19102026071037_WEB.xml
 BBTCL,2026-06-30,2026-07-21,73.76,0.0,0.0,0.0,4.54,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1698192_21072026033919_WEB.xml
 BBTCL,2026-09-30,2026-10-13,73.76,0.0,0.0,0.0,4.68,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1736601_13102026115227_WEB.xml
-BCG,2026-03-31,2026-04-22,18.38,1.31,0.0,0.0,42.45,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1656941_22042026023413_WEB.xml
 BCG,2026-06-30,2026-08-04,18.38,1.12,0.0,0.0,42.17,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1707309_04082026090434_WEB.xml
 BCG,2026-09-30,2026-10-18,18.35,1.48,0.0,0.01,41.88,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741051_18102026101500_WEB.xml
 BCLIND,2026-06-30,2026-07-16,58.23,0.24,0.0,0.01,29.43,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1693771_16072026105220_WEB.xml
@@ -920,7 +920,6 @@ CGPOWER,2026-06-30,2026-07-20,56.36,11.97,9.93,8.37,7.72,https://nsearchives.nse
 CGPOWER,2026-09-30,2026-10-21,56.34,11.08,9.44,9.58,7.89,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1743540_21102026081221_WEB.xml
 CHALET,2026-06-30,2026-07-21,67.29,4.26,23.78,1.22,1.54,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1698311_21072026042952_WEB.xml
 CHALET,2026-09-30,2026-10-21,67.29,4.19,24.51,0.95,1.35,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1743160_21102026053052_WEB.xml
-CHAMBLFERT,2026-03-31,2026-04-22,61.25,15.11,4.74,0.64,11.65,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1656942_22042026094714_WEB.xml
 CHAMBLFERT,2026-06-30,2026-07-17,61.34,14.92,4.69,0.65,11.84,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1694811_17072026111452_WEB.xml
 CHAMBLFERT,2026-09-30,2026-10-14,61.72,13.41,5.64,0.67,12.05,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1737347_14102026100243_WEB.xml
 CHEMBOND,2026-06-30,2026-07-17,68.11,0.61,0.0,1.62,19.92,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1694719_17072026124956_WEB.xml
@@ -947,7 +946,6 @@ CIEINDIA,2026-06-30,2026-07-15,65.7,4.95,19.5,1.15,4.69,https://nsearchives.nsei
 CIEINDIA,2026-09-30,2026-10-12,65.7,4.68,20.5,0.25,4.94,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1736250_12102026051909_WEB.xml
 CIFL,2026-06-30,2026-07-17,72.59,0.02,0.0,0.03,2.65,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1694852_17072026115710_WEB.xml
 CIFL,2026-09-30,2026-10-16,72.59,0.02,0.0,0.03,2.65,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1739739_16102026023052_WEB.xml
-CIGNITITEC,2026-03-31,2026-04-22,54.0,10.43,10.2,1.38,8.08,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1657457_22042026104717_WEB.xml
 CINELINE,2026-06-30,2026-07-17,69.6,2.19,0.0,0.0,14.75,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1695072_17072026025529_WEB.xml
 CINELINE,2026-07-30,2026-08-07,68.18,1.97,0.0,0.0,13.09,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1709891_07082026052845_WEB.xml
 CINELINE,2026-09-30,2026-10-14,68.18,1.97,0.0,0.0,13.22,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1737920_14102026052645_WEB.xml
@@ -985,7 +983,6 @@ COCHINSHIP,2026-06-30,2026-07-18,67.91,2.83,2.45,4.51,19.46,https://nsearchives.
 COCHINSHIP,2026-09-30,2026-10-17,63.33,3.07,4.96,6.29,19.33,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740537_17102026093742_WEB.xml
 COFFEEDAY,2026-06-30,2026-07-20,7.74,0.22,0.0,1.2,39.05,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1697029_20072026050613_WEB.xml
 COFFEEDAY,2026-09-30,2026-10-08,7.77,0.32,0.0,1.2,38.54,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1734178_08102026010034_WEB.xml
-COFORGE,2026-03-31,2026-04-22,0.0,30.65,40.48,15.71,9.02,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1657463_22042026112248_WEB.xml
 COFORGE,2026-04-23,2026-04-24,0.0,23.32,31.72,12.71,7.14,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1666825_13052026112514_WEB.xml
 COFORGE,2026-06-03,2026-06-15,0.0,24.66,29.78,12.93,7.66,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1681902_15062026091703_WEB.xml
 COFORGE,2026-06-30,2026-07-20,0.0,24.31,30.0,12.62,7.65,https://nsearchives.nseindia.in/corporate/xbrl/-
@@ -2871,6 +2868,7 @@ MEDANTA,2026-06-30,2026-07-21,33.0,9.46,16.03,0.86,3.71,https://nsearchives.nsei
 MEDANTA,2026-09-30,2026-10-19,33.0,9.91,15.97,1.04,3.62,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741502_19102026035252_WEB.xml
 MEDIASSIST,2026-06-30,2026-07-18,4.61,25.42,34.63,12.61,13.41,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1696013_18072026015353_WEB.xml
 MEDIASSIST,2026-09-30,2026-10-16,4.61,24.55,31.55,14.53,14.99,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740236_16102026055540_WEB.xml
+MEDIASSIST,2026-12-11,2026-12-19,4.68,18.19,34.67,13.76,18.42,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1766619_19122026014040_WEB.xml
 MEDICAMEQ,2026-06-30,2026-07-16,40.46,0.07,0.0,0.4,24.48,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1693985_16072026015418_WEB.xml
 MEDICAMEQ,2026-09-30,2026-10-22,40.46,4.49,0.0,0.0,26.54,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1743798_22102026021752_WEB.xml
 MEDICAMEQ,2026-10-23,2026-10-27,42.57,4.35,0.0,0.0,26.0,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1746650_27102026031832_WEB.xml
@@ -2945,7 +2943,6 @@ MOBIKWIK,2026-06-30,2026-07-18,25.08,4.48,0.06,3.46,36.95,https://nsearchives.ns
 MOBIKWIK,2026-09-30,2026-10-16,25.21,3.5,0.0,3.46,37.23,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1739867_16102026033601_WEB.xml
 MODINATUR,2026-06-30,2026-07-15,69.09,0.0,0.0,0.0,17.1,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1692998_15072026015719_WEB.xml
 MODINATUR,2026-09-30,2026-10-19,69.09,0.0,0.0,0.0,17.46,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741182_19102026115007_WEB.xml
-MODIRUBBER,2026-03-31,2026-04-22,62.69,2.01,0.0,0.01,7.54,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1656946_22042026101327_WEB.xml
 MODIRUBBER,2026-06-30,2026-07-21,62.69,2.01,0.0,0.01,7.29,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1698099_21072026030023_WEB.xml
 MODIRUBBER,2026-09-30,2026-10-21,62.69,2.01,0.0,0.01,7.38,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1743218_21102026060002_WEB.xml
 MODIS,2026-06-30,2026-07-17,63.79,9.5,0.0,1.37,9.73,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1695247_17072026041911_WEB.xml
@@ -3645,7 +3642,6 @@ RADHIKAJWE,2026-06-30,2026-07-22,57.68,0.03,0.0,0.01,20.35,https://nsearchives.n
 RADHIKAJWE,2026-09-30,2026-10-21,57.68,0.01,0.0,0.01,20.34,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1743215_21102026055905_WEB.xml
 RADIANTCMS,2026-06-30,2026-07-16,56.95,0.21,0.95,0.02,25.49,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1694416_16072026054738_WEB.xml
 RADIANTCMS,2026-09-30,2026-10-16,56.95,0.17,0.64,0.02,26.33,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740039_16102026043729_WEB.xml
-RADICO,2026-03-31,2026-04-22,40.2,17.63,21.33,6.02,8.69,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1656967_22042026104844_WEB.xml
 RADICO,2026-06-30,2026-07-17,40.19,18.2,22.05,6.04,8.16,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1695091_17072026030527_WEB.xml
 RADICO,2026-09-30,2026-10-08,40.17,19.43,21.4,5.77,8.18,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1734404_08102026050721_WEB.xml
 RADIOCITY,2026-06-30,2026-07-18,74.05,0.0,0.0,3.75,12.51,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1695865_18072026104159_WEB.xml
@@ -3793,7 +3789,6 @@ RITES,2026-06-30,2026-07-17,72.2,3.43,2.32,6.43,12.74,https://nsearchives.nseind
 RITES,2026-09-30,2026-10-14,72.2,3.38,2.34,6.82,12.45,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1737497_14102026124853_WEB.xml
 RKDL,2026-06-30,2026-07-21,23.62,0.0,0.0,0.0,23.14,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1698149_21072026032106_WEB.xml
 RKDL,2026-09-30,2026-10-10,23.62,0.0,0.0,0.0,22.38,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1735460_10102026051934_WEB.xml
-RKEC,2026-03-31,2026-04-22,66.51,0.13,0.0,0.0,22.39,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1657454_22042026104102_WEB.xml
 RKEC,2026-06-30,2026-07-24,57.74,0.1,0.0,3.97,23.06,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1701297_24072026085125_WEB.xml
 RKEC,2026-09-30,2026-10-31,57.74,0.0,0.0,3.48,23.1,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1750613_31102026111316_WEB.xml
 RKFORGE,2026-06-30,2026-07-17,43.39,20.43,1.91,3.18,11.44,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1714356_14082026032220_WEB.xml

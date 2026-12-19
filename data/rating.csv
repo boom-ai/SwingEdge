@@ -1,4 +1,4 @@
-#SWINGEDGE_RATING,v=1,asof=2026-12-18,builtAt=1797621492049,sessions=259,universe=1313,h=10,oosDays=48,oosSpread=0.0088,oosHit=83.33,oosIc=0.0825,oosTop=0.0069,oosAll=-0.0019,model=PRIOR,cands=GATED:-0.0025:37.5:48;SHRUNK:0.003:66.67:48;BLEND:0.0052:72.92:48;PRIOR:0.0088:83.33:48
+#SWINGEDGE_RATING,v=1,asof=2026-12-18,builtAt=1797667132968,sessions=259,universe=1313,h=10,oosDays=48,oosSpread=0.0088,oosHit=83.33,oosIc=0.0825,oosTop=0.0069,oosAll=-0.0019,model=PRIOR,cands=GATED:-0.0025:37.5:48;SHRUNK:0.003:66.67:48;BLEND:0.0052:72.92:48;PRIOR:0.0088:83.33:48
 #FACTOR,mom6,6-month momentum,0.0439,0.3771,1.31,0.25,60,Return from 6 months ago to 1 month ago (skips the last month).
 #FACTOR,mom3,3-month momentum,0.0338,0.3434,1.19,0.0,60,Return over the last 3 months.
 #FACTOR,rev5,1-week pullback,0.0169,0.3025,1.05,0.1,60,Minus the last 5 days' return: high when the stock just dipped.
@@ -134,7 +134,7 @@ RANK,SYMBOL,NAME,SECTOR,FNO,CLOSE,RATING,R1M,R3M,MOM6,MOM3,REV5,HI52,TREND,STACK
 117,YATHARTH,Yatharth Hospital & Trauma Care Services Limited,Healthcare,0,1131.2,91,0.0368,0.1516,88,81,18,89,81,87,87,52,51,27,22,68,82,94,69
 118,HONASA,Honasa Consumer Limited,Fast Moving Consumer Goods,0,572.3,91,0.0911,0.2195,87,88,5,96,92,86,82,48,83,82,89,82,96,70,90
 119,STARHEALTH,Star Health and Allied Insurance Company Limited,Financial Services,0,628.4,91,0.1225,0.1515,63,80,16,94,86,66,71,79,57,58,65,93,91,21,86
-120,TANFACIND,TANFAC INDUSTRIES LIMITED,,0,3494.9,91,0.0324,0.0319,96,62,94,45,57,90,80,71,24,83,36,57,59,,
+120,TANFACIND,Tanfac Industries Limited,,0,3494.9,91,0.0324,0.0319,96,62,94,45,57,90,80,71,24,83,36,57,59,,
 121,CDSL,Central Depository Services (India) Limited,Financial Services,1,1416.3,91,-2.0E-4,0.0903,71,72,24,83,69,64,73,84,92,79,65,30,75,21,78
 122,CYIENT,Cyient Limited,Information Technology,0,1471.3,91,0.3543,0.3953,83,96,22,98,96,92,96,37,82,33,95,94,90,59,99
 123,IT,KOTAKMAMC - KOTAKIT,,0,36.4,91,0.0436,0.1287,70,78,85,65,59,71,83,78,7,73,68,50,63,,

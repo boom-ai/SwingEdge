@@ -1,4 +1,4 @@
-#SWINGEDGE_INTRADAY,v=1,asof=2026-12-18,for=2026-12-21,builtAt=1797621490205,sessions=259,stocks=5106,capital=100000,riskPct=1.0
+#SWINGEDGE_INTRADAY,v=1,asof=2026-12-18,for=2026-12-21,builtAt=1797667129374,sessions=259,stocks=5106,capital=100000,riskPct=1.0
 #RULE,nr7,intraday,7228,48.02,0.128,926.37,TESTED+,NR7 breakout,Yesterday was the narrowest range of 7 days. With the trend (close vs 50-day average): buy above its high / sell below its low; stop at the bar's midpoint; target 2R; else exit 15:15.,-0.608
 #RULE,nr7id,intraday,4176,47.08,0.133,556.31,TESTED+,NR7 inside-day breakout,NR7 that is also an inside day (Crabel's NR7ID). Same orders as NR7.,-0.671
 #RULE,cpr,intraday,5614,46.92,0.099,556.17,TESTED+,Narrow CPR breakout,"Central pivot range under 0.15% of price (trend day expected). Close above the CPR and the 20-day average: buy above the previous high, stop below the CPR; mirror for shorts; target 2R; else exit 15:15.",-0.576

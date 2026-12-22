@@ -1,0 +1,19 @@
+name: intraday bars (research)
+# Saves real hourly / 5-minute bars as assets of the "research-data" pre-release, used to test the intraday rules.
+on:
+  workflow_dispatch:
+    inputs:
+      minto: { description: "min 20-day turnover, crore", default: "10" }
+permissions:
+  contents: write
+jobs:
+  bars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tools/intrabars.py data/scan.csv /tmp/bars "${{ github.event.inputs.minto || '10' }}" && ls -la /tmp/bars
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view research-data >/dev/null 2>&1 || gh release create research-data --prerelease --title "Research data" --notes "Intraday bars used to test the rules. Not an app build."
+          gh release upload research-data /tmp/bars/*.gz --clobber

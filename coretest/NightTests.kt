@@ -7,7 +7,7 @@ import java.io.File
 object NightTests {
     fun all(): List<Pair<String, () -> Unit>> = listOf(
         "night-holidays" to ::holidays, "night-schedule" to ::schedule, "night-rules" to ::rules, "night-csv" to ::csv,
-        "night-desk" to ::desk, "night-build" to ::buildSynthetic, "night-swing-rules" to ::swingRules, "night-conv" to ::convFit, "night-fixture-backtest" to ::fixture).map { (n, f) -> n to { withHolidays(f) } }
+        "night-desk" to ::desk, "night-build" to ::buildSynthetic, "night-swing-rules" to ::swingRules, "night-follow" to ::follow, "night-proof" to ::proof).map { (n, f) -> n to { withHolidays(f) } }
 
     /** Real NSE holidays on for the body (the harness switches them off for the legacy synthetic-calendar simulations). */
     private fun withHolidays(f: () -> Unit) { val was = Holidays.enabled; Holidays.enabled = true; try { f() } finally { Holidays.enabled = was } }
@@ -63,6 +63,7 @@ object NightTests {
         T.eq(NightCalls.nextWake(Clock.msAt(fri, 22 * 60), day(2026, 11, 30), hol), Clock.msAt(day(2026, 11, 30), NightCalls.FETCH_MIN), "announced -> Mon 20:35")
         T.eq(NightCalls.nextWake(Clock.msAt(day(2026, 11, 28), 12 * 60), day(2026, 11, 30), hol), Clock.msAt(day(2026, 11, 30), NightCalls.FETCH_MIN), "weekend -> Mon evening")
         T.eq(NightCalls.nextWake(Clock.msAt(day(2026, 11, 23), 23 * 60 + 45), 0, hol), Clock.msAt(day(2026, 11, 24), NightCalls.FETCH_MIN), "Mon 23 Nov skipped; holiday evening wakes")
+        T.eq(NightCalls.nextWake(Clock.msAt(fri, 23 * 60 + 31), 0, hol), Clock.msAt(day(2026, 11, 30), NightCalls.MORNING_MIN), "not announced on Friday -> Monday 08:40")
         T.eq(Clock.hhmm(Clock.minuteOfDay(Clock.msAt(fri, NightCalls.NOTIFY_MIN))), "22:00", "notify at 22:00 IST")
         T.eq(Clock.msAt(fri, NightCalls.NOTIFY_MIN), java.time.ZonedDateTime.of(2026, 11, 27, 22, 0, 0, 0, java.time.ZoneId.of("Asia/Kolkata")).toInstant().toEpochMilli(), "22:00 IST in epoch ms")
     }
@@ -80,27 +81,6 @@ object NightTests {
         T.eq(NightCalls.qty(500.0, 480.0, 0.5), 25, "half size")
         T.eq(NightCalls.qty(500.0, 510.0), 100, "short side distance")
         T.eq(NightCalls.qty(0.0, 1.0), 0, "bad price -> 0")
-        val buy = NightCalls.Sig("nr7", "BUY", 100.0, 98.0, 104.0, "")
-        T.check(NightCalls.simStop(buy, 99.0, 99.9, 97.0, 99.5) == null, "high below trigger: no trade")
-        T.near(NightCalls.simStop(buy, 99.0, 105.0, 99.0, 103.0)!!, 2.0 - 0.001 * 100 / 2, 1e-9, "target hit: +2R minus costs")
-        T.near(NightCalls.simStop(buy, 99.0, 105.0, 97.5, 103.0)!!, 2.0 - 0.05, 1e-9, "up-close day: the low comes before the trigger, so the stop is not hit")
-        T.near(NightCalls.simStop(buy, 99.0, 105.0, 97.5, 103.0, worst = true)!!, -1.0 - 0.05, 1e-9, "worst case: the stop counts whenever the day touched it")
-        T.near(NightCalls.simStop(buy, 99.0, 101.0, 97.5, 98.0)!!, -1.0 - 0.05, 1e-9, "down-close day: triggered on the way up, stopped on the way down")
-        T.near(NightCalls.simStop(buy, 99.0, 101.0, 99.0, 100.5)!!, 0.25 - 0.05, 1e-9, "no hit: close exit")
-        T.near(NightCalls.simStop(buy, 101.0, 102.0, 100.5, 101.5)!!, (101.5 - 101.0) / 3.0 - 0.001 * 101 / 3.0, 1e-9, "gap through the trigger fills at the open")
-        T.near(NightCalls.simStop(buy, 97.0, 101.0, 96.0, 100.5)!!, (100.5 - 100.0) / 2.0 - 0.05, 1e-9, "open under the stop before entry: not stopped (not in the trade yet)")
-        val sell = NightCalls.Sig("nr7", "SELL", 100.0, 102.0, 96.0, "")
-        T.near(NightCalls.simStop(sell, 101.0, 101.5, 95.0, 96.5)!!, 2.0 - 0.05, 1e-9, "short target")
-        T.check(NightCalls.simStop(sell, 101.0, 101.5, 100.5, 101.0) == null, "short not triggered")
-        // gap rules
-        T.check(NightCalls.simGapFade(100.0, 100.1, 100.5, 99.0, 99.5) == null, "0.1% gap: no fade")
-        T.near(NightCalls.simGapFade(100.0, 100.5, 100.6, 99.9, 100.2)!!, 1.0 - 0.001 * 100.5 / 0.5, 1e-9, "gap up fills back to the previous close")
-        T.near(NightCalls.simGapFade(100.0, 100.5, 101.0, 99.9, 100.2)!!, -1.0 - 0.001 * 100.5 / 0.5, 1e-9, "down-close day: stop one gap above the open comes first")
-        T.near(NightCalls.simGapFade(100.0, 99.5, 99.8, 99.2, 99.7)!!, 0.4 - 0.001 * 99.5 / 0.5, 1e-9, "gap down: long, close exit")
-        T.check(NightCalls.simGapGo(100.0, 101.0, 2.0, 101.0, 105.0, 100.0, 104.0) == null, "1% gap: no gap-and-go")
-        T.near(NightCalls.simGapGo(100.0, 101.0, 2.0, 102.0, 106.0, 101.6, 105.0)!!, 2.0 - 0.001 * 102.2 / 0.8, 1e-9, "gap-and-go target")
-        T.check(NightCalls.walk(100.0, 101.0, 99.0, 100.5, true, Double.NaN, 99.5, 102.0) == Pair(100.0, 99.5), "walk: up-close path visits the low first")
-        T.check(NightCalls.walk(100.0, 101.0, 99.0, 99.5, true, Double.NaN, 99.5, 101.0) == Pair(100.0, 101.0), "walk: down-close path visits the high first")
         // NR7 / inside day / narrow CPR detection
         val base = ArrayList<DoubleArray>()
         var px = 100.0
@@ -122,19 +102,18 @@ object NightTests {
         T.check(f.rsi2[i] in 0.0..100.0 && f.atr[i] > 0 && !f.sma50[i].isNaN() && f.sma200[i].isNaN(), "feature arrays")
         T.near(f.sma50[i], Ind.sma(f.s.c, i, 50), 1e-9, "sma50 matches Ind.sma")
         T.near(f.rsi2[i], Ind.rsi(f.s.c, i, 2, 1000), 1e-6, "rsi2 matches Ind.rsi (Wilder)")
-        // swing fill
-        val sw = ArrayList<DoubleArray>(); for (k in 0 until 10) sw.add(doubleArrayOf(100.0, 101.0, 99.0, 100.0))
-        sw.add(doubleArrayOf(100.0, 100.5, 95.0, 96.0))
-        val sf = NightCalls.Feat(series(sw))
-        T.near(NightCalls.simSwing(sf, 10, 2.0, 2.0, 3.0, 8, false)!!, -1.0 - 0.0025 * 100 / 4, 1e-9, "swing stop 2 ATR")
-        T.check(NightCalls.simSwing(sf, 5, 2.0, 10.0, Double.NaN, 8, false) == null, "trade still open at the end of the data is not counted")
+        // risk-adjusted momentum: a steady riser beats a wild one with the same gain; too short = NaN
+        val calm = DoubleArray(260) { 100 * Math.pow(1.002, it.toDouble()) * (1 + (it % 2) * 0.001) }; val wild = DoubleArray(260) { 100 * Math.pow(1.002, it.toDouble()) * (1 + (it % 2) * 0.05) }
+        val rc = NightCalls.ram(calm, 259); val rw = NightCalls.ram(wild, 259)
+        T.check(rc[0] > rw[0] && rc[1] > rw[1] && rw[0] > 0, "steady gain scores higher")
+        T.check(NightCalls.ram(calm, 100)[0].isNaN() && NightCalls.ram(calm, 200)[1].isNaN(), "short history = no 12-month value")
     }
 
     private fun sample(): NightData {
         val rs = NightCalls.RULES.map { (id, nm, tx) -> RuleStat(id, if (NightCalls.isSwing(id)) "swing" else "intraday", nm, tx) }
-        rs[0].trades = 120; rs[0].wins = 54; rs[0].sumR = 9.6; rs[0].sumWorst = -30.0
+        rs[0].trades = 120; rs[0].winPct = 45.0; rs[0].avgR = 0.08; rs[0].avgPct = 1.7; rs[0].pass = true
         val ups = listOf(
-            NightSetup("M&M", "Mahindra & Mahindra, Ltd", "nr7", "intraday", "BUY", 3125.5, 3101.0, 3174.5, "15:15", 40, 980.0, true, "After 9:30: buy above ₹3,126, stop ₹3,101", 0.0),
+            NightSetup("M&M", "Mahindra & Mahindra, Ltd", "nr7", "intraday", "BUY", 3125.5, 3101.0, 3174.5, "15:15", 40, 980.0, true, "After 9:30: buy above ₹3,126, stop ₹3,101", 0.0, ok = true),
             NightSetup("ITC", "ITC \"Ltd\"", "gapfade", "intraday", "IF GAP", 410.0, 0.0, 410.0, "15:15", 100, 0.0, false, "If it opens ₹411.25–₹414.10 (0.3–1% up): sell", 0.0))
         return NightData(day(2026, 11, 27), day(2026, 11, 30), 1795760813696L, 259, 3400, rs, ups, listOf(IndexLevels("NIFTY", 26310.0, 26100.0, 26250.0)), listOf("note, with comma"))
     }
@@ -148,14 +127,14 @@ object NightTests {
         T.eq(p.setups.map { it.sym }, listOf("M&M", "ITC"), "symbols")
         T.eq(p.setups[0].name, "Mahindra & Mahindra, Ltd", "quoted name"); T.eq(p.setups[1].name, "ITC \"Ltd\"", "escaped quotes")
         T.eq(p.setups[0].trigger, 3125.5, "trigger"); T.eq(p.setups[0].qty, 40, "qty"); T.check(p.setups[0].fno && !p.setups[1].fno, "F&O flag")
-        T.eq(p.rules.size, NightCalls.RULES.size, "all rules carried"); T.eq(p.rules[0].trades, 120, "rule trades"); T.near(p.rules[0].winPct, 45.0, 1e-9, "win%"); T.near(p.rules[0].avgR, 0.08, 1e-9, "avgR"); T.near(p.rules[0].avgWorst, -0.25, 1e-9, "worst-case avgR")
+        T.eq(p.rules.size, NightCalls.RULES.size, "all rules carried"); T.eq(p.rules[0].trades, 120, "rule trades"); T.near(p.rules[0].winPct, 45.0, 1e-9, "win%"); T.near(p.rules[0].avgR, 0.08, 1e-9, "avgR"); T.near(p.rules[0].avgPct, 1.7, 1e-9, "avg %"); T.check(p.rules[1].avgPct.isNaN(), "no average % published")
         T.eq(p.rules[0].status, "TESTED+", "status"); T.eq(p.rules[1].status, "FEW", "no trades -> FEW")
         T.eq(p.index.size, 1, "index row"); T.near(p.index[0].pivot, (26310.0 + 26100.0 + 26250.0) / 3, 1e-6, "pivot")
         T.eq(p.notes, listOf("note, with comma"), "notes")
         T.check(NightCalls.parse(null) == null && NightCalls.parse("404: Not Found") == null && NightCalls.parse(text.replace("v=1", "v=9")) == null, "garbage / other version rejected")
         T.check(NightCalls.parse(text.lines().take(12).joinToString("\n")) == null, "no column header -> rejected")
         T.check(NightCalls.parse(text.replace("for=2026-11-30", "for=2026-11-26")) == null, "for-date not after asof -> rejected")
-        T.eq(NightCalls.title(p), "Tomorrow's intraday calls (Mon 30 Nov): 2 setups", "notification title")
+        T.eq(NightCalls.title(p), "Buy calls for Mon 30 Nov: 1", "notification title")
         val v = NightCalls.view(p, Clock.msAt(day(2026, 11, 27), 22 * 60), 0)
         T.eq(v["forLabel"], "Mon 30 Nov", "view label"); T.eq((v["setups"] as List<*>).size, 2, "view setups"); T.eq(v["isToday"], false, "not today")
         T.check(Json.parseObject(Json.stringify(v)) != null, "view serialises")
@@ -180,7 +159,7 @@ object NightTests {
         T.check(dk.data?.forDay == day(2026, 11, 30) && p.files[NightCalls.FILE] == good, "file downloaded and saved")
         T.check(p.files[Holidays.FILE] != null, "holidays saved")
         p.setTime(fri, 22 * 60); val n = dk.step(p.nowMs)
-        T.eq(n?.first, "Tomorrow's intraday calls (Mon 30 Nov): 2 setups", "22:00 notification")
+        T.eq(n?.first, "Buy calls for Mon 30 Nov: 1", "22:00 notification")
         T.check(dk.step(p.nowMs + 60_000) == null, "posted once")
         T.eq(dk.nextWake(p.nowMs), Clock.msAt(day(2026, 11, 30), NightCalls.FETCH_MIN), "next wake: Monday evening")
         // reload from disk keeps the announced state (reboot)
@@ -193,16 +172,21 @@ object NightTests {
         q.setTime(mon, 22 * 60); T.check(dq.step(q.nowMs) == null, "old file: no announcement at 22:00")
         q.setTime(mon, 22 * 60 + 30); T.check(dq.step(q.nowMs) == null, "still old at 22:30")
         q.served[NightCalls.URL] = good.replace("for=2026-11-30", "for=2026-12-01").replace("asof=2026-11-27", "asof=2026-11-30")
-        q.setTime(mon, 23 * 60); T.eq(dq.step(q.nowMs)?.first, "Tomorrow's intraday calls (Tue 1 Dec): 2 setups", "fresh file at 23:00 -> announced")
+        q.setTime(mon, 23 * 60); T.eq(dq.step(q.nowMs)?.first, "Buy calls for Tue 1 Dec: 1", "fresh file at 23:00 -> announced")
         val z = FakePlatform(); z.offline = true; val dz = NightDesk(z)
-        z.setTime(mon, NightCalls.LAST_TRY_MIN); T.check(dz.step(z.nowMs)?.second?.contains("did not arrive") == true, "23:30 with nothing: one give-up note")
+        z.setTime(mon, NightCalls.LAST_TRY_MIN); T.check(dz.step(z.nowMs) == null, "23:30 with nothing: quiet")
+        val tue = day(2026, 12, 1)
+        T.eq(dz.nextWake(z.nowMs), Clock.msAt(tue, NightCalls.MORNING_MIN), "missed evening -> wake before the open")
+        z.offline = false; z.served[NightCalls.URL] = good.replace("for=2026-11-30", "for=2026-12-01").replace("asof=2026-11-27", "asof=2026-11-30")
+        z.setTime(tue, NightCalls.MORNING_MIN); T.eq(dz.step(z.nowMs)?.first, "Buy calls for Tue 1 Dec: 1", "announced in the morning instead")
+        T.check(dz.step(z.nowMs + 60_000) == null, "morning note posted once")
         z.setTime(day(2026, 11, 23), 22 * 60); T.check(NightDesk(FakePlatform()).step(z.nowMs) == null, "no notification on the evening before a holiday")
         // the app: tick at 22:00 posts through the brief channel, alarms include the evening wakes
         val ap = FakePlatform.standard(); ap.served[NightCalls.URL] = good
         val app = SwingApp(ap)
         ap.setTime(fri, 21 * 60); T.eq(app.nextWakeAt(), Clock.msAt(fri, 22 * 60), "app alarm at 22:00 on a notify evening")
         ap.setTime(fri, 22 * 60); app.tick("alarm")
-        T.check(ap.notes.any { it.channel == "brief" && it.title.startsWith("Tomorrow's intraday calls (Mon 30 Nov)") }, "app posted the notification")
+        T.check(ap.notes.any { it.channel == "brief" && it.title.startsWith("Buy calls for Mon 30 Nov") }, "app posted the notification")
         val res = Json.parseObject(app.action("intraday", "{}"))
         T.check(res != null && (res["setups"] as? List<*>)?.size == 2, "intraday read action")
     }
@@ -222,40 +206,51 @@ object NightTests {
             }
             stocks.add(MarketStock("S$k", Bhav.NSE, "", "", "EQ", "Stock $k", s, 0))
         }
-        val d = NightCalls.build(stocks, setOf("S1", "S2"), emptyList(), Holidays.BUNDLED, 1L)
+        val log = ArrayList<CallLog>()
+        val d = NightCalls.build(stocks, setOf("S1", "S2"), emptyList(), Holidays.BUNDLED, 1L, emptyList(), log)
         T.eq(d.forDay, Holidays.nextTradingDay(d.asof, Holidays.BUNDLED), "for = next trading day after asof")
-        T.check(d.rules.sumOf { it.trades } > 500, "back-test produced trades: " + d.rules.joinToString { it.id + "=" + it.trades })
-        T.check(d.setups.all { it.convN > 0 && !it.conv.isNaN() }, "every listed setup carries its group's tested result")
-        T.check(d.setups.count { it.kind == "intraday" } <= NightCalls.MAX_SETUPS && d.setups.filter { it.kind == "intraday" }.groupBy { it.rule }.all { it.value.size <= NightCalls.MAX_PER_RULE }, "caps")
-        T.check(d.setups.filter { it.side == "BUY" || it.side == "SELL" }.all { it.qty > 0 && it.riskRs <= 1000.0 + 1e-6 }, "size within ₹1,000 risk")
-        val exps = d.setups.filter { it.kind == "intraday" }.map { it.conv }
-        T.check(exps.zipWithNext().all { it.first >= it.second }, "ranked by the group's tested result (conviction), not by size")
-        T.check(d.setups.all { !it.hc || it.conv > 0.1 }, "high conviction only on clearly positive groups")
+        val intra = d.setups.filter { it.kind == "intraday" }; val sw = d.setups.filter { it.kind == "swing" }
+        T.check(intra.isNotEmpty() && intra.none { it.ok || it.hc }, "no proof file: intraday setups are listed but never a call (${intra.size})")
+        T.check(sw.all { it.ok == (it.rule in NightCalls.PASSED) && (!it.hc || it.ok) }, "only the passed swing rules make calls")
+        val lead = sw.filter { it.rule == "leadip" }
+        T.check(lead.isNotEmpty(), "leader dips found: ${sw.map { it.rule }.distinct()}")
+        for (x in lead) { val f = NightCalls.Feat(stocks.first { it.sym == x.sym }.s); val i = f.n - 1; val c = f.s.c[i]
+            T.check(f.rsi2[i] < 20 && c > f.sma50[i], "${x.sym}: a dip in an uptrend"); T.near(x.stop, c - 5 * f.atr[i], 0.06, "stop 5 ATR"); T.near(x.target, c + 8 * f.atr[i], 0.06, "target 8 ATR") }
+        T.check(intra.size <= NightCalls.MAX_SETUPS && intra.groupBy { it.rule }.all { it.value.size <= NightCalls.MAX_PER_RULE } && sw.groupBy { it.rule }.all { it.value.size <= NightCalls.MAX_PER_SWING_RULE }, "caps")
+        T.check(d.setups.filter { it.side == "BUY" || it.side == "SELL" }.all { it.riskRs <= 1000.0 + 1e-6 }, "size within ₹1,000 risk")
+        T.eq(log.map { it.sym }.sorted(), NightCalls.calls(d).map { it.sym }.sorted(), "every call is logged once")
+        val n0 = log.size; NightCalls.build(stocks, emptySet(), emptyList(), Holidays.BUNDLED, 2L, emptyList(), log); T.eq(log.size, n0, "a second run the same evening adds nothing")
         val back = NightCalls.parse(NightCalls.encode(d))!!
-        T.check(back.setups.size == d.setups.size && back.setups.zip(d.setups).all { (a, b) -> a.convN == b.convN && a.hc == b.hc && Math.abs(a.conv - b.conv) < 1e-3 }, "conviction survives the file round trip")
-        T.check(back.conv.keys == d.conv.keys, "per-rule conviction models in the file")
-        T.check(NightCalls.parse(NightCalls.encode(d)) != null, "built file parses")
+        T.check(back.setups.size == d.setups.size && back.setups.zip(d.setups).all { (a, b) -> a.ok == b.ok && a.hc == b.hc && a.convN == b.convN }, "calls survive the file round trip")
+        // a passing proof switches exactly that rule and side on
+        val pf = listOf(IntraProof("nr7", "BUY", 900, 48.0, 0.05, 0.2, true), IntraProof("nr7", "SELL", 900, 40.0, -0.2, 0.1, false), IntraProof("pdh", "BUY", 900, 40.0, -0.2, 0.1, false))
+        val e = NightCalls.build(stocks, emptySet(), emptyList(), Holidays.BUNDLED, 1L, pf)
+        T.check(e.setups.filter { it.kind == "intraday" }.all { it.ok == (it.rule == "nr7" && it.side == "BUY") }, "proof is per rule and side")
+        T.check(e.rules.first { it.id == "pdh" }.status == "TESTED-" && e.rules.first { it.id == "leadip" }.status == "TESTED+", "status from the evidence")
     }
 
-    /** Stats of every rule on the bundled real-price fixtures (40 NSE stocks x 300 sessions, re-dated onto one calendar). */
-    fun fixture() {
-        val lines = File("coretest/fixtures/fixture_prices.csv").readLines().drop(1).filter { it.isNotBlank() }
-        val by = LinkedHashMap<String, ArrayList<List<String>>>()
-        for (l in lines) { val r = l.split(','); if (r[0] != "NIFTY50") by.getOrPut(r[0]) { ArrayList() }.add(r) }
-        val stocks = ArrayList<MarketStock>()
-        for ((sym, rows) in by) {
-            val s = Series(sym, rows.size + 1)
-            var d = day(2026, 11, 26); val days = ArrayList<Int>()
-            while (days.size < rows.size) { if (Holidays.isTradingDay(d)) days.add(0, d); d-- }
-            for ((k, r) in rows.withIndex()) s.add(days[k], r[2].toDouble(), r[3].toDouble(), r[4].toDouble(), r[5].toDouble(), r[6].toDouble())
-            stocks.add(MarketStock(sym, Bhav.NSE, "", "", "EQ", sym, s, 0))
-        }
-        val d = NightCalls.build(stocks, emptySet(), emptyList(), Holidays.BUNDLED, 1L)
-        println("   fixture back-test (${stocks.size} stocks, ${d.sessions} sessions):")
-        for (r in d.rules) println("     %-8s trades %4d  win %5.1f%%  avgR %+.3f  worst-case %+.3f  %s".format(r.id, r.trades, r.winPct, r.avgR, r.avgWorst, r.status))
-        T.check(d.rules.filter { it.kind == "intraday" }.sumOf { it.trades } > 300, "fixture intraday trades")
-        T.check(d.rules.all { it.trades == 0 || (it.avgR > -1.5 && it.avgR < 2.5) }, "R within the stop/target bounds")
-        T.check(d.rules.all { it.avgWorst <= it.avgR + 1e-9 }, "worst case never above the path model")
+    /** a published call followed on real bars, and the log file round trip */
+    fun follow() {
+        fun call() = CallLog(0, "X", "leadip", 10.0, 16.0, 3)
+        val flat = doubleArrayOf(100.0, 101.0, 99.0, 100.0)
+        fun run(vararg b: DoubleArray): CallLog { val s = series(listOf(flat) + b); val c = call(); NightCalls.follow(s, 0, c); return c }
+        T.eq(run().status, "WAIT", "no bar after the signal yet")
+        T.eq(run(flat).status, "OPEN", "bought, still open")
+        run(flat, doubleArrayOf(100.0, 117.0, 99.0, 110.0)).let { T.eq(it.status, "TARGET", "target"); T.near(it.pct, 15.75, 1e-9, "+16% less costs") }
+        run(doubleArrayOf(100.0, 117.0, 89.0, 110.0)).let { T.eq(it.status, "STOP", "both touched: the stop counts"); T.near(it.pct, -10.25, 1e-9, "-10% less costs") }
+        run(flat, doubleArrayOf(80.0, 82.0, 79.0, 81.0)).let { T.eq(it.status, "STOP", "gap below the stop"); T.near(it.pct, -20.25, 1e-9, "filled at the open, not at the stop") }
+        run(flat, flat, doubleArrayOf(100.0, 105.0, 99.0, 104.0)).let { T.eq(it.status, "TIME", "last day: sold at the close"); T.near(it.pct, 3.75, 1e-9, "+4% less costs") }
+        val a = run(flat, doubleArrayOf(100.0, 117.0, 99.0, 110.0)); val b = NightCalls.parseLog(NightCalls.encodeLog(listOf(a, call().also { it.status = "WAIT" })))
+        T.check(b.size == 2 && b[0].status == "TARGET" && b[0].closed && Math.abs(b[0].pct - 15.75) < 1e-6 && b[0].exitDay == a.exitDay && b[1].pct.isNaN(), "log round trip")
+        T.check(NightCalls.parseLog(null).isEmpty() && NightCalls.parseLog("404").isEmpty(), "no log file")
+    }
+
+    fun proof() {
+        val p = NightCalls.parseProof(File("data/intraday_proof.csv").readText())
+        T.check(p.size >= 10 && p.all { NightCalls.isSwing(it.rule).not() && it.n > 1000 && it.worstR <= it.bestR + 1e-9 }, "committed proof file parses (${p.size} rows)")
+        T.check(NightCalls.RULES.map { it.first }.filter { !NightCalls.isSwing(it) }.all { r -> p.any { it.rule == r } }, "every intraday rule was replayed")
+        T.check(NightCalls.parseProof(null).isEmpty() && NightCalls.parseProof("404: Not Found").isEmpty(), "no file = no proof")
+        T.check(NightCalls.RULES.map { it.first }.filter { NightCalls.isSwing(it) }.all { it in NightCalls.LONG }, "every swing rule has a long-test record")
     }
 
     /** 260 days of a slow uptrend, a 15-day tight box, then a high-volume close above the box and the 55-day high. */
@@ -276,19 +271,5 @@ object NightTests {
         T.check(dv.stop > 0 && dv.target == 2 * dv.stop && dv.stop <= 3 * f.atr[i] + 1e-9, "Darvas stop at the box bottom capped at 3 ATR, target 2R")
         T.check(NightCalls.swingSignals(f, i - 3, 85.0).none { it.rule == "brk" || it.rule == "darvas" }, "no breakout inside the box")
         T.check(NightCalls.priorMax(doubleArrayOf(1.0, 5.0, 2.0, 3.0, 1.0), 5, 2).drop(2).toList() == listOf(5.0, 5.0, 3.0), "priorMax excludes the current bar")
-    }
-
-    /** a planted trait: trades with high x[2] win, low lose -> model picks feature 2, validates, top bucket high conviction */
-    fun convFit() {
-        val rnd = java.util.Random(5)
-        val recs = (0 until 1200).map { k -> val x = DoubleArray(6) { rnd.nextDouble() }; TRec(k / 4, x, (x[2] - 0.5) * 2 + rnd.nextGaussian() * 0.5) }
-        val m = NightCalls.fitConv(recs)
-        T.check(m.feat == 2 && m.dir == 1 && m.validated, "finds the trait that separates winners and confirms it on newer trades (feat ${m.feat})")
-        T.check(m.mean[2] > 0.4 && m.mean[0] < -0.4 && m.hc(2) && !m.hc(0), "top third high conviction, bottom third not")
-        T.check(m.bucket(0.95) == 2 && m.bucket(0.05) == 0 && m.bucket(Double.NaN) == 1, "buckets")
-        val noise = (0 until 1200).map { k -> TRec(k / 4, DoubleArray(6) { rnd.nextDouble() }, rnd.nextGaussian()) }
-        val mn = NightCalls.fitConv(noise)
-        T.check(!mn.hc(0) && !mn.hc(1) && !mn.hc(2), "pure noise: nothing is high conviction")
-        T.check(NightCalls.fitConv(recs.take(100)).feat == -1, "too few trades: one group, the rule's overall record")
     }
 }

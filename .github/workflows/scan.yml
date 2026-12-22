@@ -4,8 +4,11 @@ name: whole-market scan
 # Daily bhavcopies are kept in the Actions cache (rolling ~275 sessions); a lost cache is simply re-downloaded.
 on:
   schedule:
-    - cron: "45 14 * * 1-5"   # 20:15 IST, after NSE and BSE publish the day's bhavcopy
-    - cron: "15 2 * * 2-6"    # 07:45 IST catch-up for a late or failed evening run
+    # GitHub starts scheduled runs late (hours, some evenings), so there are many tries. A run stops within seconds when the
+    # day's list is already built or NSE has not published the day's file yet. Times in UTC: 16:37-22:37 IST, then before the open.
+    - cron: "7,37 11-17 * * 1-5"
+    - cron: "41 20,22 * * 1-5"
+    - cron: "11 1,2 * * 2-6"
   workflow_dispatch:
     inputs:
       sessions:
@@ -23,10 +26,27 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      - name: Is there anything to do?
+        id: need
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as dt, json, os, re
+          now = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)
+          hol = {h["date"] for h in json.load(open("data/holidays.json")).get("days", [])}
+          d = now.date() if now.hour >= 16 else now.date() - dt.timedelta(days=1)
+          while d.weekday() > 4 or d.isoformat() in hol: d -= dt.timedelta(days=1)
+          m = re.search(r"asof=([\d-]+)", open("data/intraday.csv").readline())
+          manual = os.environ["GITHUB_EVENT_NAME"] != "schedule"
+          print("want=" + d.strftime("%Y%m%d"))
+          print("go=" + ("1" if manual or not m or m.group(1) < d.isoformat() else "0"))
+          PY
+          cat "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
+        if: steps.need.outputs.go == '1'
         with: { distribution: temurin, java-version: "17" }
 
       - name: Restore bhavcopy cache
+        if: steps.need.outputs.go == '1'
         uses: actions/cache/restore@v4
         with:
           path: ${{ env.BHAV_DIR }}
@@ -34,12 +54,16 @@ jobs:
           restore-keys: bhavall-
 
       - name: Download missing bhavcopies (NSE + BSE)
+        id: sync
+        if: steps.need.outputs.go == '1'
         timeout-minutes: 100
         run: |
           python3 -u tools/bhavsync.py "$BHAV_DIR" "${{ github.event.inputs.sessions || '275' }}" || echo "bhavsync failed; using what is cached"
           ls "$BHAV_DIR" | wc -l
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && ! ls "$BHAV_DIR" | grep -qE "^nse(full)?_${{ steps.need.outputs.want }}"; then echo "today's NSE file is not out yet"; else echo "ready=1" >> "$GITHUB_OUTPUT"; fi
 
       - name: NSE trading holidays + index closes (nightly calls)
+        if: steps.sync.outputs.ready == '1'
         run: |
           set -u
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
@@ -56,7 +80,7 @@ jobs:
           fi
 
       - name: Save bhavcopy cache
-        if: always()
+        if: always() && steps.sync.outputs.ready == '1'
         uses: actions/cache/save@v4
         with:
           path: ${{ env.BHAV_DIR }}
@@ -64,12 +88,13 @@ jobs:
 
       - name: Kotlin compiler (cached)
         id: kc
+        if: steps.sync.outputs.ready == '1'
         uses: actions/cache@v4
         with:
           path: /tmp/kotlinc
           key: kotlinc-${{ env.KOTLIN_VERSION }}
       - name: Install Kotlin compiler
-        if: steps.kc.outputs.cache-hit != 'true'
+        if: steps.sync.outputs.ready == '1' && steps.kc.outputs.cache-hit != 'true'
         run: |
           for i in 1 2 3; do
             curl -fsSL -o /tmp/kc.zip "https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip" && break; sleep 10
@@ -78,18 +103,20 @@ jobs:
 
       - name: Scanner jar (cached per source hash)
         id: jar
+        if: steps.sync.outputs.ready == '1'
         uses: actions/cache@v4
         with:
           path: /tmp/scanjar
           key: scanjar-${{ env.KOTLIN_VERSION }}-${{ hashFiles('app/src/main/java/com/boomai/swingedge/core/*.kt', 'scan/*.kt') }}
       - name: Compile scanner (the app's core + scan/ScanMain.kt)
-        if: steps.jar.outputs.cache-hit != 'true'
+        if: steps.sync.outputs.ready == '1' && steps.jar.outputs.cache-hit != 'true'
         run: |
           mkdir -p /tmp/scanjar
           /tmp/kotlinc/bin/kotlinc app/src/main/java/com/boomai/swingedge/core/*.kt scan/*.kt -include-runtime -nowarn -d /tmp/scanjar/scan.jar
 
       - name: Scan the whole market
         id: scan
+        if: steps.sync.outputs.ready == '1'
         run: |
           set +e
           java -Xmx6g -cp /tmp/scanjar/scan.jar com.boomai.swingedge.scan.ScanMainKt "$BHAV_DIR" data/symbols.csv data/industries.csv \
@@ -108,6 +135,7 @@ jobs:
           git add data/scan.csv data/scan_meta.json data/holidays.json
           [ -f data/intraday.csv ] && git add data/intraday.csv
           [ -f data/rating.csv ] && git add data/rating.csv
+          [ -f data/swing_log.csv ] && git add data/swing_log.csv
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -qm "Whole-market scan $(python3 -c 'import json;print(json.load(open("data/scan_meta.json"))["asof"])')"
           for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin main && break; sleep $((i * 5)); done

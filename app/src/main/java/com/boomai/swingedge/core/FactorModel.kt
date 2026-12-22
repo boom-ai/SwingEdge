@@ -3,13 +3,14 @@ package com.boomai.swingedge.core
 /**
  * Multi-factor stock rating (nightly job -> data/rating.csv; read by the app).
  *
- * 1. For every liquid NSE stock and every 2nd session of the last year, 15 factors are computed from daily bars
+ * 1. For every liquid NSE stock and every 2nd session of the last year, 17 factors are computed from daily bars
  *    (momentum, trend, 52-week-high proximity, volatility, liquidity, volume behaviour, reversal, sector strength...).
  * 2. Each factor is ranked across stocks on that day and compared with the next [H] sessions' return (rank IC).
- * 3. Weights = information ratio of each factor's IC history, shrunk and kept only when the evidence is real
- *    (overlap-corrected t >= [MIN_T]); a factor that predicted the wrong way gets a negative weight.
- * 4. Walk-forward check: on each test day the weights come only from IC days whose forward window had already ended.
- *    The out-of-sample result (top 10% vs all, hit rate, composite IC) is published with the file.
+ * 3. The rating itself uses one fixed formula, [RAM]: 6- and 12-month gain divided by volatility, half each. Of seven
+ *    formulas tested on 2012-2026 (delisted stocks included) it had the largest and statistically clearest edge (t 2.7) for
+ *    its top 10 over the average liquid stock. The earlier version picked the best of four formulas on ONE year; over 15
+ *    years that pick was close to random (t 0.4).
+ * 4. The last year's record of the fixed formula is published with the file, good or bad.
  * 5. Today's rating = percentile (0-100) of the weighted composite among liquid stocks; rank 1 = best.
  * Pure Kotlin, no I/O.
  */
@@ -42,7 +43,9 @@ object FactorModel {
         Factor("rsi", "RSI(14)", "14-day relative strength index."),
         Factor("dd", "Small drawdown", "Minus the fall from the 60-day peak close."),
         Factor("sect", "Sector strength", "Average 3-month return of the stock's sector."),
-        Factor("relsect", "Beats its sector", "3-month return minus the sector average.")
+        Factor("relsect", "Beats its sector", "3-month return minus the sector average."),
+        Factor("ram6", "Steady 6-month gain", "6-month gain (skipping the last month) divided by daily volatility."),
+        Factor("ram12", "Steady 12-month gain", "12-month gain (skipping the last month) divided by daily volatility.")
     )
     val NF = FACTORS.size
 
@@ -112,6 +115,7 @@ object FactorModel {
                 v[11] = if (l <= 0) 100.0 else 100 - 100 / (1 + g / l)
             }
             if (i >= 60) { var pk = 0.0; for (k in i - 59..i) pk = maxOf(pk, s.c[k]); if (pk > 0) v[12] = c / pk - 1 }
+            val rm = NightCalls.ram(s.c, i); v[15] = rm[0]; v[16] = rm[1]
             // 13, 14 (sector) filled cross-sectionally
             return v
         }
@@ -153,34 +157,10 @@ object FactorModel {
         return if (any) s else Double.NaN
     }
 
-    /**
-     * Weighting schemes compared in the same walk-forward test; the one that did best out of sample is used.
-     *  GATED  - only factors with overlap-corrected |t| >= MIN_T, weight = shrunk ICIR
-     *  SHRUNK - every factor, ICIR shrunk hard toward 0 (n / (n + 30))
-     *  BLEND  - half SHRUNK, half the documented-factor prior
-     *  PRIOR  - documented equity factors only (momentum, 52-week high, low volatility, trend quality, short-term reversal)
-     */
-    val MODES = listOf("GATED", "SHRUNK", "BLEND", "PRIOR")
-    /** prior in ICIR units: what decades of equity research (incl. Indian markets) found, at a modest strength */
-    val PRIOR_W: DoubleArray = DoubleArray(15).also { it[0] = 0.25; it[3] = 0.25; it[6] = 0.15; it[7] = 0.25; it[2] = 0.1; it[12] = 0.1 }
-
-    fun weightsFrom(mode: String, ics: List<DoubleArray>): DoubleArray {
-        if (mode == "PRIOR") return PRIOR_W.copyOf()
-        val w = DoubleArray(NF)
-        for (f in 0 until NF) {
-            val v = ics.map { it[f] }.filter { !it.isNaN() }
-            if (v.size < 6) continue
-            val m = v.average(); val sd = Math.sqrt(v.sumOf { (it - m) * (it - m) } / (v.size - 1))
-            if (sd <= 0) continue
-            val ir = m / sd; val t = ir * Math.sqrt(v.size / (H.toDouble() / STEP))
-            when (mode) {
-                "GATED" -> if (Math.abs(t) >= MIN_T) w[f] = ir * v.size / (v.size + 10.0)
-                else -> w[f] = ir * v.size / (v.size + 30.0)
-            }
-        }
-        if (mode == "BLEND") for (f in 0 until NF) w[f] = 0.5 * w[f] + 0.5 * PRIOR_W[f]
-        return w
-    }
+    const val MODEL = "RAM"
+    /** the fixed weights: half 6-month, half 12-month risk-adjusted momentum */
+    val WEIGHTS: DoubleArray = DoubleArray(NF).also { it[15] = 0.5; it[16] = 0.5 }
+    const val LONG_TEXT = "Tested 2012–2026: the 10 top-rated stocks beat the average liquid stock by about 1.2% every 20 sessions, in all three periods checked. Momentum also has deep falls, over 50% at worst."
 
     class Oos(val mode: String) { var n = 0; var spread = 0.0; var hits = 0; var ic = 0.0; var top = 0.0; var all = 0.0
         val avgSpread get() = if (n > 0) spread / n else 0.0 }
@@ -188,7 +168,7 @@ object FactorModel {
     // ---------------------------------------------------------------- the run
 
     /** set by [build]: the scheme in use and every scheme's walk-forward record */
-    @Volatile var chosen = "BLEND"; private set
+    val chosen: String get() = MODEL
     @Volatile var candidates: List<Oos> = emptyList(); private set
     private val NOT_STOCK = Regex("ETF$|BEES$|ETF\\d*$|LIQUID|GILT|NIFTY|SENSEX|^GOLD\\d|^SILVER\\d|GOLD$|CASE$|^MON\\d|^MAFANG|^MAHKTECH|^HNGSNG|^SETF", RegexOption.IGNORE_CASE)
     fun isStock(x: MarketStock): Boolean = !NOT_STOCK.containsMatchIn(x.sym) && !Regex("\\bETF\\b|Exchange Traded|Fund|Index", RegexOption.IGNORE_CASE).containsMatchIn(x.name)
@@ -250,14 +230,13 @@ object FactorModel {
         }
         // 4. walk-forward test of every scheme: on each test day weights use only IC days whose window had ended,
         //    and only days with at least 8 such IC days are scored (the same days for every scheme)
-        val oos = MODES.map { Oos(it) }
+        val oos = listOf(Oos(MODEL))
         for ((k, pair) in icDays.withIndex()) {
             val (d, _) = pair
             val prior = icDays.subList(0, k).filter { it.first.p + H <= d.p }.map { it.second }
             if (prior.size < 8) continue
             for (o in oos) {
-                val w = weightsFrom(o.mode, prior)
-                if (w.all { it == 0.0 }) { o.n++; continue }   // no factor on = holds the market: spread 0
+                val w = WEIGHTS
                 val comp = DoubleArray(d.members.size) { composite(d.pct, it, w) }
                 val ok = d.fwd.indices.filter { !d.fwd[it].isNaN() && !comp[it].isNaN() }
                 if (ok.size < MIN_STOCKS) continue
@@ -267,11 +246,10 @@ object FactorModel {
                 o.ic += corr(ranks(comp), ranks(d.fwd)).let { if (it.isNaN()) 0.0 else it }
             }
         }
-        val best = oos.filter { it.n >= 10 }.maxByOrNull { it.avgSpread } ?: oos.first { it.mode == "BLEND" }
-        chosen = best.mode; candidates = oos
+        val best = oos[0]; candidates = oos
         val oosN = best.n; val spread = best.spread; val hits = best.hits; val icSum = best.ic; val topSum = best.top; val allSum = best.all
         // 3. final weights on the whole history, with the winning scheme
-        val w = weightsFrom(best.mode, icDays.map { it.second })
+        val w = WEIGHTS
         for (f in 0 until NF) stats[f].weight = w[f]
         // 5. today
         val last = nd - 1
@@ -373,7 +351,7 @@ object FactorModel {
     }
     fun meta(p: Parsed): Map<String, Any?> = linkedMapOf("asof" to p.meta["asof"], "builtAt" to (p.meta["builtAt"]?.toLongOrNull() ?: 0L), "sessions" to p.d("sessions").toInt(),
         "universe" to p.d("universe").toInt(), "h" to p.d("h").toInt(), "oosDays" to p.d("oosDays").toInt(), "oosSpreadPct" to pr(p.d("oosSpread")), "oosHit" to p.d("oosHit"),
-        "oosIc" to Math.round(p.d("oosIc") * 1000) / 1000.0, "oosTopPct" to pr(p.d("oosTop")), "oosAllPct" to pr(p.d("oosAll")), "model" to (p.meta["model"] ?: ""),
+        "oosIc" to Math.round(p.d("oosIc") * 1000) / 1000.0, "oosTopPct" to pr(p.d("oosTop")), "oosAllPct" to pr(p.d("oosAll")), "model" to (p.meta["model"] ?: ""), "long" to (if (p.meta["model"] == MODEL) LONG_TEXT else ""),
         "cands" to (p.meta["cands"] ?: "").split(';').filter { it.contains(':') }.map { c -> val q = c.split(':'); linkedMapOf("mode" to q[0], "spreadPct" to q.getOrNull(1)?.toDoubleOrNull()?.let { pr(it) }, "hit" to q.getOrNull(2)?.toDoubleOrNull(), "days" to q.getOrNull(3)?.toIntOrNull()) })
 
     fun row(p: Parsed, x: Rated, withDrivers: Boolean): Map<String, Any?> {

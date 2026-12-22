@@ -20,7 +20,7 @@ document.getElementById('f').onload=async()=>{
   {ok(calls.includes('intraday')||!!q('#view .card.nt'),'Today asks the app for tomorrow\'s intraday calls');
    const nt=q('#view .card.nt');ok(!!nt&&/Tomorrow · \w{3} \d+ \w{3}/.test(nt.textContent)&&nt.querySelectorAll('.lrow').length===5,'Tomorrow card: date + first 5 setups');
    ok(!!nt&&/Buy ₹/.test(nt.textContent)&&/SL \d/.test(nt.textContent)&&!/pivot/.test(nt.textContent)&&nt.querySelector('.lrow .l small')&&nt.querySelectorAll('.lrow small').length===10,'Tomorrow card: two-line rows with Buy trigger and SL/T levels, no index levels');
-   click('#view [data-c="night-more"]');await sleep(100);const n2=q('#view .card.nt');ok(n2.querySelectorAll('.lrow').length===12&&/Worst/.test(n2.textContent),'Show all lists every setup and the rule record');
+   click('#view [data-c="night-more"]');await sleep(100);const n2=q('#view .card.nt');ok(n2.querySelectorAll('.lrow').length===7&&/Avg/.test(n2.textContent),'Show all lists every setup and the rule record');
    click('#view [data-c="night-more"]');await sleep(100);ok(q('#view .card.nt').querySelectorAll('.lrow').length===5,'Show fewer');}
   click('#view .fstrip');await sleep(1500);
   ok(!!q('#sheet-root .fcall')&&/BUY CE/.test(q('#sheet-root .fcall').textContent)&&/Stop/.test(q('#sheet-root .fcall').textContent),'F&O live shows today\'s calls with buy/stop/target');
@@ -516,27 +516,29 @@ document.getElementById('f').onload=async()=>{
   await sect('setups filters',async()=>{
     click('[data-c="tab"][data-id="setups"]');await sleep(500);if(!q('#view .fpanel'))click('#view [data-c="sf-open"]');if(q('#view [data-c="sf-clear"]'))click('#view [data-c="sf-clear"]');if(q('#view [data-c="sf-type"][data-id="all"]'))click('#view [data-c="sf-type"][data-id="all"]');await sleep(60);
     const rows=()=>qa('#view .lrow.nr');
-    ok(rows().length===12&&!!q('#view .sfch [data-c="sf-type"][data-id="all"].on'),'nightly setups listed on the Setups tab, All on: '+rows().length);
+    ok(rows().length===7&&!!q('#view .sfch [data-c="sf-type"][data-id="all"].on'),'nightly setups listed on the Setups tab, All on: '+rows().length);
     ok(!q('#view .lrow.nr[data-id="DIXON"]'),'a type that lost money in testing is hidden by default');
-    click('#view [data-c="sf-type"][data-id="swing"]');ok(rows().length===5&&rows().every(r=>r.getAttribute('data-kind')==='swing'&&!/If gap/.test(r.textContent)),'Swing filter: only swing setups ('+rows().length+')');
-    click('#view [data-c="sf-type"][data-id="darvas"]');ok(rows().length===2&&/Darvas/.test(q('#view .icap[data-i="nsetups"]').textContent)&&/Tested \d+ times/.test(q('#view .icap[data-i="nsetups"]').textContent),'Darvas filter shows its rule and record (behind the (i)) ('+rows().length+')');
-    click('#view [data-c="sf-fno"]');ok(rows().length===1&&rows()[0].getAttribute('data-id')==='CGPOWER','F&O only narrows to F&O stocks');
+    click('#view [data-c="sf-type"][data-id="swing"]');ok(rows().length===7&&rows().every(r=>r.getAttribute('data-kind')==='swing'&&!/If gap/.test(r.textContent)),'Swing filter: only swing setups ('+rows().length+')');
+    click('#view [data-c="sf-type"][data-id="leadip"]');ok(rows().length===6&&/Leader on a dip/.test(q('#view .icap[data-i="nsetups"]').textContent)&&/Tested [\d,]+ times/.test(q('#view .icap[data-i="nsetups"]').textContent),'Type filter shows its rule and record (behind the (i)) ('+rows().length+')');
+    click('#view [data-c="sf-fno"]');ok(rows().length===3&&rows().every(r=>/F&O/.test(r.textContent)),'F&O only narrows to F&O stocks');
     click('#view [data-c="sf-clear"]');click('#view [data-c="sf-type"][data-id="all"]');click('#view [data-c="sf-lose"]');ok(!!q('#view .lrow.nr[data-id="DIXON"]'),'Show losing types reveals them');
     click('#view [data-c="sf-lose"]');click('#view [data-c="sf-price"]');ok(rows().every(r=>{const m=/₹([\d,.]+)/.exec(r.textContent);return m&&parseFloat(m[1].replace(/,/g,''))<200;}),'price filter: under ₹200');
     ok(/"price":"lt200"/.test(w.localStorage.getItem('se_sf')||''),'filters remembered');
     click('#view [data-c="sf-clear"]');click('#view [data-c="sf-type"][data-id="leaders"]');ok(!!q('#view #ideas'),'Trend leaders shows the old ranked list');
-    click('#view [data-c="sf-clear"]');ok(!!q('#view [data-c="sf-type"][data-id="hc"].on')&&rows().length===4&&rows().every(r=>!r.querySelector('.hcb')),'Clear resets to High conviction, no HC dot needed ('+rows().length+')');
-    click('#view [data-c="sf-type"][data-id="all"]');ok(qa('#view .lrow.nr .hcb').length===4,'HC dot shown on the 4 high-conviction rows when not filtering by HC');
+    click('#view [data-c="sf-clear"]');ok(!!q('#view [data-c="sf-type"][data-id="all"].on')&&rows().length===7,'Clear resets to All ('+rows().length+')');
+    click('#view [data-c="sf-type"][data-id="intraday"]');ok(rows().length===0&&/none held up/.test(q('#view').textContent),'Intraday: says why there is nothing');
+    click('#view [data-c="sf-type"][data-id="hc"]');ok(rows().length===1&&!rows()[0].querySelector('.hcb'),'High conviction filter, no dot needed');
+    click('#view [data-c="sf-type"][data-id="all"]');ok(qa('#view .lrow.nr .hcb').length===1,'HC dot shown on the high-conviction row when not filtering by HC');
     ok(qa('#view .sfrow .chip').length===6&&/Filters/.test(q('#view .sfrow .chip.fbtn').textContent),'one chip row: High conviction, Intraday, Swing, All, Top rated, Filters');
     click('#view [data-c="sf-open"]');ok(!q('#view .fpanel'),'Filters panel closes');click('#view [data-c="sf-open"]');
   });
   await sect('calls tab',async()=>{
     click('[data-c="tab"][data-id="calls"]');await sleep(600);
     const rows=()=>qa('#view .call');
-    ok(/Buy calls/.test(q('#view').textContent)&&!!q('#view [data-c="call-seg"][data-id="intraday"].on'),'Calls tab opens on intraday buy calls');
-    ok(rows().length>0&&rows().every(r=>/Buy above ₹/.test(r.textContent)&&/Target ₹/.test(r.textContent)&&/Stop ₹/.test(r.textContent)&&/3:15 pm/.test(r.textContent)),'intraday rows: buy above, target, stop, sell by 3:15 ('+rows().length+')');
+    ok(/Buy calls/.test(q('#view').textContent)&&!!q('#view [data-c="call-seg"][data-id="swing"].on'),'Calls tab opens on swing buy calls');
     ok(!rows().some(r=>r.getAttribute('data-id')==='DIXON'),'no calls from setup types that lost money');
-    ok(rows().every(r=>{const m=/(\d+) sh · ₹([\d,]+)/.exec(r.querySelector('.cq').textContent);return !!m&&+m[2].replace(/,/g,'')<=10000&&+m[2].replace(/,/g,'')>5000;}),'intraday: shares for about ₹10,000 per call');
+    ok(/won 54% of 11,023/.test(q('#view').textContent)&&/Live since Mon 21 Dec/.test(q('#view').textContent)&&/at risk/.test(rows()[0].textContent),'record of the rules in use, live record, rupees at risk');
+    click('#view [data-c="call-seg"][data-id="intraday"]');await sleep(100);ok(rows().length===0&&/none held up/.test(q('#view').textContent),'intraday: no calls, and why');
     click('#view [data-c="call-seg"][data-id="swing"]');await sleep(100);
     ok(rows().length>0&&rows().every(r=>/Buy/.test(r.textContent)&&/Hold/.test(r.textContent)),'swing rows: buy and how long to hold ('+rows().length+')');
     ok(rows().every(r=>{const m=/(\d+) sh · ₹([\d,]+)/.exec(r.querySelector('.cq').textContent);return !!m&&+m[2].replace(/,/g,'')<=30000&&+m[2].replace(/,/g,'')>15000;}),'swing: shares for about ₹30,000 per call');

@@ -1,6 +1,10 @@
-name: intraday bars (research)
-# Saves real hourly / 5-minute bars as assets of the "research-data" pre-release, used to test the intraday rules.
+name: intraday rule check
+# Every Saturday: downloads real hourly / 5-minute bars, replays the intraday rules on them and commits
+# data/intraday_proof.csv. A rule makes calls in the app only while it passes. The bars are kept as assets of the
+# "research-data" pre-release.
 on:
+  schedule:
+    - cron: "23 5 * * 6"
   workflow_dispatch:
     inputs:
       minto: { description: "min 20-day turnover, crore", default: "10" }
@@ -17,3 +21,11 @@ jobs:
         run: |
           gh release view research-data >/dev/null 2>&1 || gh release create research-data --prerelease --title "Research data" --notes "Intraday bars used to test the rules. Not an app build."
           gh release upload research-data /tmp/bars/*.gz --clobber
+      - run: |
+          pip install -q numpy pandas numba
+          python3 -u tools/intraproof.py /tmp/bars data/intraday_proof.csv
+          git config user.name "swingedge-bot"; git config user.email "actions@users.noreply.github.com"
+          git add data/intraday_proof.csv
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -qm "Intraday rules re-tested on real bars"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin main && break; sleep $((i * 5)); done

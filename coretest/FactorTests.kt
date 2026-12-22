@@ -33,7 +33,7 @@ object FactorTests {
         val r = FactorModel.build(st, emptyMap(), setOf("S1", "S2"))
         val w = r.stats.associate { it.f.id to it.weight }
         T.check(r.universe == 160 && r.rated.first().rank == 1 && r.rated.last().rank == 160, "every liquid stock rated and ranked")
-        T.check((w["mom3"] ?: 0.0) > 0 || (w["clen"] ?: 0.0) > 0 || (w["trend"] ?: 0.0) > 0, "a momentum/trend factor gets positive weight: $w")
+        T.check(w["ram6"] == 0.5 && w["ram12"] == 0.5 && w.values.count { it != 0.0 } == 2, "one fixed formula: $w")
         T.check(r.oosDays >= 10 && r.oosSpread > 0 && r.oosHit > 50, "walk-forward: top 10% beat the market (${r.oosDays} days, spread ${"%.4f".format(r.oosSpread)}, hit ${r.oosHit})")
         val topDrift = r.rated.take(16).map { (it.sym.drop(1).toInt() % 9 - 4) }.average()
         T.check(topDrift > 1.5, "top-rated are the high-drift stocks (avg drift bucket ${"%.2f".format(topDrift)})")
@@ -45,7 +45,7 @@ object FactorTests {
     fun noise() {
         val st = market(150, 270, 11L) { 0.0 }
         val r = FactorModel.build(st, emptyMap(), emptySet())
-        T.check(FactorModel.candidates.size == 4 && FactorModel.candidates.all { Math.abs(it.avgSpread) < 0.01 }, "noise market: no scheme shows an out-of-sample edge: " + FactorModel.candidates.joinToString { it.mode + " " + "%.4f".format(it.avgSpread) })
+        T.check(FactorModel.candidates.size == 1 && FactorModel.candidates.all { Math.abs(it.avgSpread) < 0.01 }, "noise market: no scheme shows an out-of-sample edge: " + FactorModel.candidates.joinToString { it.mode + " " + "%.4f".format(it.avgSpread) })
         T.check(Math.abs(r.oosSpread) < 0.01, "noise market: no real out-of-sample edge (${"%.4f".format(r.oosSpread)})")
     }
 
@@ -70,6 +70,6 @@ object FactorTests {
         T.check(listOf("LIQUIDBEES", "GOLDBEES", "NIFTYBEES", "LIQUIDETF", "SETFNIF50", "MON100", "GOLD1", "SILVERIETF", "HDFCGOLD").none { FactorModel.isStock(m(it, it)) }, "ETFs and liquid funds are not rated")
         T.check(listOf("GOLDIAM", "BONDADA", "SILVERTUC", "RELIANCE", "M&M", "INDIGO").all { FactorModel.isStock(m(it, it + " Ltd")) }, "real companies with GOLD / BOND / SILVER in the name stay")
         T.check(!FactorModel.isStock(m("ABC", "Some AMC - Exchange Traded Fund")), "a fund name is caught")
-        T.check(FactorModel.chosen in FactorModel.MODES, "the chosen scheme is one of the compared ones")
+        T.check(FactorModel.chosen == "RAM" && FactorModel.WEIGHTS.size == FactorModel.NF, "fixed scheme")
     }
 }

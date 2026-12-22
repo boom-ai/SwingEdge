@@ -103,19 +103,27 @@ object Holidays {
     }
 }
 
-/** One rule's back-test record. avgR / winPct are after costs. */
+/**
+ * One rule's tested record, after costs. Swing: 2012-2026 daily bars (research/REPORT6.md). Intraday: replayed on real
+ * intraday bars (data/intraday_proof.csv). [avgR] = the WEAKER of the two test periods. [pass] = allowed to make calls.
+ */
 class RuleStat(val id: String, val kind: String, val name: String, val text: String) {
     var trades = 0
-    var wins = 0
-    var sumR = 0.0
-    /** the same trades with the stop assumed first whenever the day's range touched it (worst case of the daily-bar model) */
-    var sumWorst = 0.0
-    val avgWorst: Double get() = if (trades > 0) sumWorst / trades else 0.0
-    val winPct: Double get() = if (trades > 0) wins * 100.0 / trades else 0.0
-    val avgR: Double get() = if (trades > 0) sumR / trades else 0.0
-    /** TESTED+ (>= MIN_TRADES, positive), TESTED- (>= MIN_TRADES, not positive), FEW (too few trades to judge). */
-    val status: String get() = if (trades < NightCalls.MIN_TRADES) "FEW" else if (avgR > 0) "TESTED+" else "TESTED-"
-    fun add(r: Double, worst: Double = r) { trades++; if (r > 0) wins++; sumR += r; sumWorst += worst }
+    var winPct = 0.0
+    var avgR = 0.0
+    /** average % per trade over the whole test (NaN = not published) */
+    var avgPct = Double.NaN
+    var pass = false
+    val status: String get() = if (trades < NightCalls.MIN_TRADES) "FEW" else if (pass) "TESTED+" else "TESTED-"
+}
+
+/** Result of one intraday rule and side on real intraday bars; worst / best = bounds for bars whose inner path is unknown. */
+class IntraProof(val rule: String, val side: String, val n: Int, val winPct: Double, val worstR: Double, val bestR: Double, val pass: Boolean)
+
+/** One published swing call and what became of it. status: WAIT (not bought yet) | OPEN | TARGET | STOP | TIME. */
+class CallLog(val asof: Int, val sym: String, val rule: String, val stopPct: Double, val tgtPct: Double, val days: Int,
+              var status: String = "WAIT", var entry: Double = Double.NaN, var exitDay: Int = 0, var pct: Double = Double.NaN) {
+    val closed: Boolean get() = status == "TARGET" || status == "STOP" || status == "TIME"
 }
 
 /** One call for the next session. side BUY/SELL; [cond] = the human trigger text; prices in rupees. */
@@ -123,24 +131,10 @@ class NightSetup(
     val sym: String, val name: String, val rule: String, val kind: String, val side: String,
     val trigger: Double, val stop: Double, val target: Double, val exit: String, val qty: Int, val riskRs: Double,
     val fno: Boolean, val cond: String, val score: Double,
-    /** conviction: tested average R / win % / trades of past setups of this rule in the same group as this one; [hc] = high conviction */
-    var conv: Double = Double.NaN, var convWin: Double = Double.NaN, var convN: Int = 0, var hc: Boolean = false, var why: String = "",
-    /** strength of the winning trait (direction-adjusted): orders setups inside the same group; not stored */
-    var tie: Double = Double.NaN
+    /** the rule's tested record (see [RuleStat]); [ok] = its rule passed, [hc] = high conviction, [why] = one plain reason */
+    var ok: Boolean = false,
+    var conv: Double = Double.NaN, var convWin: Double = Double.NaN, var convN: Int = 0, var hc: Boolean = false, var why: String = ""
 )
-
-/** One historical trade of a rule with the traits of the stock on the signal day. */
-class TRec(val p: Int, val x: DoubleArray, val r: Double)
-
-/**
- * Conviction model of one rule: the trait that best split winners from losers on the older 60% of trades,
- * kept only if its top third also beat the rule on the newer 40%. Buckets: 0 bottom third, 1 middle, 2 top.
- */
-class ConvModel(val feat: Int, val dir: Int, val lo: Double, val hi: Double, val n: IntArray, val mean: DoubleArray, val win: DoubleArray, val se: DoubleArray,
-                val validated: Boolean, val testTop: Double, val testAll: Double) {
-    fun bucket(v: Double): Int = if (feat < 0) 1 else if (v.isNaN()) 1 else { val x = dir * v; if (x >= hi) 2 else if (x >= lo) 1 else 0 }
-    fun hc(b: Int): Boolean = n[b] >= 60 && mean[b] - 1.65 * se[b] >= 0.1
-}
 
 /** Index levels for the next session (classic floor pivots + CPR). */
 class IndexLevels(val name: String, val pdh: Double, val pdl: Double, val pdc: Double) {
@@ -157,7 +151,8 @@ class IndexLevels(val name: String, val pdh: Double, val pdl: Double, val pdc: D
 class NightData(
     val asof: Int, val forDay: Int, val builtAt: Long, val sessions: Int, val stocks: Int,
     val rules: List<RuleStat>, val setups: List<NightSetup>, val index: List<IndexLevels>, val notes: List<String>,
-    val conv: Map<String, ConvModel> = emptyMap()
+    /** live record of published swing calls: closed, wins, average %, still open */
+    val liveClosed: Int = 0, val liveWins: Int = 0, val liveAvg: Double = 0.0, val liveOpen: Int = 0, val liveSince: Int = 0
 )
 
 object NightCalls {
@@ -172,9 +167,7 @@ object NightCalls {
     const val MAX_SETUPS = 60
     const val MAX_PER_RULE = 10
     const val MAX_SWING = 60
-    @Volatile var convModels: Map<String, ConvModel> = emptyMap()
     const val MAX_PER_SWING_RULE = 8
-    const val COST_INTRADAY = 0.001
     const val COST_SWING = 0.0025
     /** liquidity screen for intraday: price and 20-day average turnover (rupees) */
     const val MIN_PRICE = 50.0
@@ -195,7 +188,9 @@ object NightCalls {
         Triple("pdh", "Previous-day high break", "Uptrend (close > 20-day > 50-day average) and closed in the top 30% of its range: buy above the previous high, stop 0.5 ATR below it, target 1 ATR (2R); mirror for downtrends."),
         Triple("gapfade", "Small-gap fade", "Only knowable at the open: if it opens 0.3–1% away from the previous close, trade back toward that close at 9:30 (target = previous close, stop = one gap beyond the open); else no trade."),
         Triple("gapgo", "Gap-and-go", "Only knowable at the open: in an uptrend, if it opens at least 1.5% up and above the previous high, buy above the open + 0.1 ATR after 9:30 (opening-range high proxy), stop 0.3 ATR under the open, target 2R; exit 15:15."),
-        Triple("washout", "Washout dip (swing)", "OMEGA washout: market RSI(2) ≤ 10; stock relative strength ≥ 80th pct, above its 200-day average, RSI(2) ≤ 5. Buy next open; stop 2 ATR, target 3 ATR, max 8 days."),
+        Triple("bwash", "Market sell-off dip (swing)", "Fewer than 1 in 4 liquid stocks are above their 50-day average, and this one is still above its 200-day average, in the stronger half of the market, with RSI(2) under 10. Buy next open; stop 5 ATR, target 8 ATR, max 20 days."),
+        Triple("washout", "Sharp market dip (swing)", "The whole market just fell hard (market RSI(2) ≤ 10); this stock is in the top 20% by 6-month strength, above its 200-day average, RSI(2) ≤ 5. Buy next open; stop 5 ATR, target 8 ATR, max 20 days."),
+        Triple("leadip", "Leader on a dip (swing)", "One of the 30 strongest liquid stocks by risk-adjusted momentum (6- and 12-month gain ÷ volatility), above its 50-day average, after a 1–3 day dip (RSI(2) under 20). Buy next open; stop 5 ATR, target 8 ATR, max 20 days."),
         Triple("quick", "Quick bounce (swing)", "OMEGA quick: market RSI(2) ≤ 5 and stock RSI(2) ≤ 2 above its 200-day average. Buy next open; sell on the first close with RSI(2) > 70 or on day 5; 3 ATR disaster stop."),
         Triple("daily", "Daily leader dip (swing)", "OMEGA daily (non-washout days): top 10% strength, above its 200-day average, RSI(2) ≤ 1. Half size. Buy next open; exit RSI(2) > 70 or day 5; 3 ATR disaster stop."),
         Triple("brk", "55-day breakout (swing)", "Close above the highest high of the last 55 days on at least 1.5× average volume, above the 50-day average, closing in the top 30% of the day's range. Buy next open; stop 2 ATR, target 4 ATR, max 20 days."),
@@ -204,8 +199,22 @@ object NightCalls {
         Triple("hi52", "52-week high on volume (swing)", "New 52-week closing high (from 6 months of history on) on at least 1.5× average volume. Buy next open; stop 2.5 ATR, target 5 ATR, max 30 days."),
         Triple("vols", "Volume surge (swing)", "Volume at least 3× its 20-day average, up 4% or more, closing in the top 25% of the range, above the 50-day average. Buy next open; stop 2 ATR, target 4 ATR, max 15 days.")
     )
-    val SWING_RULES = setOf("washout", "quick", "daily", "brk", "darvas", "pb20", "hi52", "vols")
+    val SWING_RULES = setOf("bwash", "leadip", "washout", "quick", "daily", "brk", "darvas", "pb20", "hi52", "vols")
     fun isSwing(rule: String) = rule in SWING_RULES
+    /** the swing rules that beat a random uptrend stock with the same exits, in both halves of 2012-2026 */
+    val PASSED = setOf("bwash", "washout", "leadip")
+    const val SW_STOP_ATR = 5.0
+    const val SW_TGT_ATR = 8.0
+    const val SW_DAYS = 20
+    const val LEADERS = 30
+
+    /** Long test, 2012-2026, NSE incl. delisted stocks, buy next open, 0.25% costs, stop counted first: trades, won %, average %, average R of the weaker half. */
+    class LongRec(val n: Int, val win: Double, val pct: Double, val r: Double)
+    val LONG: Map<String, LongRec> = mapOf(
+        "bwash" to LongRec(1968, 65.0, 4.09, 0.18), "washout" to LongRec(2816, 55.7, 2.03, 0.07), "leadip" to LongRec(11023, 53.5, 1.69, 0.08),
+        "quick" to LongRec(5413, 66.4, Double.NaN, 0.07), "daily" to LongRec(446, 61.4, Double.NaN, -0.05), "brk" to LongRec(24130, 39.1, Double.NaN, -0.06),
+        "darvas" to LongRec(17879, 46.4, Double.NaN, 0.02), "pb20" to LongRec(27731, 41.9, Double.NaN, -0.01), "hi52" to LongRec(36335, 42.4, Double.NaN, 0.0),
+        "vols" to LongRec(14642, 40.1, Double.NaN, -0.03))
     /** max of a[k] over [i - w, i - 1] (NaN until a full window exists) */
     fun priorMax(a: DoubleArray, n: Int, w: Int, minW: Int = w): DoubleArray {
         val out = DoubleArray(n) { Double.NaN }; val dq = java.util.ArrayDeque<Int>()
@@ -228,13 +237,18 @@ object NightCalls {
     /** The session the evening of [day] announces (only meaningful when [notifyEvening]). */
     fun targetOf(day: Int): Int = Clock.nextWeekday(day)
 
+    const val MORNING_MIN = 8 * 60 + 40
+    const val MORNING_END = 9 * 60 + 14
+
     /**
      * Next evening wake strictly after [now]: 20:35 (download) and 22:00 (+ retries to 23:30) on notify evenings whose
-     * target session has not been announced yet ([doneFor] = last announced session).
+     * target session has not been announced yet ([doneFor] = last announced session). When the list missed the evening, the
+     * next try is [MORNING_MIN] on the trading day itself.
      */
     fun nextWake(now: Long, doneFor: Int, hol: Set<Int> = Holidays.all()): Long {
         val d0 = Clock.epochDay(now)
         for (d in d0..d0 + 10) {
+            if (Holidays.isTradingDay(d, hol) && d > doneFor) { val t = Clock.msAt(d, MORNING_MIN); if (t > now) return t }
             if (!notifyEvening(d, hol) || targetOf(d) <= doneFor) continue
             for (m in WAKE_MINUTES) { val t = Clock.msAt(d, m); if (t > now) return t }
         }
@@ -359,148 +373,35 @@ object NightCalls {
     }
 
     /**
-     * Walks one daily bar along the usual OHLC path assumption: an up-close day (close >= open) goes open -> low -> high ->
-     * close, a down-close day open -> high -> low -> close. [entered] = entry price when already in the trade (NaN = wait
-     * for [trigger]; NaN trigger = enter at the open). Returns (entry, exit) where exit = stop / target / NaN (still open
-     * at the close), or null when never entered.
+     * What a swing call did, on adjusted daily bars: bought at the open of the first bar after [sig], stop / target in % of
+     * the entry, else sold at the close of day [days]. When one bar touched both, the stop counts. Costs are taken off.
      */
-    fun walk(o: Double, h: Double, l: Double, c: Double, long: Boolean, trigger: Double, stop: Double, target: Double, entered: Double = Double.NaN): Pair<Double, Double>? {
-        var e = entered
-        if (e.isNaN() && (trigger.isNaN() || (long && o >= trigger) || (!long && o <= trigger))) e = o
-        if (!e.isNaN()) {
-            if (long) { if (o <= stop) return Pair(e, o); if (o >= target) return Pair(e, o) }
-            else { if (o >= stop) return Pair(e, o); if (o <= target) return Pair(e, o) }
+    fun follow(s: Series, sig: Int, c: CallLog) {
+        val e = sig + 1
+        if (e >= s.n || !(s.o[e] > 0)) { c.status = "WAIT"; return }
+        val en = s.o[e]; val st = en * (1 - c.stopPct / 100); val tg = en * (1 + c.tgtPct / 100)
+        c.entry = en
+        fun done(x: Double, k: Int, why: String) { c.status = why; c.exitDay = s.d[k]; c.pct = (x / en - 1 - COST_SWING) * 100 }
+        for (k in e until minOf(s.n, e + c.days)) {
+            if (k > e && s.o[k] <= st) return done(s.o[k], k, "STOP")
+            if (k > e && s.o[k] >= tg) return done(s.o[k], k, "TARGET")
+            if (s.l[k] <= st) return done(st, k, "STOP")
+            if (s.h[k] >= tg) return done(tg, k, "TARGET")
         }
-        val pts = if (c >= o) doubleArrayOf(o, l, h, c) else doubleArrayOf(o, h, l, c)
-        for (k in 0 until 3) {
-            val a = pts[k]; val b = pts[k + 1]
-            if (e.isNaN()) {
-                val cross = if (long) a < trigger && b >= trigger else a > trigger && b <= trigger
-                if (!cross) continue
-                e = trigger
-            }
-            if (long) { if (b < a && b <= stop) return Pair(e, stop); if (b > a && b >= target) return Pair(e, target) }
-            else { if (b > a && b >= stop) return Pair(e, stop); if (b < a && b <= target) return Pair(e, target) }
-        }
-        return if (e.isNaN()) null else Pair(e, Double.NaN)
+        if (e + c.days <= s.n) return done(s.c[e + c.days - 1], e + c.days - 1, "TIME")
+        c.status = "OPEN"; c.exitDay = 0; c.pct = (s.c[s.n - 1] / en - 1 - COST_SWING) * 100
     }
 
-    private fun rOf(long: Boolean, e: Double, x: Double, risk: Double, cost: Double) = (if (long) x - e else e - x) / risk - cost * e / risk
-
-    /** R multiple (after costs) of a stop-entry signal on the next bar; null when not triggered. */
-    fun simStop(sg: Sig, o: Double, h: Double, l: Double, c: Double, worst: Boolean = false): Double? {
-        val long = sg.side == "BUY"
-        val w = walk(o, h, l, c, long, sg.trigger, sg.stop, sg.target) ?: return null
-        val risk = Math.abs(w.first - sg.stop)
-        if (!(risk > 0)) return null
-        return rOf(long, w.first, exitOf(w, long, sg.stop, h, l, c, worst), risk, COST_INTRADAY)
-    }
-
-    /** Exit price: the path model's, or with [worst] the stop whenever the day's range reached it at all (bounds the path assumption from below). */
-    private fun exitOf(w: Pair<Double, Double>, long: Boolean, stop: Double, h: Double, l: Double, c: Double, worst: Boolean): Double =
-        if (worst && (if (long) l <= stop else h >= stop)) stop else if (w.second.isNaN()) c else w.second
-
-    /** Gap-fade on the next bar given the previous close; null when the open is not a 0.3-1% gap. 1R = the gap. */
-    fun simGapFade(pdc: Double, o: Double, h: Double, l: Double, c: Double, worst: Boolean = false): Double? {
-        val g = o / pdc - 1
-        if (Math.abs(g) < 0.003 || Math.abs(g) > 0.01) return null
-        val gap = Math.abs(o - pdc); val long = g < 0
-        val st = if (long) o - gap else o + gap
-        val w = walk(o, h, l, c, long, Double.NaN, st, pdc) ?: return null
-        return rOf(long, o, exitOf(w, long, st, h, l, c, worst), gap, COST_INTRADAY)
-    }
-
-    /** Gap-and-go on the next bar (candidate already checked on the previous bar). */
-    fun simGapGo(pdc: Double, pdh: Double, atr: Double, o: Double, h: Double, l: Double, c: Double, worst: Boolean = false): Double? {
-        if (!(o >= pdc * 1.015 && o > pdh && atr > 0)) return null
-        val t = o + 0.1 * atr; val st = o - 0.3 * atr; val r = t - st
-        val w = walk(o, h, l, c, true, t, st, t + 2 * r) ?: return null
-        return rOf(true, w.first, exitOf(w, true, st, h, l, c, worst), w.first - st, COST_INTRADAY)
-    }
-
-    /** Swing trade bought at the open of bar [e]: R after costs. Stop/target in ATRs (target NaN = none); null if still open at the data's end. */
-    fun simSwing(f: Feat, e: Int, atr: Double, stopAtr: Double, tgtAtr: Double, maxDays: Int, rsiExit: Boolean): Double? {
-        val s = f.s
-        if (e >= s.n || !(atr > 0)) return null
-        val entry = s.o[e]; val st = entry - stopAtr * atr; val tg = if (tgtAtr.isNaN()) Double.MAX_VALUE else entry + tgtAtr * atr
-        val r = entry - st
-        var k = e
-        while (k < s.n && k < e + maxDays) {
-            val w = walk(s.o[k], s.h[k], s.l[k], s.c[k], true, Double.NaN, st, tg, entry)
-            if (w != null && !w.second.isNaN()) return rOf(true, entry, w.second, r, COST_SWING)
-            if (rsiExit && f.rsi2[k] > 70) return rOf(true, entry, s.c[k], r, COST_SWING)
-            k++
-        }
-        if (k < e + maxDays) return null
-        return rOf(true, entry, s.c[k - 1], r, COST_SWING)
-    }
-
-    /** traits used by the conviction model (signal day) */
-    val CONV_FEATS = listOf("volatility", "6-month strength", "volume vs average", "traded value", "nearness to the 52-week high", "distance above the 50-day average")
-    val CONV_HI = listOf("high volatility", "strong 6-month strength", "heavy volume", "large traded value", "near the 52-week high", "well above the 50-day average")
-    val CONV_LO = listOf("low volatility", "weak 6-month strength", "light volume", "smaller traded value", "far below the 52-week high", "below / near the 50-day average")
-    fun convFeats(f: Feat, i: Int, rs: Double): DoubleArray {
-        val s = f.s; val c = s.c[i]
-        return doubleArrayOf(
-            if (c > 0 && f.atr[i] > 0) f.atr[i] / c else Double.NaN,
-            rs,
-            if (f.vavg[i] > 0) s.v[i] / f.vavg[i] else Double.NaN,
-            if (f.to20[i] > 0) Math.log(f.to20[i]) else Double.NaN,
-            f.hi252[i].let { if (it > 0) c / it else Double.NaN },
-            f.sma50[i].let { if (it > 0) c / it - 1 else Double.NaN })
-    }
-    private fun cut(v: List<Double>, q: Double): Double { val a = v.sorted(); return a[minOf(a.size - 1, (q * a.size).toInt())] }
-    private fun bstats(rs: List<Double>): DoubleArray {   // n, mean, win %, se
-        if (rs.isEmpty()) return doubleArrayOf(0.0, 0.0, 0.0, 1.0)
-        val m = rs.average(); val sd = if (rs.size > 1) Math.sqrt(rs.sumOf { (it - m) * (it - m) } / (rs.size - 1)) else 1.0
-        return doubleArrayOf(rs.size.toDouble(), m, rs.count { it > 0 } * 100.0 / rs.size, sd / Math.sqrt(rs.size.toDouble()))
-    }
-    fun fitConv(recs: List<TRec>): ConvModel {
-        val all = bstats(recs.map { it.r })
-        fun flat() = ConvModel(-1, 1, 0.0, 0.0, intArrayOf(0, all[0].toInt(), 0), doubleArrayOf(0.0, all[1], 0.0), doubleArrayOf(0.0, all[2], 0.0), doubleArrayOf(1.0, all[3], 1.0), false, Double.NaN, all[1])
-        if (recs.size < 300) return flat()
-        val byTime = recs.sortedBy { it.p }; val split = (byTime.size * 0.6).toInt()
-        val train = byTime.subList(0, split); val test = byTime.subList(split, byTime.size)
-        var best: Triple<Int, Int, Double>? = null; var bestTop = Double.NEGATIVE_INFINITY
-        for (k in CONV_FEATS.indices) for (dir in intArrayOf(1, -1)) {
-            val tv = train.filter { !it.x[k].isNaN() }; if (tv.size < 150) continue
-            val hi = cut(tv.map { dir * it.x[k] }, 2.0 / 3)
-            val top = tv.filter { dir * it.x[k] >= hi }; if (top.size < 50) continue
-            val m = top.map { it.r }.average()
-            if (m > bestTop) { bestTop = m; best = Triple(k, dir, hi) }
-        }
-        val b = best ?: return flat()
-        val (k, dir, hiTrain) = b
-        val tt = test.filter { !it.x[k].isNaN() }
-        val testTop = tt.filter { dir * it.x[k] >= hiTrain }.map { it.r }
-        val testAll = test.map { it.r }.average()
-        if (testTop.size < 30 || testTop.average() <= testAll) return flat().let { ConvModel(-1, 1, 0.0, 0.0, it.n, it.mean, it.win, it.se, false, if (testTop.isEmpty()) Double.NaN else testTop.average(), testAll) }
-        val vals = recs.filter { !it.x[k].isNaN() }.map { dir * it.x[k] }
-        val lo = cut(vals, 1.0 / 3); val hi = cut(vals, 2.0 / 3)
-        val bk = Array(3) { ArrayList<Double>() }
-        for (r in recs) { val v = r.x[k]; val q = if (v.isNaN()) 1 else { val x = dir * v; if (x >= hi) 2 else if (x >= lo) 1 else 0 }; bk[q].add(r.r) }
-        val st = bk.map { bstats(it) }
-        return ConvModel(k, dir, lo, hi, IntArray(3) { st[it][0].toInt() }, DoubleArray(3) { st[it][1] }, DoubleArray(3) { st[it][2] }, DoubleArray(3) { st[it][3] }, true, testTop.average(), testAll)
-    }
-    fun convWhy(m: ConvModel, b: Int): String = if (m.feat < 0) "" else when (b) {
-        2 -> if (m.dir > 0) CONV_HI[m.feat] else CONV_LO[m.feat]
-        0 -> if (m.dir > 0) CONV_LO[m.feat] else CONV_HI[m.feat]
-        else -> "middle " + CONV_FEATS[m.feat]
-    }
-
-    /** Long from the open of bar [e]; stop / target at fixed distances; else exit at the close of day [maxDays]. */
-    fun simLevels(f: Feat, e: Int, stopDist: Double, tgtDist: Double, maxDays: Int): Double? {
-        val s = f.s
-        if (e >= s.n || !(stopDist > 0)) return null
-        val entry = s.o[e]; val st = entry - stopDist; val tg = entry + tgtDist
-        var k = e
-        while (k < s.n && k < e + maxDays) {
-            val w = walk(s.o[k], s.h[k], s.l[k], s.c[k], true, Double.NaN, st, tg, entry)
-            if (w != null && !w.second.isNaN()) return rOf(true, entry, w.second, stopDist, COST_SWING)
-            k++
-        }
-        if (k < e + maxDays) return null
-        return rOf(true, entry, s.c[k - 1], stopDist, COST_SWING)
+    /** Risk-adjusted momentum of bar [i]: (6-month gain ÷ volatility, 12-month gain ÷ volatility), both skipping the last month. */
+    fun ram(c: DoubleArray, i: Int): DoubleArray {
+        val out = doubleArrayOf(Double.NaN, Double.NaN)
+        if (i < 126) return out
+        var m = 0.0; for (k in i - 59..i) { if (!(c[k] > 0) || !(c[k - 1] > 0)) return out; m += Math.log(c[k] / c[k - 1]) }; m /= 60
+        var q = 0.0; for (k in i - 59..i) { val d = Math.log(c[k] / c[k - 1]) - m; q += d * d }
+        val sd = Math.sqrt(q / 59); if (!(sd > 0)) return out
+        if (c[i - 126] > 0) out[0] = (c[i - 21] / c[i - 126] - 1) / sd
+        if (i >= 252 && c[i - 252] > 0) out[1] = (c[i - 21] / c[i - 252] - 1) / sd
+        return out
     }
 
     /** New swing setups on bar [i]: (rule, stop distance, target distance, max days, plain trigger text). */
@@ -533,154 +434,154 @@ object NightCalls {
 
     /**
      * Builds the next-session calls from adjusted daily series. [fno] = F&O underlyings; [index] = Nifty / Bank Nifty
-     * levels of the last session (may be empty); [hol] = trading holidays.
+     * levels of the last session (may be empty); [hol] = trading holidays; [proof] = intraday rules replayed on real
+     * intraday bars (a rule without a passing proof never makes a call); [log] = published swing calls, updated in place.
      */
-    fun build(stocks: List<MarketStock>, fno: Set<String>, index: List<IndexLevels>, hol: Set<Int>, builtAt: Long): NightData {
+    fun build(stocks: List<MarketStock>, fno: Set<String>, index: List<IndexLevels>, hol: Set<Int>, builtAt: Long,
+              proof: List<IntraProof> = emptyList(), log: MutableList<CallLog> = ArrayList()): NightData {
+        val byRule = proof.groupBy { it.rule }; val bySide = proof.associateBy { it.rule + "|" + it.side }
         val stats = LinkedHashMap<String, RuleStat>()
-        for ((id, nm, tx) in RULES) stats[id] = RuleStat(id, if (isSwing(id)) "swing" else "intraday", nm, tx)
-        val have = stocks.filter { it.s.n > 30 && FactorModel.isStock(it) }   // no ETFs / liquid or gold funds
+        for ((id, nm, tx) in RULES) stats[id] = RuleStat(id, if (isSwing(id)) "swing" else "intraday", nm, tx).also { r ->
+            val l = LONG[id]; val pf = byRule[id]
+            if (l != null) { r.trades = l.n; r.winPct = l.win; r.avgR = l.r; r.avgPct = l.pct; r.pass = id in PASSED }
+            else if (pf != null) {
+                r.trades = pf.sumOf { it.n }
+                if (r.trades > 0) { r.winPct = pf.sumOf { it.winPct * it.n } / r.trades; r.avgR = pf.sumOf { it.worstR * it.n } / r.trades }
+                r.pass = pf.any { it.pass }
+            }
+        }
+        val have = stocks.filter { it.s.n > 60 && FactorModel.isStock(it) }   // no ETFs / liquid or gold funds
         if (have.isEmpty()) return NightData(0, 0, builtAt, 0, 0, stats.values.toList(), emptyList(), index, emptyList())
         val count = HashMap<Int, Int>()
         for (x in have) count[x.s.lastDay()] = (count[x.s.lastDay()] ?: 0) + 1
         val asof = count.entries.maxWith(compareBy<Map.Entry<Int, Int>> { it.value }.thenBy { it.key }).key
         val forDay = Holidays.nextTradingDay(asof, hol)
-        val feats = have.filter { it.s.lastDay() == asof }.map { Pair(it, Feat(it.s)) }
+        val feats = have.filter { it.s.lastDay() == asof && it.exch == Bhav.NSE && (it.series == "EQ" || it.series == "BE") }.map { Pair(it, Feat(it.s)) }
 
-        // sessions + market proxy (equal-weight daily return of liquid stocks) + cross-sectional 6-month strength percentile
+        // market proxy: equal-weight daily return of liquid stocks
         val days = java.util.TreeSet<Int>(); for ((_, f) in feats) for (k in 0 until f.n) days.add(f.s.d[k])
         val dayList = days.toIntArray(); val pos = HashMap<Int, Int>(); for ((k, d) in dayList.withIndex()) pos[d] = k
         val nd = dayList.size
         val sumR = DoubleArray(nd); val cntR = IntArray(nd)
-        val rsLists = Array(nd) { ArrayList<Double>() }
-        for ((x, f) in feats) {
-            if (x.exch != Bhav.NSE) continue
-            for (k in 1 until f.n) {
-                val t = f.to20[k - 1]
-                if (!(t >= SWING_MIN_TURNOVER) || !(f.s.c[k - 1] > 0)) continue
-                val p = pos[f.s.d[k]]!!
-                val r = f.s.c[k] / f.s.c[k - 1] - 1
-                if (Math.abs(r) < 0.3) { sumR[p] += r; cntR[p]++ }
-                if (!f.r126[k].isNaN()) rsLists[p].add(f.r126[k])
-            }
+        for ((_, f) in feats) for (k in 1 until f.n) {
+            if (!(f.to20[k - 1] >= SWING_MIN_TURNOVER) || !(f.s.c[k - 1] >= MIN_PRICE)) continue
+            val r = f.s.c[k] / f.s.c[k - 1] - 1; val p = pos[f.s.d[k]]!!
+            sumR[p] += r.coerceIn(-0.3, 0.3); cntR[p]++
         }
-        val mkt = DoubleArray(nd); var lvl = 1000.0
-        for (p in 0 until nd) { if (cntR[p] > 0) lvl *= 1 + sumR[p] / cntR[p]; mkt[p] = lvl }
-        val mser = Series("MKT", nd); for (p in 0 until nd) mser.add(dayList[p], mkt[p], mkt[p], mkt[p], mkt[p], 1.0)
-        val mf = Feat(mser)
-        val sorted = rsLists.map { it.sorted().toDoubleArray() }
-        fun rsPct(p: Int, v: Double): Double {
-            val a = sorted[p]; if (a.size < 20 || v.isNaN()) return Double.NaN
-            var lo = 0; var hi = a.size
-            while (lo < hi) { val m = (lo + hi) ushr 1; if (a[m] < v) lo = m + 1 else hi = m }
-            return lo * 100.0 / a.size
-        }
+        val mser = Series("MKT", nd); var lvl = 1000.0
+        for (p in 0 until nd) { if (cntR[p] > 0) lvl *= 1 + sumR[p] / cntR[p]; mser.add(dayList[p], lvl, lvl, lvl, lvl, 1.0) }
+        val mr = if (nd > 2) Feat(mser).rsi2[nd - 1] else Double.NaN
 
-        val live = ArrayList<Pair<NightSetup, String>>()
-        val gapLive = ArrayList<Pair<NightSetup, Double>>()
-        val recs = HashMap<String, ArrayList<TRec>>()
-        val liveX = java.util.IdentityHashMap<NightSetup, DoubleArray>()
-        fun rec(rule: String, f: Feat, i: Int, p: Int, r: Double) { recs.getOrPut(rule) { ArrayList() }.add(TRec(p, convFeats(f, i, rsPct(p, f.r126[i])), r)) }
+        // today's cross-section of swing-liquid stocks: 6-month strength, risk-adjusted momentum rank, breadth
+        val liq = feats.filter { (_, f) -> val i = f.n - 1; f.s.c[i] >= MIN_PRICE && f.to20[i] >= SWING_MIN_TURNOVER && f.atr[i] > 0 }
+        val rsP = FactorModel.ranks(DoubleArray(liq.size) { liq[it].second.r126[liq[it].second.n - 1] })
+        val rm = liq.map { (_, f) -> ram(f.s.c, f.n - 1) }
+        val p6 = FactorModel.ranks(DoubleArray(liq.size) { rm[it][0] }); val p12 = FactorModel.ranks(DoubleArray(liq.size) { if (rm[it][0].isNaN()) Double.NaN else rm[it][1] })
+        val lead = liq.indices.filter { !p6[it].isNaN() }.sortedWith(compareByDescending<Int> { p6[it] + (if (p12[it].isNaN()) 0.5 else p12[it]) }.thenBy { liq[it].first.sym })
+        val leadRank = IntArray(liq.size); for ((k, j) in lead.withIndex()) leadRank[j] = k + 1
+        val with50 = liq.filter { (_, f) -> !f.sma50[f.n - 1].isNaN() }
+        val breadth = if (with50.size >= 20) with50.count { (_, f) -> f.s.c[f.n - 1] > f.sma50[f.n - 1] }.toDouble() / with50.size else Double.NaN
+
+        val out = ArrayList<NightSetup>(); val key = java.util.IdentityHashMap<NightSetup, Double>()
+        fun add(ns: NightSetup, order: Double, hc: Boolean = false, why: String = "") {
+            val st = stats[ns.rule]!!
+            if (st.kind == "swing") { ns.ok = st.pass; ns.conv = st.avgR; ns.convWin = st.winPct; ns.convN = st.trades }
+            else {
+                val sides = if (ns.side == "IF GAP") byRule[ns.rule] ?: emptyList() else listOfNotNull(bySide[ns.rule + "|" + ns.side])
+                val n = sides.sumOf { it.n }
+                ns.ok = sides.isNotEmpty() && sides.all { it.pass }
+                ns.conv = if (n > 0) sides.sumOf { it.worstR * it.n } / n else Double.NaN
+                ns.convWin = if (n > 0) sides.sumOf { it.winPct * it.n } / n else Double.NaN; ns.convN = n
+            }
+            ns.hc = ns.ok && hc; ns.why = why
+            out.add(ns); key[ns] = order
+        }
         for ((x, f) in feats) {
-            if (x.exch != Bhav.NSE || (x.series != "EQ" && x.series != "BE")) continue
-            val s = f.s
-            val last = s.n - 1
-            for (i in 50 until s.n) {
-                val liquid = s.c[i] >= MIN_PRICE && f.to20[i] >= MIN_TURNOVER
-                val swingLiquid = s.c[i] >= MIN_PRICE && f.to20[i] >= SWING_MIN_TURNOVER
-                val p = pos[s.d[i]]!!
-                // intraday stop-entry rules
-                if (liquid) {
-                    val sigs = stopSignals(f, i)
-                    if (i < last) for (sg in sigs) simStop(sg, s.o[i + 1], s.h[i + 1], s.l[i + 1], s.c[i + 1])?.let { stats[sg.rule]!!.add(it, simStop(sg, s.o[i + 1], s.h[i + 1], s.l[i + 1], s.c[i + 1], true) ?: it); rec(sg.rule, f, i, p, it) }
-                    else for (sg in sigs) { val ns = setup(x, sg, fno); liveX[ns] = convFeats(f, i, rsPct(p, f.r126[i])); live.add(Pair(ns, sg.rule)) }
-                    val gc = gapCandidates(f, i)
-                    if (i < last) {
-                        if ("gapfade" in gc) simGapFade(s.c[i], s.o[i + 1], s.h[i + 1], s.l[i + 1], s.c[i + 1])?.let { stats["gapfade"]!!.add(it, simGapFade(s.c[i], s.o[i + 1], s.h[i + 1], s.l[i + 1], s.c[i + 1], true) ?: it); rec("gapfade", f, i, p, it) }
-                        if ("gapgo" in gc) simGapGo(s.c[i], s.h[i], f.atr[i], s.o[i + 1], s.h[i + 1], s.l[i + 1], s.c[i + 1])?.let { stats["gapgo"]!!.add(it, simGapGo(s.c[i], s.h[i], f.atr[i], s.o[i + 1], s.h[i + 1], s.l[i + 1], s.c[i + 1], true) ?: it); rec("gapgo", f, i, p, it) }
-                    } else {
-                        val pdc = s.c[i]; val a = f.atr[i]; val gx = convFeats(f, i, rsPct(p, f.r126[i]))
-                        if ("gapfade" in gc) {
-                            val lo = tick(pdc * 1.003); val hi = tick(pdc * 1.01)
-                            gapLive.add(Pair(NightSetup(x.sym, x.name, "gapfade", "intraday", "IF GAP", tick(pdc), 0.0, tick(pdc), "15:15", qty(pdc * 1.006, pdc * 1.012), 0.0, x.sym in fno,
-                                "If it opens ₹${fmt(lo)}–₹${fmt(hi)} (0.3–1% up): sell at 9:30, target ₹${fmt(tick(pdc))}, stop = open + gap. If it opens 0.3–1% down: buy, target ₹${fmt(tick(pdc))}.", f.to20[i]).also { liveX[it] = gx }, f.to20[i]))
-                        }
-                        if ("gapgo" in gc && a > 0) {
-                            val gmin = tick(maxOf(pdc * 1.015, s.h[i] + 0.05))
-                            gapLive.add(Pair(NightSetup(x.sym, x.name, "gapgo", "intraday", "IF GAP", gmin, 0.0, 0.0, "15:15", qty(gmin + 0.1 * a, gmin - 0.3 * a), r2(0.4 * a), x.sym in fno,
-                                "If it opens at or above ₹${fmt(gmin)}: buy above open + ₹${fmt(r2(0.1 * a))} after 9:30, stop open − ₹${fmt(r2(0.3 * a))}, target 2R, exit 15:15.", f.to20[i]).also { liveX[it] = gx }, f.to20[i]))
-                        }
-                    }
-                }
-                // swing entries: breakout / base / pullback / 52w high / volume surge (stop + target distances in rupees)
-                if (swingLiquid) {
-                    val rsN = rsPct(p, f.r126[i])
-                    for (sg in swingSignals(f, i, rsN)) {
-                        val md = sg.cond.toInt()
-                        if (i < last) simLevels(f, i + 1, sg.stop, sg.target, md)?.let { stats[sg.rule]!!.add(it); rec(sg.rule, f, i, p, it) }
-                        else {
-                            val e = s.c[i]; val st = tick(e - sg.stop); val tg = tick(e + sg.target); val q = qty(e, st)
-                            live.add(Pair(NightSetup(x.sym, x.name, sg.rule, "swing", "BUY", tick(e), st, tg, "max $md days", q, r2(q * (e - st)), x.sym in fno,
-                                "Buy at the open (near ₹${fmt(tick(e))})", if (rsN.isNaN()) 0.0 else rsN).also { liveX[it] = convFeats(f, i, rsN) }, sg.rule))
-                        }
-                    }
-                }
-                // swing entries (OMEGA modes)
-                if (swingLiquid && !f.sma200[i].isNaN() && s.c[i] > f.sma200[i] && !f.rsi2[i].isNaN()) {
-                    val mr = mf.rsi2[p]; val rs = rsPct(p, f.r126[i]); val a = f.atr[i]
-                    if (mr.isNaN() || rs.isNaN() || !(a > 0)) continue
-                    val modes = ArrayList<String>(2)
-                    if (mr <= 10 && rs >= 80 && f.rsi2[i] <= 5) modes.add("washout")
-                    if (mr <= 5 && f.rsi2[i] <= 2) modes.add("quick")
-                    if (mr > 10 && rs >= 90 && f.rsi2[i] <= 1) modes.add("daily")
-                    for (m in modes) {
-                        val (sa, ta, md, rx) = when (m) { "washout" -> Quad(2.0, 3.0, 8, false); "quick" -> Quad(3.0, Double.NaN, 5, true); else -> Quad(3.0, Double.NaN, 5, true) }
-                        if (i < last) simSwing(f, i + 1, a, sa, ta, md, rx)?.let { stats[m]!!.add(it); rec(m, f, i, p, it) }
-                        else {
-                            val e = s.c[i]; val st = tick(e - sa * a); val tg = if (ta.isNaN()) 0.0 else tick(e + ta * a)
-                            val frac = if (m == "daily") 0.5 else 1.0
-                            val q = qty(e, st, frac)
-                            live.add(Pair(NightSetup(x.sym, x.name, m, "swing", "BUY", tick(e), st, tg, "max $md days" + if (rx) " or RSI(2) > 70" else "", q, r2(q * (e - st)), x.sym in fno,
-                                "Buy at the open (near ₹${fmt(tick(e))})" + if (frac < 1) ", half size" else "", f.to20[i]).also { liveX[it] = convFeats(f, i, rs) }, m))
-                        }
-                    }
-                }
+            val s = f.s; val i = s.n - 1
+            if (!(s.c[i] >= MIN_PRICE && f.to20[i] >= MIN_TURNOVER)) continue
+            for (sg in stopSignals(f, i)) add(setup(x, sg, fno), -f.to20[i])
+            val pdc = s.c[i]; val a = f.atr[i]; val gc = gapCandidates(f, i)
+            if ("gapfade" in gc) {
+                val lo = tick(pdc * 1.003); val hi = tick(pdc * 1.01)
+                add(NightSetup(x.sym, x.name, "gapfade", "intraday", "IF GAP", tick(pdc), 0.0, tick(pdc), "15:15", qty(pdc * 1.006, pdc * 1.012), 0.0, x.sym in fno,
+                    "If it opens ₹${fmt(lo)}–₹${fmt(hi)} (0.3–1% up): sell at 9:30, target ₹${fmt(tick(pdc))}, stop = open + gap. If it opens 0.3–1% down: buy, target ₹${fmt(tick(pdc))}.", 0.0), -f.to20[i])
+            }
+            if ("gapgo" in gc && a > 0) {
+                val gmin = tick(maxOf(pdc * 1.015, s.h[i] + 0.05))
+                add(NightSetup(x.sym, x.name, "gapgo", "intraday", "IF GAP", gmin, 0.0, 0.0, "15:15", qty(gmin + 0.1 * a, gmin - 0.3 * a), r2(0.4 * a), x.sym in fno,
+                    "If it opens at or above ₹${fmt(gmin)}: buy above open + ₹${fmt(r2(0.1 * a))} after 9:30, stop open − ₹${fmt(r2(0.3 * a))}, target 2R, exit 15:15.", 0.0), -f.to20[i])
             }
         }
-        // conviction: per rule, the trait that split winners from losers (validated on the newest 40% of trades);
-        // every live setup gets the tested result of its group; ranking is by that, never by size
-        val models = HashMap<String, ConvModel>()
-        for ((id, _, _) in RULES) models[id] = fitConv(recs[id] ?: emptyList())
-        convModels = models
-        val all = live.map { it.first } + gapLive.map { it.first }
-        for (x in all) {
-            val m = models[x.rule] ?: continue
-            val bq = m.bucket(liveX[x]?.getOrNull(m.feat) ?: Double.NaN)
-            x.conv = m.mean[bq]; x.convWin = m.win[bq]; x.convN = m.n[bq]; x.hc = m.hc(bq); x.why = convWhy(m, bq)
-            if (m.feat >= 0) liveX[x]?.getOrNull(m.feat)?.let { if (!it.isNaN()) x.tie = m.dir * it }
-        }
-        fun capPerRule(xs: List<NightSetup>, per: Int, total: Int): List<NightSetup> {
-            val cnt = HashMap<String, Int>(); val seen = HashSet<String>(); val out = ArrayList<NightSetup>()
-            for (x in xs) {
-                if (out.size >= total) break
-                val k = cnt[x.rule] ?: 0
-                if (k >= per || !seen.add(x.rule + "|" + x.sym)) continue
-                cnt[x.rule] = k + 1; out.add(x)
+        for ((k, xf) in liq.withIndex()) {
+            val (x, f) = xf; val s = f.s; val i = s.n - 1; val c = s.c[i]; val a = f.atr[i]; val rs2 = f.rsi2[i]
+            val rs = if (rsP[k].isNaN()) Double.NaN else rsP[k] * 100
+            fun swing(rule: String, stopD: Double, tgtD: Double, d: Int, exit: String, frac: Double, hc: Boolean, order: Double, why: String) {
+                val st = tick(c - stopD); val tg = if (tgtD.isNaN()) 0.0 else tick(c + tgtD)
+                if (!(st > 0)) return
+                val q = qty(c, st, frac)
+                add(NightSetup(x.sym, x.name, rule, "swing", "BUY", tick(c), st, tg, exit, q, r2(q * (c - st)), x.sym in fno,
+                    "Buy at the open (near ₹${fmt(tick(c))})" + if (frac < 1) ", half size" else "", 0.0), order, hc, why)
             }
-            return out
+            if (!rs2.isNaN()) {
+                val above200 = !f.sma200[i].isNaN() && c > f.sma200[i]
+                val wide = { rule: String, hc: Boolean, why: String -> swing(rule, SW_STOP_ATR * a, SW_TGT_ATR * a, SW_DAYS, "max $SW_DAYS days", 1.0, hc, rs2, why) }
+                if (breadth < 0.25 && above200 && rs2 < 10 && rs > 50) wide("bwash", true, "strong stock in a market sell-off")
+                if (mr <= 10 && rs >= 80 && above200 && rs2 <= 5) wide("washout", true, "strong stock on a sharp market dip")
+                if (leadRank[k] in 1..LEADERS && !f.sma50[i].isNaN() && c > f.sma50[i] && rs2 < 20) wide("leadip", rs2 < 10, "momentum rank ${leadRank[k]} of ${lead.size}")
+                if (mr <= 5 && above200 && rs2 <= 2) swing("quick", 3 * a, Double.NaN, 5, "max 5 days or RSI(2) > 70", 1.0, false, rs2, "")
+                if (mr > 10 && rs >= 90 && above200 && rs2 <= 1) swing("daily", 3 * a, Double.NaN, 5, "max 5 days or RSI(2) > 70", 0.5, false, rs2, "")
+            }
+            for (sg in swingSignals(f, i, rs)) swing(sg.rule, sg.stop, sg.target, sg.cond.toInt(), "max ${sg.cond} days", 1.0, false, if (rs.isNaN()) 0.0 else -rs, "")
         }
-        val byConv = compareByDescending<NightSetup> { if (it.conv.isNaN()) -9.0 else it.conv }.thenByDescending { it.hc }.thenByDescending { if (it.tie.isNaN()) Double.NEGATIVE_INFINITY else it.tie }.thenBy { it.sym }
-        // intraday: tested groups with enough trades, best first (groups that lost are kept for "show losing", capped)
-        val pick = capPerRule(all.filter { !isSwing(it.rule) && it.convN >= 60 }.sortedWith(byConv), MAX_PER_RULE, MAX_SETUPS)
-        val swing = capPerRule(all.filter { isSwing(it.rule) && it.convN >= 30 }.sortedWith(byConv), MAX_PER_SWING_RULE, MAX_SWING)
+        // passing rules first, best tested record first; inside a rule the order that was tested (deepest dip first)
+        val order = compareByDescending<NightSetup> { it.ok }.thenByDescending { if (it.conv.isNaN()) -9.0 else it.conv }.thenBy { it.rule }.thenBy { key[it] ?: 0.0 }.thenBy { it.sym }
+        fun cap(xs: List<NightSetup>, per: Int, total: Int): List<NightSetup> {
+            val cnt = HashMap<String, Int>()
+            return xs.sortedWith(order).filter { val k = cnt[it.rule] ?: 0; cnt[it.rule] = k + 1; k < per }.take(total)
+        }
+        val swing = cap(out.filter { isSwing(it.rule) }, MAX_PER_SWING_RULE, MAX_SWING)
+        val intra = cap(out.filter { !isSwing(it.rule) }, MAX_PER_RULE, MAX_SETUPS)
+
+        // live record: follow every published call on real bars, then log tonight's (one open call per stock)
+        val ser = HashMap<String, Series>(); for ((x, f) in feats) ser[x.sym] = f.s
+        for (c in log) { if (c.closed) continue; val s = ser[c.sym] ?: continue; var k = s.n - 1; while (k >= 0 && s.d[k] > c.asof) k--; if (k >= 0) follow(s, k, c) }
+        val busy = log.filter { !it.closed }.map { it.sym }.toHashSet()
+        for (x in swing) if (x.ok && x.trigger > 0 && busy.add(x.sym))
+            log.add(CallLog(asof, x.sym, x.rule, r2((1 - x.stop / x.trigger) * 100), r2((x.target / x.trigger - 1) * 100), SW_DAYS))
+        val done = log.filter { it.closed }
         val notes = listOf(
-            "Back-test on ${nd} sessions of NSE bhavcopies (daily bars). Fill/exit order from the OHLC path assumption (up-close day: open-low-high-close; down-close day: open-high-low-close); a gap through the trigger fills at the open; no stop/target hit = exit at the close (15:15 proxy). Costs 0.10% (intraday) / 0.25% (swing) per round trip.",
-            "Only rules with >= $MIN_TRADES back-test trades and a positive average R (path model) are listed; the worst-case column assumes the stop was hit whenever the day reached it. Past results on one year of data are not a promise. Size: ₹1,00,000 capital, 1% (₹1,000) risk per trade.",
-            "Market proxy for the swing modes: equal-weight index of liquid NSE stocks (not the official Nifty 500)."
+            "Swing rules: tested on 2012–2026 NSE daily prices including delisted stocks; buy at the next open, 0.25% costs, the stop counted first when a day touched both. The figure shown is the weaker of two halves.",
+            "Intraday rules: replayed on real intraday bars" + (if (proof.isEmpty()) " (no result file yet, so none may make a call)." else ", stop counted first when the path inside a bar is unknown, 0.15% costs and slippage. Only a rule that makes money there may make a call."),
+            "Market tonight: " + (if (breadth.isNaN()) "breadth not available" else "${Math.round(breadth * 100)}% of liquid stocks above their 50-day average") + (if (mr.isNaN()) "" else ", market RSI(2) ${Math.round(mr)}") + "."
         )
-        return NightData(asof, forDay, builtAt, nd, feats.size, stats.values.toList(), pick + swing, index, notes, models)
+        return NightData(asof, forDay, builtAt, nd, feats.size, stats.values.toList(), intra + swing, index, notes,
+            done.size, done.count { it.pct > 0 }, if (done.isEmpty()) 0.0 else done.map { it.pct }.average(), log.count { it.status == "OPEN" }, log.minOfOrNull { it.asof } ?: 0)
     }
 
-    private data class Quad(val a: Double, val b: Double, val c: Int, val d: Boolean)
+    // ------------------------------------------------------------------ side files (server)
+
+    /** data/intraday_proof.csv: RULE,SIDE,N,WIN,WORST_R,BEST_R,PASS,... */
+    fun parseProof(text: String?): List<IntraProof> {
+        val out = ArrayList<IntraProof>()
+        for (l in (text ?: return out).split('\n')) {
+            val r = l.trim().split(','); if (r.size < 7 || r[0] == "RULE" || r[0].startsWith("#")) continue
+            out.add(IntraProof(r[0], r[1], r[2].toIntOrNull() ?: continue, r[3].toDoubleOrNull() ?: continue, r[4].toDoubleOrNull() ?: continue, r[5].toDoubleOrNull() ?: continue, r[6] == "1"))
+        }
+        return out
+    }
+
+    private const val LOG_HEAD = "ASOF,SYMBOL,RULE,STOP_PCT,TARGET_PCT,DAYS,STATUS,ENTRY,EXIT_DAY,PCT"
+    fun encodeLog(log: List<CallLog>): String = LOG_HEAD + "\n" + log.joinToString("") { c ->
+        listOf(iso(c.asof), c.sym, c.rule, c.stopPct, c.tgtPct, c.days, c.status, if (c.entry.isNaN()) "" else r2(c.entry), if (c.exitDay > 0) iso(c.exitDay) else "", if (c.pct.isNaN()) "" else r2(c.pct)).joinToString(",") + "\n" }
+    fun parseLog(text: String?): MutableList<CallLog> {
+        val out = ArrayList<CallLog>()
+        for (l in (text ?: return out).split('\n').drop(1)) {
+            val r = l.trim().split(','); if (r.size < 10) continue
+            out.add(CallLog(Bhav.parseDay(r[0]), r[1], r[2], r[3].toDoubleOrNull() ?: continue, r[4].toDoubleOrNull() ?: continue, r[5].toIntOrNull() ?: continue, r[6],
+                r[7].toDoubleOrNull() ?: Double.NaN, if (r[8].isEmpty()) 0 else Bhav.parseDay(r[8]), r[9].toDoubleOrNull() ?: Double.NaN))
+        }
+        return out
+    }
 
     private fun setup(x: MarketStock, sg: Sig, fno: Set<String>): NightSetup {
         val q = qty(sg.trigger, sg.stop, sg.frac)
@@ -733,25 +634,23 @@ object NightCalls {
     private fun iso(d: Int) = if (d > 0) java.time.LocalDate.ofEpochDay(d.toLong()).toString() else ""
     val COLS = listOf("RANK", "SYMBOL", "NAME", "RULE", "KIND", "SIDE", "TRIGGER", "STOP", "TARGET", "EXIT", "QTY", "RISK_RS", "FNO", "WHEN")
     /** optional columns (older files lack them): conviction of the setup's group */
-    val COLS_X = listOf("CONV", "CONV_WIN", "CONV_N", "HC", "WHY")
+    val COLS_X = listOf("CONV", "CONV_WIN", "CONV_N", "HC", "WHY", "OK")
 
     fun encode(d: NightData): String {
         val sb = StringBuilder()
         sb.append(MAGIC).append(",v=").append(VERSION).append(",asof=").append(iso(d.asof)).append(",for=").append(iso(d.forDay))
             .append(",builtAt=").append(d.builtAt).append(",sessions=").append(d.sessions).append(",stocks=").append(d.stocks)
-            .append(",capital=").append(CAPITAL.toLong()).append(",riskPct=").append(RISK_PCT).append('\n')
+            .append(",capital=").append(CAPITAL.toLong()).append(",riskPct=").append(RISK_PCT)
+            .append(",live=").append("${d.liveClosed}:${d.liveWins}:${r2(d.liveAvg)}:${d.liveOpen}:${if (d.liveSince > 0) iso(d.liveSince) else ""}").append('\n')
         for (r in d.rules) sb.append("#RULE,").append(r.id).append(',').append(r.kind).append(',').append(r.trades).append(',').append(r2(r.winPct))
-            .append(',').append(Math.round(r.avgR * 1000) / 1000.0).append(',').append(r2(r.sumR)).append(',').append(r.status).append(',').append(q(r.name)).append(',').append(q(r.text)).append(',').append(Math.round(r.avgWorst * 1000) / 1000.0).append('\n')
+            .append(',').append(Math.round(r.avgR * 1000) / 1000.0).append(',').append(r2(r.avgR * r.trades)).append(',').append(r.status).append(',').append(q(r.name)).append(',').append(q(r.text)).append(',').append(if (r.avgPct.isNaN()) "" else r2(r.avgPct).toString()).append('\n')
         for (x in d.index) sb.append("#INDEX,").append(x.name).append(',').append(listOf(x.pdh, x.pdl, x.pdc, x.pivot, x.bc, x.tc, x.r1, x.s1, x.r2, x.s2).joinToString(",") { r2(it).toString() })
             .append(',').append(Math.round(x.cprPct * 1000) / 1000.0).append('\n')
         for (n in d.notes) sb.append("#NOTE,").append(q(n)).append('\n')
-        for ((id, m) in d.conv) sb.append("#CONV,").append(id).append(',').append(m.feat).append(',').append(m.dir).append(',').append(if (m.validated) 1 else 0)
-            .append(',').append(if (m.testTop.isNaN()) "" else (Math.round(m.testTop * 1000) / 1000.0).toString()).append(',').append(Math.round(m.testAll * 1000) / 1000.0)
-            .append(',').append((0..2).joinToString(",") { "${m.n[it]}," + (Math.round(m.mean[it] * 1000) / 1000.0) + "," + r2(m.win[it]) }).append('\n')
         sb.append((COLS + COLS_X).joinToString(",")).append('\n')
         for ((k, x) in d.setups.withIndex()) sb.append(listOf((k + 1).toString(), x.sym, q(x.name), x.rule, x.kind, x.side, r2(x.trigger).toString(), r2(x.stop).toString(), r2(x.target).toString(),
             q(x.exit), x.qty.toString(), r2(x.riskRs).toString(), if (x.fno) "1" else "0", q(x.cond),
-            if (x.conv.isNaN()) "" else (Math.round(x.conv * 1000) / 1000.0).toString(), if (x.convWin.isNaN()) "" else r2(x.convWin).toString(), x.convN.toString(), if (x.hc) "1" else "0", q(x.why)).joinToString(",")).append('\n')
+            if (x.conv.isNaN()) "" else (Math.round(x.conv * 1000) / 1000.0).toString(), if (x.convWin.isNaN()) "" else r2(x.convWin).toString(), x.convN.toString(), if (x.hc) "1" else "0", q(x.why), if (x.ok) "1" else "0").joinToString(",")).append('\n')
         return sb.toString()
     }
 
@@ -766,7 +665,6 @@ object NightCalls {
             val asof = Bhav.parseDay(meta["asof"]); val forDay = Bhav.parseDay(meta["for"])
             if (asof <= 0 || forDay <= asof) return null
             val rules = ArrayList<RuleStat>(); val index = ArrayList<IndexLevels>(); val notes = ArrayList<String>(); val setups = ArrayList<NightSetup>()
-            val conv = LinkedHashMap<String, ConvModel>()
             var ix: Map<String, Int>? = null
             for (l in lines.drop(1)) {
                 if (l.isBlank()) continue
@@ -775,18 +673,14 @@ object NightCalls {
                     l.startsWith("#RULE,") -> {
                         val st = RuleStat(r[1], r[2], r.getOrElse(8) { r[1] }, r.getOrElse(9) { "" })
                         st.trades = r[3].toIntOrNull() ?: 0
-                        st.wins = Math.round((r[4].toDoubleOrNull() ?: 0.0) * st.trades / 100.0).toInt()
-                        st.sumR = (r[5].toDoubleOrNull() ?: 0.0) * st.trades
-                        st.sumWorst = (r.getOrNull(10)?.toDoubleOrNull() ?: (r[5].toDoubleOrNull() ?: 0.0)) * st.trades
+                        st.winPct = r[4].toDoubleOrNull() ?: 0.0
+                        st.avgR = r[5].toDoubleOrNull() ?: 0.0
+                        st.pass = r.getOrNull(7) == "TESTED+"
+                        st.avgPct = r.getOrNull(10)?.toDoubleOrNull() ?: Double.NaN
                         rules.add(st)
                     }
                     l.startsWith("#INDEX,") -> { val v = r.drop(2).map { it.toDoubleOrNull() ?: 0.0 }; if (v.size >= 3 && v[0] > 0) index.add(IndexLevels(r[1], v[0], v[1], v[2])) }
                     l.startsWith("#NOTE,") -> notes.add(r.getOrElse(1) { "" })
-                    l.startsWith("#CONV,") -> try {
-                        val v = r.drop(2); val bn = IntArray(3); val bm = DoubleArray(3); val bw = DoubleArray(3)
-                        for (k in 0..2) { bn[k] = v[5 + 3 * k].toInt(); bm[k] = v[6 + 3 * k].toDouble(); bw[k] = v[7 + 3 * k].toDouble() }
-                        conv[r[1]] = ConvModel(v[0].toInt(), v[1].toInt(), 0.0, 0.0, bn, bm, bw, DoubleArray(3) { 1.0 }, v[2] == "1", v[3].toDoubleOrNull() ?: Double.NaN, v[4].toDouble())
-                    } catch (t: Throwable) {}
                     l.startsWith("#") -> {}
                     ix == null -> { val m = HashMap<String, Int>(); for ((k, h) in r.withIndex()) m[h.trim()] = k; if (!COLS.all { m.containsKey(it) }) return null; ix = m }
                     else -> {
@@ -798,13 +692,15 @@ object NightCalls {
                             s("QTY").toIntOrNull() ?: 0, d("RISK_RS"), s("FNO") == "1", s("WHEN"), 0.0).also { ns ->
                             fun o(c: String) = m[c]?.let { r.getOrNull(it)?.trim() } ?: ""
                             ns.conv = o("CONV").toDoubleOrNull() ?: Double.NaN; ns.convWin = o("CONV_WIN").toDoubleOrNull() ?: Double.NaN
-                            ns.convN = o("CONV_N").toIntOrNull() ?: 0; ns.hc = o("HC") == "1"; ns.why = o("WHY")
+                            ns.convN = o("CONV_N").toIntOrNull() ?: 0; ns.hc = o("HC") == "1"; ns.why = o("WHY"); ns.ok = o("OK") == "1"
                         })
                     }
                 }
             }
             if (ix == null) return null
-            return NightData(asof, forDay, meta["builtAt"]?.toLongOrNull() ?: 0L, meta["sessions"]?.toIntOrNull() ?: 0, meta["stocks"]?.toIntOrNull() ?: 0, rules, setups, index, notes, conv)
+            val lv = (meta["live"] ?: "").split(':')
+            return NightData(asof, forDay, meta["builtAt"]?.toLongOrNull() ?: 0L, meta["sessions"]?.toIntOrNull() ?: 0, meta["stocks"]?.toIntOrNull() ?: 0, rules, setups, index, notes,
+                lv.getOrNull(0)?.toIntOrNull() ?: 0, lv.getOrNull(1)?.toIntOrNull() ?: 0, lv.getOrNull(2)?.toDoubleOrNull() ?: 0.0, lv.getOrNull(3)?.toIntOrNull() ?: 0, lv.getOrNull(4)?.let { if (it.isEmpty()) 0 else Bhav.parseDay(it) } ?: 0)
         } catch (t: Throwable) { return null }
     }
 
@@ -816,14 +712,12 @@ object NightCalls {
         return linkedMapOf("ok" to true, "none" to false, "asof" to iso(d.asof), "forDay" to iso(d.forDay), "forLabel" to Clock.dayLabel(d.forDay),
             "forMs" to Clock.msAt(d.forDay, Clock.OPEN_MIN), "isToday" to (d.forDay == today), "stale" to (d.forDay < today),
             "builtAt" to d.builtAt, "sessions" to d.sessions, "stocks" to d.stocks, "notified" to (notifiedFor >= d.forDay), "capital" to CAPITAL, "riskPct" to RISK_PCT,
-            "rules" to d.rules.map { linkedMapOf("id" to it.id, "kind" to it.kind, "name" to it.name, "text" to it.text, "trades" to it.trades, "winPct" to r2(it.winPct), "avgR" to Math.round(it.avgR * 100) / 100.0, "avgWorst" to Math.round(it.avgWorst * 100) / 100.0, "status" to it.status) },
+            "rules" to d.rules.map { linkedMapOf("id" to it.id, "kind" to it.kind, "name" to it.name, "text" to it.text, "trades" to it.trades, "winPct" to r2(it.winPct), "avgR" to Math.round(it.avgR * 100) / 100.0, "avgPct" to (if (it.avgPct.isNaN()) null else it.avgPct), "status" to it.status) },
             "setups" to d.setups.map { x -> linkedMapOf("sym" to x.sym, "name" to x.name, "rule" to x.rule, "ruleName" to (names[x.rule]?.name ?: x.rule), "kind" to x.kind, "side" to x.side,
                 "trigger" to x.trigger, "stop" to x.stop, "target" to x.target, "exit" to x.exit, "qty" to x.qty, "riskRs" to x.riskRs, "fno" to x.fno, "when" to x.cond,
                 "winPct" to r2(if (x.convN > 0) x.convWin else names[x.rule]?.winPct ?: 0.0), "avgR" to Math.round((if (x.convN > 0) x.conv else names[x.rule]?.avgR ?: 0.0) * 100) / 100.0,
-                "trades" to (if (x.convN > 0) x.convN else names[x.rule]?.trades ?: 0), "hc" to x.hc, "why" to x.why, "group" to (x.convN > 0)) },
-            "conv" to d.conv.map { (id, m) -> linkedMapOf("rule" to id, "trait" to (if (m.feat >= 0) CONV_FEATS[m.feat] else ""), "validated" to m.validated,
-                "testTop" to (if (m.testTop.isNaN()) null else Math.round(m.testTop * 100) / 100.0), "testAll" to Math.round(m.testAll * 100) / 100.0,
-                "top" to Math.round(m.mean[2] * 100) / 100.0, "bottom" to Math.round(m.mean[0] * 100) / 100.0) },
+                "trades" to (if (x.convN > 0) x.convN else names[x.rule]?.trades ?: 0), "hc" to x.hc, "why" to x.why, "ok" to x.ok, "group" to (x.convN > 0)) },
+            "live" to (if (d.liveSince > 0) linkedMapOf("closed" to d.liveClosed, "wins" to d.liveWins, "avgPct" to r2(d.liveAvg), "open" to d.liveOpen, "since" to Clock.dayLabel(d.liveSince)) else null),
             "index" to d.index.map { linkedMapOf("name" to it.name, "pdh" to r2(it.pdh), "pdl" to r2(it.pdl), "pdc" to r2(it.pdc), "pivot" to r2(it.pivot), "bc" to r2(minOf(it.bc, it.tc)), "tc" to r2(maxOf(it.bc, it.tc)),
                 "r1" to r2(it.r1), "s1" to r2(it.s1), "cprPct" to Math.round(it.cprPct * 1000) / 1000.0) },
             "notes" to d.notes, "nextHoliday" to nextHoliday(today))
@@ -834,13 +728,15 @@ object NightCalls {
         return linkedMapOf("day" to iso(h), "label" to Clock.dayLabel(h), "name" to (Holidays.names[h] ?: ""))
     }
 
-    /** "Tomorrow's intraday calls (Tue 2 Dec): 6 setups" */
-    fun title(d: NightData): String = "Tomorrow's intraday calls (" + Clock.dayLabel(d.forDay) + "): " + Fmt.plural(d.setups.size, "setup")
+    fun calls(d: NightData): List<NightSetup> = d.setups.filter { it.ok && it.side == "BUY" }.distinctBy { it.sym }
+
+    /** "Buy calls for Tue 2 Dec: 3" */
+    fun title(d: NightData): String = "Buy calls for " + Clock.dayLabel(d.forDay) + ": " + (calls(d).size.takeIf { it > 0 } ?: "none")
 
     fun body(d: NightData): String {
-        if (d.setups.isEmpty()) return "No rule has a positive back-test record right now — sit out tomorrow."
-        val top = d.setups.filter { it.convN == 0 || it.conv > 0 }.sortedByDescending { if (it.conv.isNaN()) 0.0 else it.conv }.take(3).joinToString(" · ") { (if (it.side == "SELL") "sell " else if (it.side == "IF GAP") "gap " else "buy ") + it.sym + (if (it.trigger > 0 && it.side != "IF GAP") " " + fmt(it.trigger) else "") }
-        return "$top. Untested live; back-tested on ${d.sessions} sessions. Exit intraday by 15:15."
+        val c = calls(d)
+        if (c.isEmpty()) return "No stock met a rule that has passed its test. Nothing to buy."
+        return c.take(4).joinToString(" · ") { it.sym + " ~₹" + fmt(it.trigger) } + (if (c.size > 4) " · +${c.size - 4} more" else "") + ". Open Calls for stop and target."
     }
 }
 
@@ -888,11 +784,18 @@ class NightDesk(private val p: Platform) {
 
     /**
      * Evening step. Returns (title, body) when the notification is due now, else null. From 20:35 on a notify evening it
-     * fetches until the file for the next session is there; at 22:00 it announces it once; past 23:30 it gives up quietly.
+     * fetches until the file for the next session is there and announces it once from 22:00 on. If the file missed the
+     * evening, it is announced before the open (08:40-09:14) instead.
      */
     @Synchronized fun step(now: Long): Pair<String, String>? {
         load()
         val day = Clock.epochDay(now); val min = Clock.minuteOfDay(now)
+        if (min in NightCalls.MORNING_MIN..NightCalls.MORNING_END && Holidays.isTradingDay(day) && notifiedFor < day) {
+            if ((data?.forDay ?: 0) < day) fetch(now)
+            val m = data
+            if (m != null && m.forDay == day) { notifiedFor = day; save(); return Pair(NightCalls.title(m), NightCalls.body(m)) }
+            return null
+        }
         if (!NightCalls.notifyEvening(day) || min < NightCalls.FETCH_MIN) return null
         val target = NightCalls.targetOf(day)
         if (notifiedFor >= target) return null
@@ -900,7 +803,6 @@ class NightDesk(private val p: Platform) {
         if (min < NightCalls.NOTIFY_MIN) return null
         val d = data
         if (d != null && d.forDay == target) { notifiedFor = target; save(); return Pair(NightCalls.title(d), NightCalls.body(d)) }
-        if (min >= NightCalls.LAST_TRY_MIN) { notifiedFor = target; save(); return Pair("Tomorrow's intraday calls (" + Clock.dayLabel(target) + ")", "Tonight's list did not arrive from the server. No calls for tomorrow.") }
         return null
     }
 

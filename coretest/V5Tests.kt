@@ -52,7 +52,7 @@ object V5Tests {
             if (urls.none { it.startsWith("https://nsearchives.") || it.startsWith("https://raw.githubusercontent.") }) return base.httpGetAll(urls)
             if (urls.all { it == SwingApp.CHANGES_URL }) { changeHits.addAll(urls); return urls.map { synchronized(served) { served[it] } } }
             if (urls.all { it == MarketScan.URL }) return urls.map { synchronized(served) { served[it] } }   // the whole-market scan is not a list download
-            listHits.addAll(urls)
+            listHits.addAll(urls.filter { it != NightCalls.URL && it != Holidays.URL })
             if (delayMs > 0) Thread.sleep(delayMs)
             return urls.map { synchronized(served) { served[it] } }
         }

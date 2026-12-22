@@ -1864,7 +1864,7 @@ details.disc ul.risk { padding: 0 0 8px 16px; list-style: disc; font-size: 13px;
 .call { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 3px; padding: 14px 0; border-bottom: 1px solid var(--line); width: 100%; color: var(--text); }
 .call .ct { display: flex; align-items: center; gap: 6px; }
 .call .ct b { font-size: 16px; font-weight: 600; }
-.call .cdot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.call .cdot, .callf .cdot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
 .call .cq { margin-left: auto; color: var(--muted); font-size: 13px; }
 .call .cb { font-size: 15px; color: var(--green); font-weight: 600; }
 .call .cl { font-size: 13px; color: var(--text-2); }

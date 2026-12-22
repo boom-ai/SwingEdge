@@ -93,10 +93,14 @@ private fun nightCalls(stocks: List<MarketStock>, bhavDir: File, dataDir: File) 
     File(dataDir, "holidays.json").takeIf { it.exists() }?.let { Holidays.install(it.readText()) }
     val fno = NightCalls.fnoSymbols(File(dataDir, "fo_lots.csv").takeIf { it.exists() }?.readText())
     val idx = NightCalls.indexLevels(File(bhavDir, "ind_close_all.csv").takeIf { it.exists() }?.readText())
-    val d = NightCalls.build(stocks, fno, idx, Holidays.all(), System.currentTimeMillis())
+    val proof = NightCalls.parseProof(File(dataDir, "intraday_proof.csv").takeIf { it.exists() }?.readText())
+    val logF = File(dataDir, "swing_log.csv"); val log = NightCalls.parseLog(logF.takeIf { it.exists() }?.readText())
+    val d = NightCalls.build(stocks, fno, idx, Holidays.all(), System.currentTimeMillis(), proof, log)
     println("== intraday calls for ${java.time.LocalDate.ofEpochDay(d.forDay.toLong())} (data as of ${java.time.LocalDate.ofEpochDay(d.asof.toLong())}); ${d.stocks} stocks, ${d.sessions} sessions, F&O ${fno.size}, index levels ${idx.map { it.name }}; ${System.currentTimeMillis() - t0} ms")
-    for (r in d.rules) println("   %-8s %-8s trades %5d  win %5.1f%%  avgR %+.3f  worst-case avgR %+.3f  totalR %+.1f  %s".format(r.id, r.kind, r.trades, r.winPct, r.avgR, r.avgWorst, r.sumR, r.status))
-    for ((k, x) in d.setups.withIndex()) println("   %2d %-12s %-8s %-6s %s".format(k + 1, x.sym, x.rule, x.side, x.cond))
+    for (r in d.rules) println("   %-8s %-8s trades %5d  win %5.1f%%  avgR %+.3f  %s".format(r.id, r.kind, r.trades, r.winPct, r.avgR, r.status))
+    for (n in d.notes) println("   " + n)
+    println("   live record: ${d.liveClosed} closed, ${d.liveWins} won, average ${d.liveAvg}%, ${d.liveOpen} open")
+    for ((k, x) in d.setups.withIndex()) println("   %2d %-12s %-8s %-6s %s %s".format(k + 1, x.sym, x.rule, x.side, if (x.hc) "HC" else if (x.ok) "OK" else "--", x.cond))
     if (d.asof <= 0) { println("intraday.csv NOT written: no data"); return }
     val f = File(dataDir, NightCalls.FILE)
     val old = if (f.exists()) NightCalls.parse(f.readText()) else null
@@ -104,7 +108,8 @@ private fun nightCalls(stocks: List<MarketStock>, bhavDir: File, dataDir: File) 
     val text = NightCalls.encode(d)
     if (NightCalls.parse(text) == null) { println("intraday.csv NOT written: does not parse back"); return }
     File(f.path + ".tmp").writeText(text); File(f.path + ".tmp").renameTo(f)
-    println("written ${f.path} (${d.setups.size} setups)")
+    logF.writeText(NightCalls.encodeLog(log))
+    println("written ${f.path} (${d.setups.size} setups), ${logF.name} (${log.size} calls)")
 }
 
 /** Multi-factor rating of every liquid NSE stock, walk-forward tested -> data/rating.csv */

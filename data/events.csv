@@ -37,8 +37,9 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-22,VAML,BOARD,Buyback
 2026-12-23,AEROFLEX,BOARD,Fund Raising/Other business matters
 2026-12-23,ANSALAPI,RESULTS,Financial Results
-2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
+2026-12-23,ASMS,BOARD,Fund Raising
 2026-12-23,BOSCHLTD,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
+2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
 2026-12-23,FCL,BOARD,Other business matters
 2026-12-23,INTEGRIS,RESULTS,Financial Results
 2026-12-23,IOC,BOARD,Dividend
@@ -55,23 +56,33 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-24,SBCL,BONUS,Ex-date: Bonus 2:1
 2026-12-24,SPANDANA,BOARD,Fund Raising
 2026-12-24,SUDARSCHEM,BOARD,Buyback
+2026-12-25,BFUTILITIE,RESULTS,Financial Results
+2026-12-25,MEHTAHITEC,RESULTS,Financial Results/Other business matters
 2026-12-28,HIMATSEIDE,BOARD,Fund Raising
 2026-12-28,IRCTC,BOARD,Dividend
 2026-12-28,SILGO,BOARD,Other business matters
 2026-12-28,VIVIMEDLAB,RESULTS,Financial Results
 2026-12-30,MILEGEARS,RESULTS,Financial Results/Other business matters
+2026-12-30,MMP,BOARD,Other business matters
+2026-12-30,TECILCHEM,BOARD,Other business matters
 2027-01-04,PATANJALI,BOARD,Buyback
+2027-01-07,PRISMOYO,RESULTS,Financial Results
 2027-01-12,HCLTECH,RESULTS,Financial Results/Dividend
 2027-01-13,INFY,RESULTS,Financial Results
 2027-01-13,TATATECH,RESULTS,Financial Results
 2027-01-16,AXISBANK,RESULTS,Financial Results
 2027-01-16,HDFCBANK,RESULTS,Financial Results
+2027-01-16,ICICIBANK,RESULTS,Financial Results
 2027-01-16,INDIACEM,RESULTS,Financial Results/Other business matters
+2027-01-18,MANOMAY,BOARD,Bonus/Other business matters
 2027-01-18,ULTRACEMCO,RESULTS,Financial Results
+2027-01-21,DRREDDY,RESULTS,Financial Results
 2027-01-21,UTIAMC,RESULTS,Financial Results/Other business matters
 2027-01-22,CIPLA,RESULTS,Financial Results
 2027-01-22,COFORGE,RESULTS,Financial Results
 2027-01-22,MASTEK,RESULTS,Financial Results
+2027-01-23,INDUSINDBK,RESULTS,Financial Results
 2027-01-28,BIKAJI,RESULTS,Financial Results/Other business matters
+2027-01-28,MAHLIFE,RESULTS,Financial Results/Other business matters
 2027-02-02,M&M,RESULTS,Financial Results/Other business matters
 2027-02-03,BOSCHLTD,RESULTS,Financial Results/Other business matters

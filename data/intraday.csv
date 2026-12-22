@@ -1,130 +1,124 @@
-#SWINGEDGE_INTRADAY,v=1,asof=2026-12-21,for=2026-12-22,builtAt=1797891343873,sessions=259,stocks=5164,capital=100000,riskPct=1.0
-#RULE,nr7,intraday,7211,47.95,0.127,918.79,TESTED+,NR7 breakout,Yesterday was the narrowest range of 7 days. With the trend (close vs 50-day average): buy above its high / sell below its low; stop at the bar's midpoint; target 2R; else exit 15:15.,-0.611
-#RULE,nr7id,intraday,4189,46.93,0.131,547.47,TESTED+,NR7 inside-day breakout,NR7 that is also an inside day (Crabel's NR7ID). Same orders as NR7.,-0.674
-#RULE,cpr,intraday,5616,46.85,0.098,549.76,TESTED+,Narrow CPR breakout,"Central pivot range under 0.15% of price (trend day expected). Close above the CPR and the 20-day average: buy above the previous high, stop below the CPR; mirror for shorts; target 2R; else exit 15:15.",-0.578
-#RULE,pdh,intraday,18458,45.33,-0.016,-286.73,TESTED-,Previous-day high break,"Uptrend (close > 20-day > 50-day average) and closed in the top 30% of its range: buy above the previous high, stop 0.5 ATR below it, target 1 ATR (2R); mirror for downtrends.",-0.224
-#RULE,gapfade,intraday,3096,54.04,-0.113,-348.9,TESTED-,Small-gap fade,"Only knowable at the open: if it opens 0.3–1% away from the previous close, trade back toward that close at 9:30 (target = previous close, stop = one gap beyond the open); else no trade.",-0.448
-#RULE,gapgo,intraday,1060,48.58,0.213,226.17,TESTED+,Gap-and-go,"Only knowable at the open: in an uptrend, if it opens at least 1.5% up and above the previous high, buy above the open + 0.1 ATR after 9:30 (opening-range high proxy), stop 0.3 ATR under the open, target 2R; exit 15:15.",-0.427
-#RULE,washout,swing,192,65.1,0.283,54.36,TESTED+,Washout dip (swing),"OMEGA washout: market RSI(2) ≤ 10; stock relative strength ≥ 80th pct, above its 200-day average, RSI(2) ≤ 5. Buy next open; stop 2 ATR, target 3 ATR, max 8 days.",0.283
-#RULE,quick,swing,216,66.2,0.106,22.82,TESTED+,Quick bounce (swing),OMEGA quick: market RSI(2) ≤ 5 and stock RSI(2) ≤ 2 above its 200-day average. Buy next open; sell on the first close with RSI(2) > 70 or on day 5; 3 ATR disaster stop.,0.106
-#RULE,daily,swing,13,69.23,0.056,0.73,FEW,Daily leader dip (swing),"OMEGA daily (non-washout days): top 10% strength, above its 200-day average, RSI(2) ≤ 1. Half size. Buy next open; exit RSI(2) > 70 or day 5; 3 ATR disaster stop.",0.056
-#RULE,brk,swing,2550,38.04,-0.063,-161.89,TESTED-,55-day breakout (swing),"Close above the highest high of the last 55 days on at least 1.5× average volume, above the 50-day average, closing in the top 30% of the day's range. Buy next open; stop 2 ATR, target 4 ATR, max 20 days.",-0.063
-#RULE,darvas,swing,309,41.1,-0.135,-41.75,TESTED-,Darvas / tight-base breakout (swing),"Uptrend (50-day > 200-day average) within 25% of the 52-week high; the last 15 days sat in a box no wider than 3.5 ATR; today closed above the box top on 1.3× volume. Buy next open; stop at the box bottom (max 3 ATR), target 2× the risk, max 20 days.",-0.135
-#RULE,pb20,swing,776,30.28,-0.345,-267.76,TESTED-,Pullback to 20-day average (swing),"Strong trend (20 > 50 > 200-day average, top 30% 6-month strength); today dipped to the 20-day average and closed green above it. Buy next open; stop 1.5 ATR, target 3 ATR, max 10 days.",-0.345
-#RULE,hi52,swing,2560,36.13,-0.109,-279.47,TESTED-,52-week high on volume (swing),"New 52-week closing high (from 6 months of history on) on at least 1.5× average volume. Buy next open; stop 2.5 ATR, target 5 ATR, max 30 days.",-0.109
-#RULE,vols,swing,1864,42.27,-0.018,-33.78,TESTED-,Volume surge (swing),"Volume at least 3× its 20-day average, up 4% or more, closing in the top 25% of the range, above the 50-day average. Buy next open; stop 2 ATR, target 4 ATR, max 15 days.",-0.018
+#SWINGEDGE_INTRADAY,v=1,asof=2026-12-21,for=2026-12-22,builtAt=1797910188610,sessions=259,stocks=2731,capital=100000,riskPct=1.0,live=0:0:0.0:0:2026-12-21
+#RULE,nr7,intraday,16177,28.28,-0.457,-7393.4,TESTED-,NR7 breakout,Yesterday was the narrowest range of 7 days. With the trend (close vs 50-day average): buy above its high / sell below its low; stop at the bar's midpoint; target 2R; else exit 15:15.,
+#RULE,nr7id,intraday,8828,26.21,-0.502,-4434.88,TESTED-,NR7 inside-day breakout,NR7 that is also an inside day (Crabel's NR7ID). Same orders as NR7.,
+#RULE,cpr,intraday,14051,30.56,-0.37,-5201.78,TESTED-,Narrow CPR breakout,"Central pivot range under 0.15% of price (trend day expected). Close above the CPR and the 20-day average: buy above the previous high, stop below the CPR; mirror for shorts; target 2R; else exit 15:15.",
+#RULE,pdh,intraday,43471,41.53,-0.114,-4942.69,TESTED-,Previous-day high break,"Uptrend (close > 20-day > 50-day average) and closed in the top 30% of its range: buy above the previous high, stop 0.5 ATR below it, target 1 ATR (2R); mirror for downtrends.",
+#RULE,gapfade,intraday,12543,48.24,-0.335,-4196.89,TESTED-,Small-gap fade,"Only knowable at the open: if it opens 0.3–1% away from the previous close, trade back toward that close at 9:30 (target = previous close, stop = one gap beyond the open); else no trade.",
+#RULE,gapgo,intraday,2540,36.4,-0.144,-365.76,TESTED-,Gap-and-go,"Only knowable at the open: in an uptrend, if it opens at least 1.5% up and above the previous high, buy above the open + 0.1 ATR after 9:30 (opening-range high proxy), stop 0.3 ATR under the open, target 2R; exit 15:15.",
+#RULE,bwash,swing,1968,65.0,0.18,354.24,TESTED+,Market sell-off dip (swing),"Fewer than 1 in 4 liquid stocks are above their 50-day average, and this one is still above its 200-day average, in the stronger half of the market, with RSI(2) under 10. Buy next open; stop 5 ATR, target 8 ATR, max 20 days.",4.09
+#RULE,washout,swing,2816,55.7,0.07,197.12,TESTED+,Sharp market dip (swing),"The whole market just fell hard (market RSI(2) ≤ 10); this stock is in the top 20% by 6-month strength, above its 200-day average, RSI(2) ≤ 5. Buy next open; stop 5 ATR, target 8 ATR, max 20 days.",2.03
+#RULE,leadip,swing,11023,53.5,0.08,881.84,TESTED+,Leader on a dip (swing),"One of the 30 strongest liquid stocks by risk-adjusted momentum (6- and 12-month gain ÷ volatility), above its 50-day average, after a 1–3 day dip (RSI(2) under 20). Buy next open; stop 5 ATR, target 8 ATR, max 20 days.",1.69
+#RULE,quick,swing,5413,66.4,0.07,378.91,TESTED-,Quick bounce (swing),OMEGA quick: market RSI(2) ≤ 5 and stock RSI(2) ≤ 2 above its 200-day average. Buy next open; sell on the first close with RSI(2) > 70 or on day 5; 3 ATR disaster stop.,
+#RULE,daily,swing,446,61.4,-0.05,-22.3,TESTED-,Daily leader dip (swing),"OMEGA daily (non-washout days): top 10% strength, above its 200-day average, RSI(2) ≤ 1. Half size. Buy next open; exit RSI(2) > 70 or day 5; 3 ATR disaster stop.",
+#RULE,brk,swing,24130,39.1,-0.06,-1447.8,TESTED-,55-day breakout (swing),"Close above the highest high of the last 55 days on at least 1.5× average volume, above the 50-day average, closing in the top 30% of the day's range. Buy next open; stop 2 ATR, target 4 ATR, max 20 days.",
+#RULE,darvas,swing,17879,46.4,0.02,357.58,TESTED-,Darvas / tight-base breakout (swing),"Uptrend (50-day > 200-day average) within 25% of the 52-week high; the last 15 days sat in a box no wider than 3.5 ATR; today closed above the box top on 1.3× volume. Buy next open; stop at the box bottom (max 3 ATR), target 2× the risk, max 20 days.",
+#RULE,pb20,swing,27731,41.9,-0.01,-277.31,TESTED-,Pullback to 20-day average (swing),"Strong trend (20 > 50 > 200-day average, top 30% 6-month strength); today dipped to the 20-day average and closed green above it. Buy next open; stop 1.5 ATR, target 3 ATR, max 10 days.",
+#RULE,hi52,swing,36335,42.4,0.0,0.0,TESTED-,52-week high on volume (swing),"New 52-week closing high (from 6 months of history on) on at least 1.5× average volume. Buy next open; stop 2.5 ATR, target 5 ATR, max 30 days.",
+#RULE,vols,swing,14642,40.1,-0.03,-439.26,TESTED-,Volume surge (swing),"Volume at least 3× its 20-day average, up 4% or more, closing in the top 25% of the range, above the 50-day average. Buy next open; stop 2 ATR, target 4 ATR, max 15 days.",
 #INDEX,NIFTY,25761.15,25532.85,25562.55,25618.85,25647.0,25590.7,25704.85,25476.55,25847.15,25390.55,0.22
 #INDEX,BANKNIFTY,63918.45,62876.5,62906.95,63233.97,63397.48,63070.46,63591.43,62549.48,64275.92,62192.02,0.52
-#NOTE,Back-test on 259 sessions of NSE bhavcopies (daily bars). Fill/exit order from the OHLC path assumption (up-close day: open-low-high-close; down-close day: open-high-low-close); a gap through the trigger fills at the open; no stop/target hit = exit at the close (15:15 proxy). Costs 0.10% (intraday) / 0.25% (swing) per round trip.
-#NOTE,"Only rules with >= 30 back-test trades and a positive average R (path model) are listed; the worst-case column assumes the stop was hit whenever the day reached it. Past results on one year of data are not a promise. Size: ₹1,00,000 capital, 1% (₹1,000) risk per trade."
-#NOTE,Market proxy for the swing modes: equal-weight index of liquid NSE stocks (not the official Nifty 500).
-#CONV,quick,-1,1,0,,0.106,0,0.0,0.0,216,0.106,66.2,0,0.0,0.0
-#CONV,darvas,-1,1,0,-0.307,-0.047,0,0.0,0.0,309,-0.135,41.1,0,0.0,0.0
-#CONV,cpr,4,-1,1,0.175,0.161,1290,0.027,42.09,3035,0.108,47.45,1291,0.145,50.19
-#CONV,pb20,5,1,1,0.322,0.032,258,-0.375,29.46,259,-0.481,27.41,259,-0.18,33.98
-#CONV,gapgo,2,1,1,0.514,0.317,353,-0.003,42.21,353,0.254,49.01,354,0.388,54.52
-#CONV,nr7id,-1,1,0,0.165,0.186,0,0.0,0.0,4189,0.131,46.93,0,0.0,0.0
-#CONV,hi52,0,1,1,-0.329,-0.383,853,-0.152,35.17,853,-0.132,34.94,854,-0.044,38.29
-#CONV,gapfade,4,1,1,-0.062,-0.155,871,-0.183,50.63,1353,-0.111,53.95,872,-0.046,57.57
-#CONV,nr7,5,-1,1,0.26,0.184,2403,0.08,43.61,2404,0.101,47.3,2404,0.201,52.95
-#CONV,pdh,5,-1,1,0.052,-0.012,6152,-0.077,40.26,6153,-0.043,44.21,6153,0.074,51.52
-#CONV,daily,-1,1,0,,0.056,0,0.0,0.0,13,0.056,69.23,0,0.0,0.0
-#CONV,vols,2,-1,1,-0.131,-0.162,621,-0.127,37.68,621,-0.024,42.19,622,0.096,46.95
-#CONV,brk,-1,1,0,-0.197,-0.184,0,0.0,0.0,2550,-0.063,38.04,0,0.0,0.0
-#CONV,washout,-1,1,0,,0.283,0,0.0,0.0,192,0.283,65.1,0,0.0,0.0
-RANK,SYMBOL,NAME,RULE,KIND,SIDE,TRIGGER,STOP,TARGET,EXIT,QTY,RISK_RS,FNO,WHEN,CONV,CONV_WIN,CONV_N,HC,WHY
-1,BELRISE,Belrise Industries Limited,gapgo,intraday,IF GAP,283.85,0.0,0.0,15:15,268,3.73,0,"If it opens at or above ₹283.85: buy above open + ₹0.93 after 9:30, stop open − ₹2.79, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-2,KALAMANDIR,Sai Silks (Kalamandir) Limited,gapgo,intraday,IF GAP,101.15,0.0,0.0,15:15,480,2.08,0,"If it opens at or above ₹101.15: buy above open + ₹0.52 after 9:30, stop open − ₹1.56, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-3,AFFLE,Affle 3i Limited,gapgo,intraday,IF GAP,1605.0,0.0,0.0,15:15,42,23.73,0,"If it opens at or above ₹1,605: buy above open + ₹5.93 after 9:30, stop open − ₹17.79, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-4,POLYMED,Poly Medicure Limited,gapgo,intraday,IF GAP,1943.75,0.0,0.0,15:15,37,26.9,0,"If it opens at or above ₹1,944: buy above open + ₹6.73 after 9:30, stop open − ₹20.18, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-5,AZAD,Azad Engineering Limited,gapgo,intraday,IF GAP,2948.95,0.0,0.0,15:15,25,39.93,0,"If it opens at or above ₹2,949: buy above open + ₹9.98 after 9:30, stop open − ₹29.94, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-6,PRIVISCL,Privi Speciality Chemicals Limited,gapgo,intraday,IF GAP,4243.9,0.0,0.0,15:15,23,40.85,0,"If it opens at or above ₹4,244: buy above open + ₹10.21 after 9:30, stop open − ₹30.64, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-7,IVALUE,Ivalue Infosolutions Limited,gapgo,intraday,IF GAP,326.85,0.0,0.0,15:15,111,9.0,0,"If it opens at or above ₹326.85: buy above open + ₹2.25 after 9:30, stop open − ₹6.75, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-8,APLLTD,Alembic Pharmaceuticals Limited,gapgo,intraday,IF GAP,1196.5,0.0,0.0,15:15,63,15.63,0,"If it opens at or above ₹1,197: buy above open + ₹3.91 after 9:30, stop open − ₹11.72, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-9,HAL,Hindustan Aeronautics Limited,gapgo,intraday,IF GAP,5965.05,0.0,0.0,15:15,16,61.4,1,"If it opens at or above ₹5,965: buy above open + ₹15.35 after 9:30, stop open − ₹46.05, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-10,ENGINERSIN,Engineers India Limited,gapgo,intraday,IF GAP,331.95,0.0,0.0,15:15,194,5.14,0,"If it opens at or above ₹331.95: buy above open + ₹1.29 after 9:30, stop open − ₹3.86, target 2R, exit 15:15.",0.388,54.52,354,1,heavy volume
-11,VAIBHAVGBL,Vaibhav Global Limited,nr7,intraday,SELL,147.55,148.9,144.85,15:15,677,913.95,0,"After 9:30: sell below ₹147.55, stop ₹148.90, target ₹144.85, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-12,KANOHAR,Kanohar Electricals Limited,nr7,intraday,SELL,894.55,905.65,872.35,15:15,90,999.0,0,"After 9:30: sell below ₹894.55, stop ₹905.65, target ₹872.35, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-13,EDELWEISS,Edelweiss Financial Services Limited,nr7,intraday,SELL,110.3,111.35,108.25,15:15,906,951.3,0,"After 9:30: sell below ₹110.30, stop ₹111.35, target ₹108.25, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-14,REDINGTON,Redington Limited,nr7,intraday,SELL,303.45,306.3,297.75,15:15,329,937.65,0,"After 9:30: sell below ₹303.45, stop ₹306.30, target ₹297.75, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-15,PRAJIND,Praj Industries Limited,nr7,intraday,SELL,228.4,230.3,224.55,15:15,437,830.3,0,"After 9:30: sell below ₹228.40, stop ₹230.30, target ₹224.55, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-16,APCOTEXIND,Apcotex Industries Limited,nr7,intraday,SELL,476.8,482.0,466.4,15:15,192,998.4,0,"After 9:30: sell below ₹476.80, stop ₹482.00, target ₹466.40, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-17,HBLENGINE,HBL Engineering Limited,nr7,intraday,SELL,717.85,723.55,706.5,15:15,139,792.3,0,"After 9:30: sell below ₹717.85, stop ₹723.55, target ₹706.50, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-18,BANDHANBNK,Bandhan Bank Limited,nr7,intraday,SELL,150.9,152.75,147.2,15:15,540,999.0,1,"After 9:30: sell below ₹150.90, stop ₹152.75, target ₹147.20, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-19,TATAPOWER,Tata Power Company Limited,nr7,intraday,SELL,321.6,323.2,318.45,15:15,310,496.0,1,"After 9:30: sell below ₹321.60, stop ₹323.20, target ₹318.45, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-20,NBCC,NBCC (India) Limited,nr7,intraday,SELL,71.5,72.1,70.3,15:15,1398,838.8,1,"After 9:30: sell below ₹71.50, stop ₹72.10, target ₹70.30, exit 15:15",0.201,52.95,2404,1,below / near the 50-day average
-21,KOTAKBANK,Kotak Mahindra Bank Limited,cpr,intraday,BUY,525.25,521.0,533.75,15:15,190,807.5,1,"After 9:30: buy above ₹525.25, stop ₹521.00, target ₹533.75, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-22,PIIND,PI Industries Limited,cpr,intraday,SELL,1300.55,1323.65,1254.35,15:15,43,993.3,1,"After 9:30: sell below ₹1,301, stop ₹1,324, target ₹1,254, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-23,KPITTECH,KPIT Technologies Limited,cpr,intraday,BUY,568.3,560.8,583.3,15:15,133,997.5,1,"After 9:30: buy above ₹568.30, stop ₹560.80, target ₹583.30, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-24,EMMVEE,Emmvee Photovoltaic Power Limited,cpr,intraday,SELL,217.8,224.4,204.6,15:15,151,996.6,0,"After 9:30: sell below ₹217.80, stop ₹224.40, target ₹204.60, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-25,HUDCO,Housing & Urban Development Corporation Limited,cpr,intraday,SELL,150.0,151.0,148.0,15:15,666,666.0,0,"After 9:30: sell below ₹150.00, stop ₹151.00, target ₹148.00, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-26,PAGEIND,Page Industries Limited,cpr,intraday,SELL,30084.9,30325.1,29604.5,15:15,3,720.6,1,"After 9:30: sell below ₹30,085, stop ₹30,325, target ₹29,605, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-27,TECHNOE,Techno Electric & Engineering Company Limited,cpr,intraday,BUY,997.4,971.95,1048.3,15:15,39,992.55,0,"After 9:30: buy above ₹997.40, stop ₹971.95, target ₹1,048, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-28,ONGC,Oil & Natural Gas Corporation Limited,cpr,intraday,SELL,215.85,217.0,213.55,15:15,463,532.45,1,"After 9:30: sell below ₹215.85, stop ₹217.00, target ₹213.55, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-29,VOLTAS,Voltas Limited,cpr,intraday,SELL,1151.6,1177.15,1100.5,15:15,39,996.45,1,"After 9:30: sell below ₹1,152, stop ₹1,177, target ₹1,101, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-30,ZENSARTECH,Zensar Technologies Limited,cpr,intraday,BUY,572.3,563.25,590.4,15:15,110,995.5,0,"After 9:30: buy above ₹572.30, stop ₹563.25, target ₹590.40, exit 15:15",0.145,50.19,1291,0,far below the 52-week high
-31,AJMERA,Ajmera Realty & Infra India Limited,nr7id,intraday,SELL,134.95,136.5,131.8,15:15,645,999.75,0,"After 9:30: sell below ₹134.95, stop ₹136.50, target ₹131.80, exit 15:15",0.131,46.93,4189,1,
-32,BAJAJHLDNG,Bajaj Holdings & Investment Limited,nr7id,intraday,BUY,11855.85,11729.0,12109.55,15:15,7,887.95,0,"After 9:30: buy above ₹11,856, stop ₹11,729, target ₹12,110, exit 15:15",0.131,46.93,4189,1,
-33,BBOX,Black Box Limited,nr7id,intraday,BUY,1139.45,1120.8,1176.75,15:15,53,988.45,0,"After 9:30: buy above ₹1,139, stop ₹1,121, target ₹1,177, exit 15:15",0.131,46.93,4189,1,
-34,BIOCON,Biocon Limited,nr7id,intraday,BUY,435.6,431.95,442.9,15:15,229,835.85,1,"After 9:30: buy above ₹435.60, stop ₹431.95, target ₹442.90, exit 15:15",0.131,46.93,4189,1,
-35,BRITANNIA,Britannia Industries Limited,nr7id,intraday,BUY,4900.3,4861.95,4977.0,15:15,20,767.0,1,"After 9:30: buy above ₹4,900, stop ₹4,862, target ₹4,977, exit 15:15",0.131,46.93,4189,1,
-36,COLPAL,Colgate Palmolive (India) Limited,nr7id,intraday,SELL,1679.55,1695.8,1647.05,15:15,59,958.75,1,"After 9:30: sell below ₹1,680, stop ₹1,696, target ₹1,647, exit 15:15",0.131,46.93,4189,1,
-37,FAZE3Q,Faze Three Limited,nr7id,intraday,BUY,688.8,676.8,712.85,15:15,83,996.0,0,"After 9:30: buy above ₹688.80, stop ₹676.80, target ₹712.85, exit 15:15",0.131,46.93,4189,1,
-38,HDFCBANK,HDFC Bank Limited,nr7id,intraday,BUY,879.4,873.7,890.8,15:15,113,644.1,1,"After 9:30: buy above ₹879.40, stop ₹873.70, target ₹890.80, exit 15:15",0.131,46.93,4189,1,
-39,HINDPETRO,Hindustan Petroleum Corporation Limited,nr7id,intraday,BUY,395.8,392.35,402.7,15:15,252,869.4,1,"After 9:30: buy above ₹395.80, stop ₹392.35, target ₹402.70, exit 15:15",0.131,46.93,4189,1,
-40,HUDCO,Housing & Urban Development Corporation Limited,nr7id,intraday,SELL,150.0,150.9,148.15,15:15,666,599.4,0,"After 9:30: sell below ₹150.00, stop ₹150.90, target ₹148.15, exit 15:15",0.131,46.93,4189,1,
-41,RATEGAIN,Rategain Travel Technologies Limited,pdh,intraday,SELL,541.3,556.3,511.3,15:15,66,990.0,0,"After 9:30: sell below ₹541.30, stop ₹556.30, target ₹511.30, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-42,IIFL,IIFL Finance Limited,pdh,intraday,SELL,450.75,463.2,425.85,15:15,80,996.0,0,"After 9:30: sell below ₹450.75, stop ₹463.20, target ₹425.85, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-43,FIVESTAR,Five-Star Business Finance Limited,pdh,intraday,SELL,338.15,345.25,323.95,15:15,140,994.0,0,"After 9:30: sell below ₹338.15, stop ₹345.25, target ₹323.95, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-44,RRKABEL,R R Kabel Limited,pdh,intraday,SELL,1601.6,1636.5,1531.75,15:15,28,977.2,0,"After 9:30: sell below ₹1,602, stop ₹1,637, target ₹1,532, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-45,RAIN,Rain Industries Limited,pdh,intraday,SELL,145.5,148.95,138.6,15:15,289,997.05,0,"After 9:30: sell below ₹145.50, stop ₹148.95, target ₹138.60, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-46,PREMIERENE,Premier Energies Limited,pdh,intraday,SELL,690.45,705.85,659.65,15:15,64,985.6,1,"After 9:30: sell below ₹690.45, stop ₹705.85, target ₹659.65, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-47,APTUS,Aptus Value Housing Finance India Limited,pdh,intraday,SELL,157.45,160.25,151.85,15:15,357,999.6,0,"After 9:30: sell below ₹157.45, stop ₹160.25, target ₹151.85, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-48,INDIAGLYCO,India Glycols Limited,pdh,intraday,SELL,245.9,252.4,232.9,15:15,153,994.5,0,"After 9:30: sell below ₹245.90, stop ₹252.40, target ₹232.90, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-49,HFCL,HFCL Limited,pdh,intraday,SELL,173.9,178.55,164.6,15:15,215,999.75,0,"After 9:30: sell below ₹173.90, stop ₹178.55, target ₹164.60, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-50,WAAREEENER,Waaree Energies Limited,pdh,intraday,SELL,1988.2,2029.65,1905.35,15:15,24,994.8,1,"After 9:30: sell below ₹1,988, stop ₹2,030, target ₹1,905, exit 15:15",0.074,51.52,6153,0,below / near the 50-day average
-51,EICHERMOT,Eicher Motors Limited,gapfade,intraday,IF GAP,8363.0,0.0,8363.0,15:15,11,0.0,1,"If it opens ₹8,388–₹8,447 (0.3–1% up): sell at 9:30, target ₹8,363, stop = open + gap. If it opens 0.3–1% down: buy, target ₹8,363.",-0.046,57.57,872,0,near the 52-week high
-52,MARICO,Marico Limited,gapfade,intraday,IF GAP,950.0,0.0,950.0,15:15,104,0.0,1,"If it opens ₹952.85–₹959.50 (0.3–1% up): sell at 9:30, target ₹950.00, stop = open + gap. If it opens 0.3–1% down: buy, target ₹950.00.",-0.046,57.57,872,0,near the 52-week high
-53,MANKIND,Mankind Pharma Limited,gapfade,intraday,IF GAP,2796.6,0.0,2796.6,15:15,35,0.0,1,"If it opens ₹2,805–₹2,825 (0.3–1% up): sell at 9:30, target ₹2,797, stop = open + gap. If it opens 0.3–1% down: buy, target ₹2,797.",-0.046,57.57,872,0,near the 52-week high
-54,DLF,DLF Limited,gapfade,intraday,IF GAP,791.1,0.0,791.1,15:15,125,0.0,1,"If it opens ₹793.45–₹799.00 (0.3–1% up): sell at 9:30, target ₹791.10, stop = open + gap. If it opens 0.3–1% down: buy, target ₹791.10.",-0.046,57.57,872,0,near the 52-week high
-55,DIVISLAB,Divi's Laboratories Limited,gapfade,intraday,IF GAP,12600.0,0.0,12600.0,15:15,7,0.0,1,"If it opens ₹12,638–₹12,726 (0.3–1% up): sell at 9:30, target ₹12,600, stop = open + gap. If it opens 0.3–1% down: buy, target ₹12,600.",-0.046,57.57,872,0,near the 52-week high
-56,ICICIBANK,ICICI Bank Limited,gapfade,intraday,IF GAP,1624.4,0.0,1624.4,15:15,61,0.0,1,"If it opens ₹1,629–₹1,641 (0.3–1% up): sell at 9:30, target ₹1,624, stop = open + gap. If it opens 0.3–1% down: buy, target ₹1,624.",-0.046,57.57,872,0,near the 52-week high
-57,TORNTPHARM,Torrent Pharmaceuticals Limited,gapfade,intraday,IF GAP,5124.5,0.0,5124.5,15:15,19,0.0,1,"If it opens ₹5,140–₹5,176 (0.3–1% up): sell at 9:30, target ₹5,125, stop = open + gap. If it opens 0.3–1% down: buy, target ₹5,125.",-0.046,57.57,872,0,near the 52-week high
-58,INDHOTEL,The Indian Hotels Company Limited,gapfade,intraday,IF GAP,895.85,0.0,895.85,15:15,110,0.0,1,"If it opens ₹898.55–₹904.80 (0.3–1% up): sell at 9:30, target ₹895.85, stop = open + gap. If it opens 0.3–1% down: buy, target ₹895.85.",-0.046,57.57,872,0,near the 52-week high
-59,HDFCSML250,HDFCAMC - HDFCSML250,gapfade,intraday,IF GAP,181.0,0.0,181.0,15:15,549,0.0,0,"If it opens ₹181.55–₹182.85 (0.3–1% up): sell at 9:30, target ₹181.00, stop = open + gap. If it opens 0.3–1% down: buy, target ₹181.00.",-0.046,57.57,872,0,near the 52-week high
-60,INDIGO,InterGlobe Aviation Limited,gapfade,intraday,IF GAP,5545.0,0.0,5545.0,15:15,17,0.0,1,"If it opens ₹5,562–₹5,600 (0.3–1% up): sell at 9:30, target ₹5,545, stop = open + gap. If it opens 0.3–1% down: buy, target ₹5,545.",-0.046,57.57,872,0,near the 52-week high
-61,ENGINERSIN,Engineers India Limited,vols,swing,BUY,325.65,299.95,377.05,max 15 days,38,976.6,0,Buy at the open (near ₹325.65),0.096,46.95,622,0,light volume
-62,METROPOLIS,Metropolis Healthcare Limited,vols,swing,BUY,662.8,623.1,742.2,max 15 days,25,992.5,0,Buy at the open (near ₹662.80),0.096,46.95,622,0,light volume
-63,APLLTD,Alembic Pharmaceuticals Limited,vols,swing,BUY,1178.8,1100.65,1335.05,max 15 days,12,937.8,0,"Buy at the open (near ₹1,179)",0.096,46.95,622,0,light volume
-64,PRIVISCL,Privi Speciality Chemicals Limited,vols,swing,BUY,4181.2,3976.95,4589.7,max 15 days,4,817.0,0,"Buy at the open (near ₹4,181)",-0.024,42.19,621,0,middle volume vs average
-65,ROSSTECH,Rossell Techsys Limited,hi52,swing,BUY,1747.0,1522.8,2195.45,max 30 days,4,896.8,0,"Buy at the open (near ₹1,747)",-0.044,38.29,854,0,high volatility
-66,PARAS,Paras Defence and Space Technologies Limited,hi52,swing,BUY,1613.4,1418.6,2002.95,max 30 days,5,974.0,0,"Buy at the open (near ₹1,613)",-0.044,38.29,854,0,high volatility
-67,UNIMECH,Unimech Aerospace and Manufacturing Limited,hi52,swing,BUY,2027.1,1787.5,2506.35,max 30 days,4,958.4,0,"Buy at the open (near ₹2,027)",-0.044,38.29,854,0,high volatility
-68,APLLTD,Alembic Pharmaceuticals Limited,brk,swing,BUY,1178.8,1100.65,1335.05,max 20 days,12,937.8,0,"Buy at the open (near ₹1,179)",-0.063,38.04,2550,0,
-69,BELRISE,Belrise Industries Limited,brk,swing,BUY,279.65,261.05,316.9,max 20 days,53,986.86,0,Buy at the open (near ₹279.65),-0.063,38.04,2550,0,
-70,CROMPTON,Crompton Greaves Consumer Electricals Limited,brk,swing,BUY,226.5,209.15,261.15,max 20 days,57,988.95,1,Buy at the open (near ₹226.50),-0.063,38.04,2550,0,
-71,ENGINERSIN,Engineers India Limited,brk,swing,BUY,325.65,299.95,377.05,max 20 days,38,976.6,0,Buy at the open (near ₹325.65),-0.063,38.04,2550,0,
-72,GSPCROP,GSP Crop Science Limited,brk,swing,BUY,527.45,482.75,616.85,max 20 days,22,983.4,0,Buy at the open (near ₹527.45),-0.063,38.04,2550,0,
-73,JSWHL,JSW Holdings Limited,brk,swing,BUY,12622.0,11781.15,14303.7,max 20 days,1,840.85,0,"Buy at the open (near ₹12,622)",-0.063,38.04,2550,0,
-74,METROPOLIS,Metropolis Healthcare Limited,brk,swing,BUY,662.8,623.1,742.2,max 20 days,25,992.5,0,Buy at the open (near ₹662.80),-0.063,38.04,2550,0,
-75,PGIL,Pearl Global Industries Limited,brk,swing,BUY,1760.8,1626.3,2029.75,max 20 days,7,941.5,0,"Buy at the open (near ₹1,761)",-0.063,38.04,2550,0,
-76,AFFLE,Affle 3i Limited,vols,swing,BUY,1581.3,1462.65,1818.55,max 15 days,8,949.2,0,"Buy at the open (near ₹1,581)",-0.127,37.68,621,0,heavy volume
-77,JSWHL,JSW Holdings Limited,vols,swing,BUY,12622.0,11781.15,14303.7,max 15 days,1,840.85,0,"Buy at the open (near ₹12,622)",-0.127,37.68,621,0,heavy volume
-78,BELRISE,Belrise Industries Limited,vols,swing,BUY,279.65,261.05,316.9,max 15 days,53,986.86,0,Buy at the open (near ₹279.65),-0.127,37.68,621,0,heavy volume
-79,ENGINERSIN,Engineers India Limited,hi52,swing,BUY,325.65,293.5,389.9,max 30 days,31,996.65,0,Buy at the open (near ₹325.65),-0.132,34.94,853,0,middle volatility
-80,AETHER,Aether Industries Limited,hi52,swing,BUY,2030.4,1848.25,2394.65,max 30 days,5,910.75,0,"Buy at the open (near ₹2,030)",-0.132,34.94,853,0,middle volatility
-81,APLLTD,Alembic Pharmaceuticals Limited,darvas,swing,BUY,1178.8,1061.6,1413.2,max 20 days,8,937.6,0,"Buy at the open (near ₹1,179)",-0.135,41.1,309,0,
-82,BELRISE,Belrise Industries Limited,darvas,swing,BUY,279.65,251.75,335.55,max 20 days,35,977.2,0,Buy at the open (near ₹279.65),-0.135,41.1,309,0,
-83,ENGINERSIN,Engineers India Limited,darvas,swing,BUY,325.65,295.25,386.45,max 20 days,32,972.8,0,Buy at the open (near ₹325.65),-0.135,41.1,309,0,
-84,VENUSPIPES,Venus Pipes & Tubes Limited,darvas,swing,BUY,1815.3,1626.25,2193.4,max 20 days,5,945.25,0,"Buy at the open (near ₹1,815)",-0.135,41.1,309,0,
-85,SEDEMAC,SEDEMAC Mechatronics Limited,hi52,swing,BUY,3709.5,3378.35,4371.8,max 30 days,3,993.45,0,"Buy at the open (near ₹3,710)",-0.152,35.17,853,0,low volatility
-86,BELRISE,Belrise Industries Limited,hi52,swing,BUY,279.65,256.4,326.25,max 30 days,42,977.34,0,Buy at the open (near ₹279.65),-0.152,35.17,853,0,low volatility
-87,APLLTD,Alembic Pharmaceuticals Limited,hi52,swing,BUY,1178.8,1081.15,1374.15,max 30 days,10,976.5,0,"Buy at the open (near ₹1,179)",-0.152,35.17,853,0,low volatility
-88,PDSL,PDS Limited,pb20,swing,BUY,467.1,433.0,535.3,max 10 days,29,988.9,0,Buy at the open (near ₹467.10),-0.18,33.98,259,0,well above the 50-day average
-89,SHARDAMOTR,Sharda Motor Industries Limited,pb20,swing,BUY,1119.3,1054.8,1248.25,max 10 days,15,967.5,0,"Buy at the open (near ₹1,119)",-0.18,33.98,259,0,well above the 50-day average
-90,ACUTAAS,Acutaas Chemicals Limited,pb20,swing,BUY,4356.1,4154.35,4759.55,max 10 days,4,807.0,1,"Buy at the open (near ₹4,356)",-0.18,33.98,259,0,well above the 50-day average
-91,LUMAXTECH,Lumax Auto Technologies Limited,pb20,swing,BUY,2486.5,2342.25,2774.95,max 10 days,6,865.5,0,"Buy at the open (near ₹2,487)",-0.18,33.98,259,0,well above the 50-day average
-92,DALMIASUG,Dalmia Bharat Sugar and Industries Limited,pb20,swing,BUY,537.3,498.7,614.5,max 10 days,25,965.0,0,Buy at the open (near ₹537.30),-0.18,33.98,259,0,well above the 50-day average
-93,EIHOTEL,EIH Limited,pb20,swing,BUY,361.45,342.15,400.05,max 10 days,51,984.3,0,Buy at the open (near ₹361.45),-0.18,33.98,259,0,well above the 50-day average
-94,ITCHOTELS,ITC Hotels Limited,pb20,swing,BUY,200.6,192.05,217.7,max 10 days,117,999.18,0,Buy at the open (near ₹200.60),-0.18,33.98,259,0,well above the 50-day average
-95,ENGINERSIN,Engineers India Limited,pb20,swing,BUY,325.65,306.35,364.2,max 10 days,51,984.3,0,Buy at the open (near ₹325.65),-0.18,33.98,259,0,well above the 50-day average
+#NOTE,"Swing rules: tested on 2012–2026 NSE daily prices including delisted stocks; buy at the next open, 0.25% costs, the stop counted first when a day touched both. The figure shown is the weaker of two halves."
+#NOTE,"Intraday rules: replayed on real intraday bars, stop counted first when the path inside a bar is unknown, 0.15% costs and slippage. Only a rule that makes money there may make a call."
+#NOTE,"Market tonight: 51% of liquid stocks above their 50-day average, market RSI(2) 18."
+RANK,SYMBOL,NAME,RULE,KIND,SIDE,TRIGGER,STOP,TARGET,EXIT,QTY,RISK_RS,FNO,WHEN,CONV,CONV_WIN,CONV_N,HC,WHY,OK
+1,ADANIPOWER,Adani Power Limited,pdh,intraday,SELL,186.0,188.7,180.65,15:15,370,999.0,1,"After 9:30: sell below ₹186.00, stop ₹188.70, target ₹180.65, exit 15:15",-0.017,47.5,21111,0,,0
+2,TATASTEEL,Tata Steel Limited,pdh,intraday,SELL,160.1,161.95,156.45,15:15,540,999.0,1,"After 9:30: sell below ₹160.10, stop ₹161.95, target ₹156.45, exit 15:15",-0.017,47.5,21111,0,,0
+3,PAYTM,One 97 Communications Limited,pdh,intraday,SELL,1635.6,1662.7,1581.35,15:15,36,975.6,1,"After 9:30: sell below ₹1,636, stop ₹1,663, target ₹1,581, exit 15:15",-0.017,47.5,21111,0,,0
+4,ADANIGREEN,Adani Green Energy Limited,pdh,intraday,SELL,1086.25,1105.45,1047.85,15:15,52,998.4,1,"After 9:30: sell below ₹1,086, stop ₹1,105, target ₹1,048, exit 15:15",-0.017,47.5,21111,0,,0
+5,ADANIENSOL,Adani Energy Solutions Limited,pdh,intraday,SELL,1259.55,1282.1,1214.5,15:15,44,992.2,1,"After 9:30: sell below ₹1,260, stop ₹1,282, target ₹1,215, exit 15:15",-0.017,47.5,21111,0,,0
+6,ASHOKLEY,Ashok Leyland Limited,pdh,intraday,SELL,143.85,145.85,139.8,15:15,500,1000.0,1,"After 9:30: sell below ₹143.85, stop ₹145.85, target ₹139.80, exit 15:15",-0.017,47.5,21111,0,,0
+7,TMPV,Tata Motors Passenger Vehicles Limited,pdh,intraday,SELL,249.9,253.55,242.55,15:15,273,996.45,1,"After 9:30: sell below ₹249.90, stop ₹253.55, target ₹242.55, exit 15:15",-0.017,47.5,21111,0,,0
+8,POLYCAB,Polycab India Limited,pdh,intraday,SELL,7321.85,7414.5,7136.5,15:15,10,926.5,1,"After 9:30: sell below ₹7,322, stop ₹7,415, target ₹7,137, exit 15:15",-0.017,47.5,21111,0,,0
+9,IIFL,IIFL Finance Limited,pdh,intraday,SELL,450.75,463.2,425.85,15:15,80,996.0,0,"After 9:30: sell below ₹450.75, stop ₹463.20, target ₹425.85, exit 15:15",-0.017,47.5,21111,0,,0
+10,VEDL,Vedanta Limited,pdh,intraday,SELL,224.0,227.2,217.55,15:15,312,998.4,1,"After 9:30: sell below ₹224.00, stop ₹227.20, target ₹217.55, exit 15:15",-0.017,47.5,21111,0,,0
+11,HDFCBANK,HDFC Bank Limited,gapgo,intraday,IF GAP,881.5,0.0,0.0,15:15,113,6.82,1,"If it opens at or above ₹881.50: buy above open + ₹1.71 after 9:30, stop open − ₹5.12, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+12,BSE,BSE Limited,gapgo,intraday,IF GAP,4386.95,0.0,0.0,15:15,18,53.94,1,"If it opens at or above ₹4,387: buy above open + ₹13.49 after 9:30, stop open − ₹40.46, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+13,MCX,Multi Commodity Exchange of India Limited,gapgo,intraday,IF GAP,4152.25,0.0,0.0,15:15,18,54.39,1,"If it opens at or above ₹4,152: buy above open + ₹13.60 after 9:30, stop open − ₹40.80, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+14,COFORGE,Coforge Limited,gapgo,intraday,IF GAP,2343.65,0.0,0.0,15:15,35,27.85,1,"If it opens at or above ₹2,344: buy above open + ₹6.96 after 9:30, stop open − ₹20.89, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+15,ETERNAL,ETERNAL LIMITED,gapgo,intraday,IF GAP,409.2,0.0,0.0,15:15,243,3.96,1,"If it opens at or above ₹409.20: buy above open + ₹0.99 after 9:30, stop open − ₹2.97, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+16,KOTAKBANK,Kotak Mahindra Bank Limited,gapgo,intraday,IF GAP,529.85,0.0,0.0,15:15,188,4.37,1,"If it opens at or above ₹529.85: buy above open + ₹1.09 after 9:30, stop open − ₹3.28, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+17,GROWW,Billionbrains Garage Ventures Limited,gapgo,intraday,IF GAP,247.7,0.0,0.0,15:15,334,2.99,0,"If it opens at or above ₹247.70: buy above open + ₹0.75 after 9:30, stop open − ₹2.24, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+18,DIVISLAB,Divi's Laboratories Limited,gapgo,intraday,IF GAP,12789.0,0.0,0.0,15:15,7,119.57,1,"If it opens at or above ₹12,789: buy above open + ₹29.89 after 9:30, stop open − ₹89.67, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+19,LT,Larsen & Toubro Limited,gapgo,intraday,IF GAP,4363.75,0.0,0.0,15:15,22,29.57,1,"If it opens at or above ₹4,364: buy above open + ₹7.39 after 9:30, stop open − ₹22.18, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+20,MEESHO,Meesho Limited,gapgo,intraday,IF GAP,274.65,0.0,0.0,15:15,243,4.1,0,"If it opens at or above ₹274.65: buy above open + ₹1.03 after 9:30, stop open − ₹3.08, target 2R, exit 15:15.",-0.144,36.4,2540,0,,0
+21,HDFCBANK,HDFC Bank Limited,gapfade,intraday,IF GAP,868.45,0.0,868.45,15:15,114,0.0,1,"If it opens ₹871.05–₹877.15 (0.3–1% up): sell at 9:30, target ₹868.45, stop = open + gap. If it opens 0.3–1% down: buy, target ₹868.45.",-0.335,48.24,12543,0,,0
+22,ICICIBANK,ICICI Bank Limited,gapfade,intraday,IF GAP,1624.4,0.0,1624.4,15:15,61,0.0,1,"If it opens ₹1,629–₹1,641 (0.3–1% up): sell at 9:30, target ₹1,624, stop = open + gap. If it opens 0.3–1% down: buy, target ₹1,624.",-0.335,48.24,12543,0,,0
+23,BHARTIARTL,Bharti Airtel Limited,gapfade,intraday,IF GAP,2016.9,0.0,2016.9,15:15,49,0.0,1,"If it opens ₹2,023–₹2,037 (0.3–1% up): sell at 9:30, target ₹2,017, stop = open + gap. If it opens 0.3–1% down: buy, target ₹2,017.",-0.335,48.24,12543,0,,0
+24,AXISBANK,Axis Bank Limited,gapfade,intraday,IF GAP,1392.5,0.0,1392.5,15:15,71,0.0,1,"If it opens ₹1,397–₹1,406 (0.3–1% up): sell at 9:30, target ₹1,393, stop = open + gap. If it opens 0.3–1% down: buy, target ₹1,393.",-0.335,48.24,12543,0,,0
+25,KOTAKBANK,Kotak Mahindra Bank Limited,gapfade,intraday,IF GAP,522.0,0.0,522.0,15:15,190,0.0,1,"If it opens ₹523.55–₹527.20 (0.3–1% up): sell at 9:30, target ₹522.00, stop = open + gap. If it opens 0.3–1% down: buy, target ₹522.00.",-0.335,48.24,12543,0,,0
+26,DIVISLAB,Divi's Laboratories Limited,gapfade,intraday,IF GAP,12600.0,0.0,12600.0,15:15,7,0.0,1,"If it opens ₹12,638–₹12,726 (0.3–1% up): sell at 9:30, target ₹12,600, stop = open + gap. If it opens 0.3–1% down: buy, target ₹12,600.",-0.335,48.24,12543,0,,0
+27,M&M,Mahindra & Mahindra Limited,gapfade,intraday,IF GAP,3484.6,0.0,3484.6,15:15,28,0.0,1,"If it opens ₹3,495–₹3,519 (0.3–1% up): sell at 9:30, target ₹3,485, stop = open + gap. If it opens 0.3–1% down: buy, target ₹3,485.",-0.335,48.24,12543,0,,0
+28,TATASTEEL,Tata Steel Limited,gapfade,intraday,IF GAP,160.9,0.0,160.9,15:15,617,0.0,1,"If it opens ₹161.40–₹162.50 (0.3–1% up): sell at 9:30, target ₹160.90, stop = open + gap. If it opens 0.3–1% down: buy, target ₹160.90.",-0.335,48.24,12543,0,,0
+29,HINDALCO,Hindalco Industries Limited,gapfade,intraday,IF GAP,920.0,0.0,920.0,15:15,108,0.0,1,"If it opens ₹922.75–₹929.20 (0.3–1% up): sell at 9:30, target ₹920.00, stop = open + gap. If it opens 0.3–1% down: buy, target ₹920.00.",-0.335,48.24,12543,0,,0
+30,MARUTI,Maruti Suzuki India Limited,gapfade,intraday,IF GAP,13639.0,0.0,13639.0,15:15,7,0.0,1,"If it opens ₹13,680–₹13,775 (0.3–1% up): sell at 9:30, target ₹13,639, stop = open + gap. If it opens 0.3–1% down: buy, target ₹13,639.",-0.335,48.24,12543,0,,0
+31,TCS,Tata Consultancy Services Limited,cpr,intraday,SELL,2494.85,2519.25,2446.05,15:15,40,976.0,1,"After 9:30: sell below ₹2,495, stop ₹2,519, target ₹2,446, exit 15:15",-0.362,32.2,6363,0,,0
+32,MOTHERSON,Samvardhana Motherson International Limited,cpr,intraday,SELL,163.1,164.95,159.4,15:15,540,999.0,1,"After 9:30: sell below ₹163.10, stop ₹164.95, target ₹159.40, exit 15:15",-0.362,32.2,6363,0,,0
+33,NTPC,NTPC Limited,cpr,intraday,SELL,317.35,319.4,313.25,15:15,315,645.75,1,"After 9:30: sell below ₹317.35, stop ₹319.40, target ₹313.25, exit 15:15",-0.362,32.2,6363,0,,0
+34,PIIND,PI Industries Limited,cpr,intraday,SELL,1300.55,1323.65,1254.35,15:15,43,993.3,1,"After 9:30: sell below ₹1,301, stop ₹1,324, target ₹1,254, exit 15:15",-0.362,32.2,6363,0,,0
+35,INDHOTEL,The Indian Hotels Company Limited,cpr,intraday,SELL,888.0,896.85,870.3,15:15,112,991.2,1,"After 9:30: sell below ₹888.00, stop ₹896.85, target ₹870.30, exit 15:15",-0.362,32.2,6363,0,,0
+36,COALINDIA,Coal India Limited,cpr,intraday,SELL,385.3,387.7,380.5,15:15,259,621.6,1,"After 9:30: sell below ₹385.30, stop ₹387.70, target ₹380.50, exit 15:15",-0.362,32.2,6363,0,,0
+37,CHOLAFIN,Cholamandalam Investment and Finance Company Limited,cpr,intraday,SELL,1724.45,1746.6,1680.15,15:15,45,996.75,1,"After 9:30: sell below ₹1,724, stop ₹1,747, target ₹1,680, exit 15:15",-0.362,32.2,6363,0,,0
+38,ONGC,Oil & Natural Gas Corporation Limited,cpr,intraday,SELL,215.85,217.0,213.55,15:15,463,532.45,1,"After 9:30: sell below ₹215.85, stop ₹217.00, target ₹213.55, exit 15:15",-0.362,32.2,6363,0,,0
+39,GRASIM,Grasim Industries Limited,cpr,intraday,SELL,3088.45,3115.9,3033.55,15:15,32,878.4,1,"After 9:30: sell below ₹3,088, stop ₹3,116, target ₹3,034, exit 15:15",-0.362,32.2,6363,0,,0
+40,BPCL,Bharat Petroleum Corporation Limited,cpr,intraday,SELL,294.15,297.3,287.85,15:15,317,998.55,1,"After 9:30: sell below ₹294.15, stop ₹297.30, target ₹287.85, exit 15:15",-0.362,32.2,6363,0,,0
+41,SHRIRAMFIN,Shriram Finance Limited,nr7,intraday,SELL,877.55,886.9,858.85,15:15,106,991.1,1,"After 9:30: sell below ₹877.55, stop ₹886.90, target ₹858.85, exit 15:15",-0.39,31.5,7361,0,,0
+42,COALINDIA,Coal India Limited,nr7,intraday,SELL,385.3,387.55,380.85,15:15,259,582.75,1,"After 9:30: sell below ₹385.30, stop ₹387.55, target ₹380.85, exit 15:15",-0.39,31.5,7361,0,,0
+43,CUMMINSIND,Cummins India Limited,nr7,intraday,SELL,4272.85,4312.0,4194.55,15:15,23,900.45,1,"After 9:30: sell below ₹4,273, stop ₹4,312, target ₹4,195, exit 15:15",-0.39,31.5,7361,0,,0
+44,TATAPOWER,Tata Power Company Limited,nr7,intraday,SELL,321.6,323.2,318.45,15:15,310,496.0,1,"After 9:30: sell below ₹321.60, stop ₹323.20, target ₹318.45, exit 15:15",-0.39,31.5,7361,0,,0
+45,BANDHANBNK,Bandhan Bank Limited,nr7,intraday,SELL,150.9,152.75,147.2,15:15,540,999.0,1,"After 9:30: sell below ₹150.90, stop ₹152.75, target ₹147.20, exit 15:15",-0.39,31.5,7361,0,,0
+46,LTF,L&T Finance Limited,nr7,intraday,SELL,262.85,265.9,256.75,15:15,327,997.35,1,"After 9:30: sell below ₹262.85, stop ₹265.90, target ₹256.75, exit 15:15",-0.39,31.5,7361,0,,0
+47,NAM-INDIA,Nippon Life India Asset Management Limited,nr7,intraday,SELL,989.6,1003.45,961.9,15:15,72,997.2,1,"After 9:30: sell below ₹989.60, stop ₹1,003, target ₹961.90, exit 15:15",-0.39,31.5,7361,0,,0
+48,JSWINFRA,JSW Infrastructure Limited,nr7,intraday,SELL,330.6,333.65,324.55,15:15,302,921.1,0,"After 9:30: sell below ₹330.60, stop ₹333.65, target ₹324.55, exit 15:15",-0.39,31.5,7361,0,,0
+49,REDINGTON,Redington Limited,nr7,intraday,SELL,303.45,306.3,297.75,15:15,329,937.65,0,"After 9:30: sell below ₹303.45, stop ₹306.30, target ₹297.75, exit 15:15",-0.39,31.5,7361,0,,0
+50,PRAJIND,Praj Industries Limited,nr7,intraday,SELL,228.4,230.3,224.55,15:15,437,830.3,0,"After 9:30: sell below ₹228.40, stop ₹230.30, target ₹224.55, exit 15:15",-0.39,31.5,7361,0,,0
+51,ICICIGI,ICICI Lombard General Insurance Company Limited,nr7id,intraday,SELL,1627.3,1639.4,1603.1,15:15,61,738.1,1,"After 9:30: sell below ₹1,627, stop ₹1,639, target ₹1,603, exit 15:15",-0.45,29.2,3748,0,,0
+52,PINELABS,Pine Labs Limited,nr7id,intraday,SELL,161.9,163.15,159.4,15:15,617,771.25,0,"After 9:30: sell below ₹161.90, stop ₹163.15, target ₹159.40, exit 15:15",-0.45,29.2,3748,0,,0
+53,RRKABEL,R R Kabel Limited,nr7id,intraday,SELL,1601.6,1619.2,1566.4,15:15,56,985.6,0,"After 9:30: sell below ₹1,602, stop ₹1,619, target ₹1,566, exit 15:15",-0.45,29.2,3748,0,,0
+54,SHIPROCKET,Shiprocket Limited,nr7id,intraday,SELL,114.2,116.05,110.55,15:15,540,999.0,0,"After 9:30: sell below ₹114.20, stop ₹116.05, target ₹110.55, exit 15:15",-0.45,29.2,3748,0,,0
+55,COLPAL,Colgate Palmolive (India) Limited,nr7id,intraday,SELL,1679.55,1695.8,1647.05,15:15,59,958.75,1,"After 9:30: sell below ₹1,680, stop ₹1,696, target ₹1,647, exit 15:15",-0.45,29.2,3748,0,,0
+56,MILKYMIST,Milky Mist Dairy Food Limited,nr7id,intraday,SELL,306.85,310.3,299.95,15:15,289,997.05,0,"After 9:30: sell below ₹306.85, stop ₹310.30, target ₹299.95, exit 15:15",-0.45,29.2,3748,0,,0
+57,HUDCO,Housing & Urban Development Corporation Limited,nr7id,intraday,SELL,150.0,150.9,148.15,15:15,666,599.4,0,"After 9:30: sell below ₹150.00, stop ₹150.90, target ₹148.15, exit 15:15",-0.45,29.2,3748,0,,0
+58,AJMERA,Ajmera Realty & Infra India Limited,nr7id,intraday,SELL,134.95,136.5,131.8,15:15,645,999.75,0,"After 9:30: sell below ₹134.95, stop ₹136.50, target ₹131.80, exit 15:15",-0.45,29.2,3748,0,,0
+59,MANINDS,Man Industries (India) Limited,nr7id,intraday,SELL,639.7,649.9,619.3,15:15,98,999.6,0,"After 9:30: sell below ₹639.70, stop ₹649.90, target ₹619.30, exit 15:15",-0.45,29.2,3748,0,,0
+60,SAREGAMA,Saregama India Limited,nr7id,intraday,SELL,569.7,573.95,561.2,15:15,175,743.75,0,"After 9:30: sell below ₹569.70, stop ₹573.95, target ₹561.20, exit 15:15",-0.45,29.2,3748,0,,0
+61,MACPOWER,Macpower CNC Machines Limited,leadip,swing,BUY,2464.9,1778.4,3563.25,max 20 days,1,686.5,0,"Buy at the open (near ₹2,465)",0.08,53.5,11023,1,momentum rank 25 of 836,1
+62,FILATEX,Filatex India Limited,leadip,swing,BUY,106.1,76.45,153.5,max 20 days,33,978.12,0,Buy at the open (near ₹106.10),0.08,53.5,11023,1,momentum rank 14 of 836,1
+63,GHCLTEXTIL,GHCL Textiles Limited,leadip,swing,BUY,141.05,105.55,197.85,max 20 days,28,994.0,0,Buy at the open (near ₹141.05),0.08,53.5,11023,1,momentum rank 30 of 836,1
+64,GLAND,Gland Pharma Limited,leadip,swing,BUY,3289.0,2813.15,4050.35,max 20 days,2,951.7,0,"Buy at the open (near ₹3,289)",0.08,53.5,11023,0,momentum rank 13 of 836,1
+65,LENSKART,Lenskart Solutions Limited,leadip,swing,BUY,713.0,617.15,866.35,max 20 days,10,958.5,0,Buy at the open (near ₹713.00),0.08,53.5,11023,0,momentum rank 18 of 836,1
+66,APLLTD,Alembic Pharmaceuticals Limited,darvas,swing,BUY,1178.8,1061.6,1413.2,max 20 days,8,937.6,0,"Buy at the open (near ₹1,179)",0.02,46.4,17879,0,,0
+67,ENGINERSIN,Engineers India Limited,darvas,swing,BUY,325.65,295.25,386.45,max 20 days,32,972.8,0,Buy at the open (near ₹325.65),0.02,46.4,17879,0,,0
+68,VENUSPIPES,Venus Pipes & Tubes Limited,darvas,swing,BUY,1815.3,1626.25,2193.4,max 20 days,5,945.25,0,"Buy at the open (near ₹1,815)",0.02,46.4,17879,0,,0
+69,BELRISE,Belrise Industries Limited,darvas,swing,BUY,279.65,251.75,335.55,max 20 days,35,977.2,0,Buy at the open (near ₹279.65),0.02,46.4,17879,0,,0
+70,GCSL,Gretex Corporate Services Limited,hi52,swing,BUY,915.4,869.25,1007.7,max 30 days,21,969.15,0,Buy at the open (near ₹915.40),0.0,42.4,36335,0,,0
+71,UNIMECH,Unimech Aerospace and Manufacturing Limited,hi52,swing,BUY,2027.1,1787.5,2506.35,max 30 days,4,958.4,0,"Buy at the open (near ₹2,027)",0.0,42.4,36335,0,,0
+72,AETHER,Aether Industries Limited,hi52,swing,BUY,2030.4,1848.25,2394.65,max 30 days,5,910.75,0,"Buy at the open (near ₹2,030)",0.0,42.4,36335,0,,0
+73,ROSSTECH,Rossell Techsys Limited,hi52,swing,BUY,1747.0,1522.8,2195.45,max 30 days,4,896.8,0,"Buy at the open (near ₹1,747)",0.0,42.4,36335,0,,0
+74,APLLTD,Alembic Pharmaceuticals Limited,hi52,swing,BUY,1178.8,1081.15,1374.15,max 30 days,10,976.5,0,"Buy at the open (near ₹1,179)",0.0,42.4,36335,0,,0
+75,ACUTAAS,Acutaas Chemicals Limited,hi52,swing,BUY,4356.1,4019.9,5028.55,max 30 days,2,672.4,1,"Buy at the open (near ₹4,356)",0.0,42.4,36335,0,,0
+76,SEDEMAC,SEDEMAC Mechatronics Limited,hi52,swing,BUY,3709.5,3378.35,4371.8,max 30 days,3,993.45,0,"Buy at the open (near ₹3,710)",0.0,42.4,36335,0,,0
+77,AUROPHARMA,Aurobindo Pharma Limited,hi52,swing,BUY,1939.2,1827.4,2162.8,max 30 days,8,894.4,1,"Buy at the open (near ₹1,939)",0.0,42.4,36335,0,,0
+78,CYIENTDLM,Cyient DLM Limited,pb20,swing,BUY,869.85,811.25,987.05,max 10 days,17,996.2,0,Buy at the open (near ₹869.85),-0.01,41.9,27731,0,,0
+79,MEESHO,Meesho Limited,pb20,swing,BUY,270.6,255.2,301.4,max 10 days,64,985.6,0,Buy at the open (near ₹270.60),-0.01,41.9,27731,0,,0
+80,DALMIASUG,Dalmia Bharat Sugar and Industries Limited,pb20,swing,BUY,537.3,498.7,614.5,max 10 days,25,965.0,0,Buy at the open (near ₹537.30),-0.01,41.9,27731,0,,0
+81,KDDL,KDDL Limited,pb20,swing,BUY,4558.9,4279.05,5118.6,max 10 days,3,839.55,0,"Buy at the open (near ₹4,559)",-0.01,41.9,27731,0,,0
+82,LUMAXTECH,Lumax Auto Technologies Limited,pb20,swing,BUY,2486.5,2342.25,2774.95,max 10 days,6,865.5,0,"Buy at the open (near ₹2,487)",-0.01,41.9,27731,0,,0
+83,ACUTAAS,Acutaas Chemicals Limited,pb20,swing,BUY,4356.1,4154.35,4759.55,max 10 days,4,807.0,1,"Buy at the open (near ₹4,356)",-0.01,41.9,27731,0,,0
+84,ALIVUS,Alivus Life Sciences Limited,pb20,swing,BUY,1466.5,1397.8,1603.9,max 10 days,14,961.8,0,"Buy at the open (near ₹1,467)",-0.01,41.9,27731,0,,0
+85,SHARDAMOTR,Sharda Motor Industries Limited,pb20,swing,BUY,1119.3,1054.8,1248.25,max 10 days,15,967.5,0,"Buy at the open (near ₹1,119)",-0.01,41.9,27731,0,,0
+86,APLLTD,Alembic Pharmaceuticals Limited,vols,swing,BUY,1178.8,1100.65,1335.05,max 15 days,12,937.8,0,"Buy at the open (near ₹1,179)",-0.03,40.1,14642,0,,0
+87,ENGINERSIN,Engineers India Limited,vols,swing,BUY,325.65,299.95,377.05,max 15 days,38,976.6,0,Buy at the open (near ₹325.65),-0.03,40.1,14642,0,,0
+88,METROPOLIS,Metropolis Healthcare Limited,vols,swing,BUY,662.8,623.1,742.2,max 15 days,25,992.5,0,Buy at the open (near ₹662.80),-0.03,40.1,14642,0,,0
+89,PRIVISCL,Privi Speciality Chemicals Limited,vols,swing,BUY,4181.2,3976.95,4589.7,max 15 days,4,817.0,0,"Buy at the open (near ₹4,181)",-0.03,40.1,14642,0,,0
+90,BELRISE,Belrise Industries Limited,vols,swing,BUY,279.65,261.05,316.9,max 15 days,53,986.86,0,Buy at the open (near ₹279.65),-0.03,40.1,14642,0,,0
+91,AFFLE,Affle 3i Limited,vols,swing,BUY,1581.3,1462.65,1818.55,max 15 days,8,949.2,0,"Buy at the open (near ₹1,581)",-0.03,40.1,14642,0,,0
+92,JSWHL,JSW Holdings Limited,vols,swing,BUY,12622.0,11781.15,14303.7,max 15 days,1,840.85,0,"Buy at the open (near ₹12,622)",-0.03,40.1,14642,0,,0
+93,RPEL,Raghav Productivity Enhancers Limited,daily,swing,BUY,1846.6,1570.85,0.0,max 5 days or RSI(2) > 70,1,275.75,0,"Buy at the open (near ₹1,847), half size",-0.05,61.4,446,0,,0
+94,APLLTD,Alembic Pharmaceuticals Limited,brk,swing,BUY,1178.8,1100.65,1335.05,max 20 days,12,937.8,0,"Buy at the open (near ₹1,179)",-0.06,39.1,24130,0,,0
+95,ENGINERSIN,Engineers India Limited,brk,swing,BUY,325.65,299.95,377.05,max 20 days,38,976.6,0,Buy at the open (near ₹325.65),-0.06,39.1,24130,0,,0
+96,METROPOLIS,Metropolis Healthcare Limited,brk,swing,BUY,662.8,623.1,742.2,max 20 days,25,992.5,0,Buy at the open (near ₹662.80),-0.06,39.1,24130,0,,0
+97,PRIVISCL,Privi Speciality Chemicals Limited,brk,swing,BUY,4181.2,3976.95,4589.7,max 20 days,4,817.0,0,"Buy at the open (near ₹4,181)",-0.06,39.1,24130,0,,0
+98,GSPCROP,GSP Crop Science Limited,brk,swing,BUY,527.45,482.75,616.85,max 20 days,22,983.4,0,Buy at the open (near ₹527.45),-0.06,39.1,24130,0,,0
+99,BELRISE,Belrise Industries Limited,brk,swing,BUY,279.65,261.05,316.9,max 20 days,53,986.86,0,Buy at the open (near ₹279.65),-0.06,39.1,24130,0,,0
+100,PGIL,Pearl Global Industries Limited,brk,swing,BUY,1760.8,1626.3,2029.75,max 20 days,7,941.5,0,"Buy at the open (near ₹1,761)",-0.06,39.1,24130,0,,0
+101,JSWHL,JSW Holdings Limited,brk,swing,BUY,12622.0,11781.15,14303.7,max 20 days,1,840.85,0,"Buy at the open (near ₹12,622)",-0.06,39.1,24130,0,,0

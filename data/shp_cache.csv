@@ -1861,7 +1861,6 @@ HDFCBANK,2026-09-30,2026-10-06,0.0,39.4,31.88,11.75,10.87,https://nsearchives.ns
 HDFCLIFE,2026-06-30,2026-07-21,50.54,19.27,16.57,3.62,3.63,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1698049_21072026022625_WEB.xml
 HDFCLIFE,2026-09-30,2026-10-19,50.53,18.75,16.87,3.67,3.78,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741860_19102026061629_WEB.xml
 HDFIRE,2026-10-19,2026-10-21,85.0,1.29,3.52,2.67,7.5,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1743351_21102026062056_WEB.xml
-HEADSUP,2026-03-31,2026-04-26,13.55,0.42,0.0,0.0,37.5,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1659079_26042026092229_WEB.xml
 HEADSUP,2026-06-30,2026-07-29,13.55,0.42,0.0,0.0,37.5,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1704460_29072026073000_WEB.xml
 HEALTHX,2026-06-30,2026-07-21,74.07,2.29,0.0,2.6,7.46,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1698062_21072026023554_WEB.xml
 HEALTHX,2026-09-30,2026-10-17,74.07,2.32,0.0,2.61,7.33,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740881_17102026052343_WEB.xml
@@ -2614,7 +2613,7 @@ LAURUSLABS,2026-06-30,2026-07-21,27.47,28.0,10.15,3.59,12.64,https://nsearchives
 LAURUSLABS,2026-09-30,2026-10-21,27.47,30.84,8.26,3.6,12.15,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1742798_21102026030442_WEB.xml
 LAXMICOT,2026-06-30,2026-07-13,58.63,0.0,0.0,0.0,22.15,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1691610_13072026053954_WEB.xml
 LAXMICOT,2026-09-30,2026-10-16,58.63,0.0,0.0,0.0,22.07,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740333_16102026063840_WEB.xml
-LAXMIDENTL,2026-06-30,2026-07-20,41.8,30.1,10.11,0.78,9.82,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1696749_20072026032244_WEB.xml
+LAXMIDENTL,2026-06-30,2026-07-20,41.8,30.1,10.11,0.78,9.82,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1765600_15122026052108_WEB.xml
 LAXMIDENTL,2026-09-30,2026-10-19,41.75,6.58,9.77,0.91,11.27,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1742037_19102026075813_WEB.xml
 LAXMIINDIA,2026-06-30,2026-07-16,60.17,1.4,0.0,5.32,14.25,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1693803_16072026112953_WEB.xml
 LAXMIINDIA,2026-09-30,2026-10-16,60.17,1.6,0.0,5.1,14.61,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740189_16102026053639_WEB.xml
@@ -2962,7 +2961,7 @@ MOKSH,2026-09-30,2026-10-21,40.09,4.65,0.0,0.05,32.11,https://nsearchives.nseind
 MOL,2026-06-30,2026-07-14,48.95,0.91,0.0,0.0,33.46,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1692415_14072026052341_WEB.xml
 MOL,2026-09-30,2026-10-13,48.95,0.84,0.0,0.0,32.87,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1736965_13102026042034_WEB.xml
 MOLBIO,2026-08-14,2026-08-20,41.29,1.51,2.25,14.12,5.6,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1717337_24082026044902_WEB.xml
-MOLBIO,2026-09-30,2026-10-15,41.29,1.59,8.03,11.05,2.96,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1762973_02122026063408_WEB.xml
+MOLBIO,2026-09-30,2026-10-15,41.29,1.59,8.03,11.05,2.96,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1767507_23122026122925_WEB.xml
 MOLDTECH,2026-06-30,2026-07-21,50.47,0.18,0.0,0.47,33.47,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1698778_21072026071640_WEB.xml
 MOLDTECH,2026-09-30,2026-10-15,49.85,0.05,0.0,0.49,34.08,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1738744_15102026024959_WEB.xml
 MOLDTKPAC,2026-06-30,2026-07-21,33.21,8.3,19.02,2.79,24.36,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1698913_21072026083203_WEB.xml
@@ -3544,7 +3543,7 @@ PRASOLCHEM,2026-09-15,2026-09-16,75.25,0.18,2.93,3.76,7.32,https://nsearchives.n
 PRASOLCHEM,2026-09-30,2026-10-14,75.25,0.02,4.42,5.77,4.08,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1738044_14102026062200_WEB.xml
 PRAXIS,2026-06-30,2026-07-18,7.23,1.37,0.0,0.26,8.88,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1695844_18072026073307_WEB.xml
 PRAXIS,2026-09-30,2026-10-19,7.23,1.37,0.0,0.26,9.41,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741195_19102026120849_WEB.xml
-PRAXIS,2026-12-07,2026-12-08,5.8,0.88,0.0,0.17,6.28,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1763996_08122026010420_WEB.xml
+PRAXIS,2026-12-07,2026-12-08,5.8,0.88,0.0,0.17,6.28,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1765315_14122026053145_WEB.xml
 PRECAM,2026-06-30,2026-07-21,65.37,0.26,0.0,0.0,15.22,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1697706_21072026102247_WEB.xml
 PRECAM,2026-09-30,2026-10-15,65.37,0.17,0.0,0.0,16.03,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1738797_15102026032022_WEB.xml
 PRECOT,2026-06-30,2026-07-11,61.51,0.0,0.0,0.0,16.0,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1690963_11072026025949_WEB.xml
@@ -5012,7 +5011,7 @@ VMART,2026-06-30,2026-07-20,44.15,16.47,30.12,0.78,4.26,https://nsearchives.nsei
 VMART,2026-09-30,2026-10-15,44.14,16.4,30.12,0.52,4.39,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1738865_15102026035351_WEB.xml
 VMM,2026-06-30,2026-07-09,40.09,20.43,30.58,4.22,3.26,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1689817_09072026042243_WEB.xml
 VMM,2026-09-30,2026-10-07,40.02,18.75,31.75,4.7,3.4,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1733720_07102026012928_WEB.xml
-VMSTMT,2026-06-30,2026-07-21,67.18,2.04,0.0,2.84,20.03,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1698057_21072026022928_WEB.xml
+VMSTMT,2026-06-30,2026-07-21,67.18,2.04,0.0,2.84,20.03,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1762715_01122026060336_WEB.xml
 VMSTMT,2026-09-30,2026-10-09,67.18,2.06,0.0,2.83,18.7,https://nsearchives.nseindia.in/corporate/xbrl/-
 VNL,2026-10-07,2026-10-09,49.4,0.01,0.0,0.29,30.31,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741793_19102026055149_WEB.xml
 VOEPL,2026-06-30,2026-07-04,49.74,11.29,0.0,0.79,13.33,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1688103_04072026120825_WEB.xml

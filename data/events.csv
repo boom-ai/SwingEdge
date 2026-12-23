@@ -1,7 +1,4 @@
 DATE,SYMBOL,KIND,DETAIL
-2026-12-15,CAMLINFINE,BOARD,Fund Raising
-2026-12-15,GULFPETRO,BOARD,Fund Raising/Other business matters
-2026-12-15,KRISHIVAL,BOARD,Other business matters
 2026-12-16,ANSALAPI,BOARD,Fund Raising
 2026-12-16,GAIL,BOARD,Dividend/Other business matters
 2026-12-16,ORCHPHARMA,BOARD,Fund Raising
@@ -38,11 +35,12 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-23,AEROFLEX,BOARD,Fund Raising/Other business matters
 2026-12-23,ANSALAPI,RESULTS,Financial Results
 2026-12-23,ASMS,BOARD,Fund Raising
-2026-12-23,BOSCHLTD,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
 2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
+2026-12-23,BOSCHLTD,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
 2026-12-23,FCL,BOARD,Other business matters
 2026-12-23,INTEGRIS,RESULTS,Financial Results
 2026-12-23,IOC,BOARD,Dividend
+2026-12-23,NDRINVIT,BOARD,Other business matters
 2026-12-23,NECCLTD,BOARD,Bonus/Other business matters
 2026-12-23,SAMBHV,BOARD,Fund Raising
 2026-12-23,SHUKRAMED,BOARD,Dividend/Bonus/Other business matters
@@ -62,6 +60,7 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-28,IRCTC,BOARD,Dividend
 2026-12-28,SILGO,BOARD,Other business matters
 2026-12-28,VIVIMEDLAB,RESULTS,Financial Results
+2026-12-30,83GS2042,ACTION,Ex-date: Interest Payment
 2026-12-30,MILEGEARS,RESULTS,Financial Results/Other business matters
 2026-12-30,MMP,BOARD,Other business matters
 2026-12-30,TECILCHEM,BOARD,Other business matters
@@ -76,13 +75,17 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-16,INDIACEM,RESULTS,Financial Results/Other business matters
 2027-01-18,MANOMAY,BOARD,Bonus/Other business matters
 2027-01-18,ULTRACEMCO,RESULTS,Financial Results
+2027-01-19,LTTS,RESULTS,Financial Results
 2027-01-21,DRREDDY,RESULTS,Financial Results
 2027-01-21,UTIAMC,RESULTS,Financial Results/Other business matters
 2027-01-22,CIPLA,RESULTS,Financial Results
 2027-01-22,COFORGE,RESULTS,Financial Results
 2027-01-22,MASTEK,RESULTS,Financial Results
 2027-01-23,INDUSINDBK,RESULTS,Financial Results
+2027-01-25,CAMS,RESULTS,Financial Results/Dividend
 2027-01-28,BIKAJI,RESULTS,Financial Results/Other business matters
 2027-01-28,MAHLIFE,RESULTS,Financial Results/Other business matters
+2027-01-29,BBL,RESULTS,Financial Results
+2027-01-29,DABUR,RESULTS,Financial Results
 2027-02-02,M&M,RESULTS,Financial Results/Other business matters
 2027-02-03,BOSCHLTD,RESULTS,Financial Results/Other business matters

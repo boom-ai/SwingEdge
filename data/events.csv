@@ -1,7 +1,4 @@
 DATE,SYMBOL,KIND,DETAIL
-2026-12-17,BPL,BOARD,Other business matters
-2026-12-17,ONELIFECAP,BOARD,Fund Raising/Other business matters
-2026-12-17,STCINDIA,BOARD,Other business matters
 2026-12-18,773GS2034,ACTION,Ex-date: Interest Payment
 2026-12-18,ANSALAPI,RESULTS,Financial Results
 2026-12-18,CAMLINFINE,RIGHTS,Ex-date: Rights 51:290 @ Premium Rs 73/-
@@ -14,7 +11,7 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-19,NAGAFERT,RESULTS,Financial Results
 2026-12-19,SUPREMEINF,BOARD,Other business matters
 2026-12-21,813GS2045,ACTION,Ex-date: Interest Payment
-2026-12-21,ARCOTECH,BOARD,Board meeting Rescheduled
+2026-12-21,ARCOTECH,BOARD,Fund Raising/Other business matters
 2026-12-21,GRADIENTE,BOARD,Fund Raising/Other business matters
 2026-12-21,MEDICAMEQ,BOARD,Other business matters
 2026-12-21,NAVKARURB,BOARD,Other business matters
@@ -28,8 +25,8 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-23,AEROFLEX,BOARD,Fund Raising/Other business matters
 2026-12-23,ANSALAPI,RESULTS,Financial Results
 2026-12-23,ASMS,BOARD,Fund Raising
-2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
 2026-12-23,BOSCHLTD,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
+2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
 2026-12-23,FCL,BOARD,Other business matters
 2026-12-23,INTEGRIS,RESULTS,Financial Results
 2026-12-23,IOC,BOARD,Dividend
@@ -60,6 +57,7 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-30,MILEGEARS,RESULTS,Financial Results/Other business matters
 2026-12-30,MMP,BOARD,Other business matters
 2026-12-30,MONEYBOXX,BOARD,Other business matters
+2026-12-30,MONOMARK,RESULTS,Financial Results
 2026-12-30,SUPREMEINF,BOARD,Other business matters
 2026-12-30,TECILCHEM,BOARD,Other business matters
 2026-12-30,UJINPHARMA,RESULTS,Financial Results

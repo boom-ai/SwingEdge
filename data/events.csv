@@ -11,7 +11,7 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-19,NAGAFERT,RESULTS,Financial Results
 2026-12-19,SUPREMEINF,BOARD,Other business matters
 2026-12-21,813GS2045,ACTION,Ex-date: Interest Payment
-2026-12-21,ARCOTECH,BOARD,Fund Raising/Other business matters
+2026-12-21,ARCOTECH,BOARD,Board meeting Rescheduled
 2026-12-21,GRADIENTE,BOARD,Fund Raising/Other business matters
 2026-12-21,MEDICAMEQ,BOARD,Other business matters
 2026-12-21,NAVKARURB,BOARD,Other business matters
@@ -25,8 +25,8 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-23,AEROFLEX,BOARD,Fund Raising/Other business matters
 2026-12-23,ANSALAPI,RESULTS,Financial Results
 2026-12-23,ASMS,BOARD,Fund Raising
-2026-12-23,BOSCHLTD,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
 2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
+2026-12-23,BOSCHLTD,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
 2026-12-23,FCL,BOARD,Other business matters
 2026-12-23,INTEGRIS,RESULTS,Financial Results
 2026-12-23,IOC,BOARD,Dividend
@@ -52,6 +52,7 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-28,SILGO,BOARD,Other business matters
 2026-12-28,VIVIMEDLAB,RESULTS,Financial Results
 2026-12-29,CANFINHOME,DIVIDEND,Ex-date: Interim Dividend - Rs 8.50 Per Share
+2026-12-29,GTECJAINX,BOARD,Other business matters
 2026-12-30,83GS2042,ACTION,Ex-date: Interest Payment
 2026-12-30,IOC,DIVIDEND,Ex-date: Interim Dividend - Rs 3 Per Share
 2026-12-30,MILEGEARS,RESULTS,Financial Results/Other business matters
@@ -96,6 +97,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-27,SHREDIGCEM,RESULTS,Financial Results
 2027-01-28,BIKAJI,RESULTS,Financial Results/Other business matters
 2027-01-28,MAHLIFE,RESULTS,Financial Results/Other business matters
+2027-01-28,MEDPLUS,RESULTS,Financial Results
 2027-01-28,NAVINFLUOR,RESULTS,Financial Results
 2027-01-28,TTKPRESTIG,RESULTS,Financial Results
 2027-01-29,BBL,RESULTS,Financial Results
@@ -105,4 +107,5 @@ DATE,SYMBOL,KIND,DETAIL
 2027-02-02,M&M,RESULTS,Financial Results/Other business matters
 2027-02-03,BOSCHLTD,RESULTS,Financial Results/Other business matters
 2027-02-03,FRACTAL,RESULTS,Financial Results
+2027-02-05,ARE&M,RESULTS,Financial Results
 2027-02-05,TVTODAY,RESULTS,Financial Results

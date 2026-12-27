@@ -1,8 +1,4 @@
 DATE,SYMBOL,KIND,DETAIL
-2026-12-19,CUBEXTUB,BOARD,Other business matters
-2026-12-19,KOTAKBANK,BOARD,Fund Raising
-2026-12-19,NAGAFERT,RESULTS,Financial Results
-2026-12-19,SUPREMEINF,BOARD,Other business matters
 2026-12-21,813GS2045,ACTION,Ex-date: Interest Payment
 2026-12-21,ARCOTECH,BOARD,Board meeting Rescheduled
 2026-12-21,GRADIENTE,BOARD,Fund Raising/Other business matters
@@ -47,6 +43,7 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-29,CANFINHOME,DIVIDEND,Ex-date: Interim Dividend - Rs 8.50 Per Share
 2026-12-29,GTECJAINX,BOARD,Other business matters
 2026-12-30,83GS2042,ACTION,Ex-date: Interest Payment
+2026-12-30,GOODLUCK,BOARD,Other business matters
 2026-12-30,IOC,DIVIDEND,Ex-date: Interim Dividend - Rs 3 Per Share
 2026-12-30,MILEGEARS,RESULTS,Financial Results/Other business matters
 2026-12-30,MMP,BOARD,Other business matters
@@ -55,6 +52,7 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-30,SUPREMEINF,BOARD,Other business matters
 2026-12-30,TECILCHEM,BOARD,Other business matters
 2026-12-30,UJINPHARMA,RESULTS,Financial Results
+2026-12-30,YESBANK,BOARD,Fund Raising
 2026-12-31,SRGHFL,RESULTS,Financial Results
 2027-01-04,PATANJALI,BOARD,Buyback
 2027-01-07,PRISMOYO,RESULTS,Financial Results
@@ -102,3 +100,6 @@ DATE,SYMBOL,KIND,DETAIL
 2027-02-03,FRACTAL,RESULTS,Financial Results
 2027-02-05,ARE&M,RESULTS,Financial Results
 2027-02-05,TVTODAY,RESULTS,Financial Results
+2027-02-10,BASF,RESULTS,Financial Results
+2027-02-10,ENDURANCE,RESULTS,Financial Results
+2027-02-10,MINDTECK,RESULTS,Financial Results/Other business matters

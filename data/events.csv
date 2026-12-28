@@ -14,8 +14,8 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-23,AEROFLEX,BOARD,Fund Raising/Other business matters
 2026-12-23,ANSALAPI,RESULTS,Financial Results
 2026-12-23,ASMS,BOARD,Fund Raising
-2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
 2026-12-23,BOSCHLTD,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
+2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
 2026-12-23,FCL,BOARD,Other business matters
 2026-12-23,INTEGRIS,RESULTS,Financial Results
 2026-12-23,IOC,BOARD,Dividend
@@ -42,6 +42,7 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-28,VIVIMEDLAB,RESULTS,Financial Results
 2026-12-29,CANFINHOME,DIVIDEND,Ex-date: Interim Dividend - Rs 8.50 Per Share
 2026-12-29,GTECJAINX,BOARD,Other business matters
+2026-12-29,VAML,BUYBACK,Ex-date: Buy Back
 2026-12-30,83GS2042,ACTION,Ex-date: Interest Payment
 2026-12-30,GOODLUCK,BOARD,Other business matters
 2026-12-30,IOC,DIVIDEND,Ex-date: Interim Dividend - Rs 3 Per Share
@@ -53,9 +54,12 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-30,TECILCHEM,BOARD,Other business matters
 2026-12-30,UJINPHARMA,RESULTS,Financial Results
 2026-12-30,YESBANK,BOARD,Fund Raising
+2026-12-31,IRCON,DIVIDEND,Ex-date: Interim Dividend - Rs 2 Per Share
+2026-12-31,RVNL,DIVIDEND,Ex-date: Interim Dividend - Re 1 Per Share
 2026-12-31,SRGHFL,RESULTS,Financial Results
 2027-01-04,PATANJALI,BOARD,Buyback
 2027-01-07,PRISMOYO,RESULTS,Financial Results
+2027-01-08,PLASTIBLEN,RESULTS,Financial Results
 2027-01-08,STYLAMIND,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share
 2027-01-11,CRAMC,RESULTS,Financial Results
 2027-01-11,KOHINOOR,BOARD,Fund Raising/Other business matters
@@ -79,21 +83,26 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-21,DRREDDY,RESULTS,Financial Results
 2027-01-21,MANKIND,RESULTS,Financial Results
 2027-01-21,UTIAMC,RESULTS,Financial Results/Other business matters
+2027-01-22,ATUL,RESULTS,Financial Results
 2027-01-22,CIPLA,RESULTS,Financial Results
 2027-01-22,COFORGE,RESULTS,Financial Results
 2027-01-22,MASTEK,RESULTS,Financial Results
 2027-01-23,INDUSINDBK,RESULTS,Financial Results
 2027-01-23,KOTAKBANK,RESULTS,Financial Results
 2027-01-25,CAMS,RESULTS,Financial Results/Dividend
+2027-01-25,MAHLOG,RESULTS,Financial Results/Other business matters
 2027-01-27,SHREDIGCEM,RESULTS,Financial Results
 2027-01-28,BIKAJI,RESULTS,Financial Results/Other business matters
 2027-01-28,MAHLIFE,RESULTS,Financial Results/Other business matters
 2027-01-28,MEDPLUS,RESULTS,Financial Results
+2027-01-28,MHRIL,RESULTS,Financial Results
 2027-01-28,NAVINFLUOR,RESULTS,Financial Results
 2027-01-28,TTKPRESTIG,RESULTS,Financial Results
 2027-01-29,BBL,RESULTS,Financial Results
 2027-01-29,DABUR,RESULTS,Financial Results
+2027-01-29,EXIDEIND,RESULTS,Financial Results
 2027-01-29,NESTLEIND,RESULTS,Financial Results
+2027-01-30,PAKKA,RESULTS,Financial Results/Other business matters
 2027-02-02,LALPATHLAB,RESULTS,Financial Results/Other business matters
 2027-02-02,M&M,RESULTS,Financial Results/Other business matters
 2027-02-03,BOSCHLTD,RESULTS,Financial Results/Other business matters
@@ -102,4 +111,5 @@ DATE,SYMBOL,KIND,DETAIL
 2027-02-05,TVTODAY,RESULTS,Financial Results
 2027-02-10,BASF,RESULTS,Financial Results
 2027-02-10,ENDURANCE,RESULTS,Financial Results
+2027-02-10,MFSL,RESULTS,Financial Results
 2027-02-10,MINDTECK,RESULTS,Financial Results/Other business matters

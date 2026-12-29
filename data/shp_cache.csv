@@ -761,7 +761,7 @@ BLUEDART,2026-09-30,2026-10-20,75.0,3.3,11.76,2.54,4.27,https://nsearchives.nsei
 BLUEJET,2026-06-30,2026-07-06,79.81,0.4,1.72,2.93,9.85,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1690387_10072026034642_WEB.xml
 BLUEJET,2026-07-09,2026-07-14,73.15,0.62,5.18,3.94,9.02,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1691876_14072026101642_WEB.xml
 BLUEJET,2026-09-30,2026-10-08,73.15,0.82,4.1,3.39,10.0,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1734093_08102026105918_WEB.xml
-BLUESTARCO,2026-06-30,2026-07-22,36.5,12.75,21.62,6.63,12.87,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1699615_22072026080442_WEB.xml
+BLUESTARCO,2026-06-30,2026-07-22,36.5,12.75,21.62,6.63,12.87,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1764998_11122026062205_WEB.xml
 BLUESTARCO,2026-09-30,2026-10-17,36.5,12.29,21.65,7.46,12.24,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741009_17102026084603_WEB.xml
 BLUESTONE,2026-06-30,2026-07-23,16.25,34.68,9.18,23.3,4.16,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1699729_23072026113542_WEB.xml
 BLUESTONE,2026-09-30,2026-10-16,16.21,34.17,12.37,20.12,5.84,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740363_16102026065316_WEB.xml
@@ -2116,6 +2116,7 @@ INDRAMEDCO,2026-09-30,2026-10-12,51.0,2.39,0.91,0.86,22.85,https://nsearchives.n
 INDSWFTLAB,2026-06-30,2026-07-20,42.93,10.7,0.0,0.17,13.75,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1697253_20072026061042_WEB.xml
 INDSWFTLAB,2026-09-17,2026-09-25,42.93,10.9,0.0,0.15,13.39,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1728574_25092026065402_WEB.xml
 INDSWFTLAB,2026-09-30,2026-10-15,42.93,10.78,0.0,0.2,13.56,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1739249_15102026062427_WEB.xml
+INDSWFTLAB,2026-12-21,2026-12-29,44.46,9.79,0.0,0.25,13.11,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1770114_29122026065857_WEB.xml
 INDTERRAIN,2026-06-30,2026-07-20,31.55,5.07,0.29,0.0,23.12,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1696524_20072026123418_WEB.xml
 INDTERRAIN,2026-09-30,2026-10-16,31.55,5.07,0.0,0.42,22.88,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1739635_16102026124825_WEB.xml
 INDTONER,2026-10-29,2026-11-03,69.25,0.0,0.0,0.0,17.33,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1755747_10112026095809_WEB.xml
@@ -4574,8 +4575,6 @@ TCC,2026-09-30,2026-10-21,45.68,2.11,0.0,3.22,7.06,https://nsearchives.nseindia.
 TCI,2026-06-30,2026-07-20,68.66,3.04,11.33,1.37,9.34,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1696900_20072026042602_WEB.xml
 TCI,2026-09-30,2026-10-19,68.66,3.04,11.23,1.85,8.81,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741480_19102026034409_WEB.xml
 TCI,2026-10-30,2026-11-07,70.08,2.81,10.83,1.6,8.49,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1755369_07112026030050_WEB.xml
-TCIEXP,2026-06-30,2026-07-20,69.46,0.79,8.86,0.0,12.88,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1696852_20072026040449_WEB.xml
-TCIEXP,2026-09-30,2026-10-21,69.42,0.77,8.56,0.16,12.98,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1742760_21102026024602_WEB.xml
 TCIFINANCE,2026-06-30,2026-07-13,24.72,0.0,0.0,0.0,44.92,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1691305_13072026023347_WEB.xml
 TCIFINANCE,2026-09-30,2026-10-13,24.72,0.0,0.0,0.0,45.52,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1736627_13102026121206_WEB.xml
 TCPLPACK,2026-06-30,2026-07-15,55.74,1.02,7.89,5.8,12.12,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1693279_15072026043933_WEB.xml

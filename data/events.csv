@@ -1,10 +1,4 @@
 DATE,SYMBOL,KIND,DETAIL
-2026-12-21,813GS2045,ACTION,Ex-date: Interest Payment
-2026-12-21,ARCOTECH,BOARD,Fund Raising/Other business matters
-2026-12-21,GRADIENTE,BOARD,Fund Raising/Other business matters
-2026-12-21,MEDICAMEQ,BOARD,Other business matters
-2026-12-21,NAVKARURB,BOARD,Other business matters
-2026-12-21,TRAVELPLUS,RESULTS,Financial Results
 2026-12-22,923GS2043,ACTION,Ex-date: Interest Payment
 2026-12-22,BLS,BOARD,Fund Raising
 2026-12-22,CANFINHOME,BOARD,Dividend
@@ -58,6 +52,8 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-31,RVNL,DIVIDEND,Ex-date: Interim Dividend - Re 1 Per Share
 2026-12-31,SRGHFL,RESULTS,Financial Results
 2026-12-31,TMCINDIA,RESULTS,Financial Results
+2027-01-01,TFL,BOARD,Fund Raising
+2027-01-02,GUJVICTORY,RESULTS,Financial Results
 2027-01-04,MAHESHWARI,BOARD,Other business matters
 2027-01-04,PATANJALI,BOARD,Buyback
 2027-01-07,PRISMOYO,RESULTS,Financial Results
@@ -86,6 +82,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-18,ULTRACEMCO,RESULTS,Financial Results
 2027-01-19,LTTS,RESULTS,Financial Results
 2027-01-20,ADANIPOWER,RESULTS,Financial Results
+2027-01-20,IDFCFIRSTB,RESULTS,Financial Results
 2027-01-21,DRREDDY,RESULTS,Financial Results
 2027-01-21,GLOBUSSPR,RESULTS,Financial Results
 2027-01-21,MANKIND,RESULTS,Financial Results
@@ -102,6 +99,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-27,SHREDIGCEM,RESULTS,Financial Results
 2027-01-28,BIKAJI,RESULTS,Financial Results/Other business matters
 2027-01-28,BLUESTARCO,RESULTS,Financial Results
+2027-01-28,KFINTECH,RESULTS,Financial Results
 2027-01-28,MAHLIFE,RESULTS,Financial Results/Other business matters
 2027-01-28,MEDPLUS,RESULTS,Financial Results
 2027-01-28,MHRIL,RESULTS,Financial Results
@@ -110,6 +108,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-29,BBL,RESULTS,Financial Results
 2027-01-29,DABUR,RESULTS,Financial Results
 2027-01-29,EXIDEIND,RESULTS,Financial Results
+2027-01-29,JSWSTEEL,RESULTS,Financial Results
 2027-01-29,NESTLEIND,RESULTS,Financial Results
 2027-01-30,PAKKA,RESULTS,Financial Results/Other business matters
 2027-02-02,LALPATHLAB,RESULTS,Financial Results/Other business matters
@@ -124,3 +123,5 @@ DATE,SYMBOL,KIND,DETAIL
 2027-02-10,ENDURANCE,RESULTS,Financial Results
 2027-02-10,MFSL,RESULTS,Financial Results
 2027-02-10,MINDTECK,RESULTS,Financial Results/Other business matters
+2027-02-10,PGHL,RESULTS,Financial Results
+2027-02-12,HINDALCO,RESULTS,Financial Results

@@ -518,7 +518,6 @@ AVL,2026-06-30,2026-07-17,47.14,15.05,20.86,0.81,5.54,https://nsearchives.nseind
 AVL,2026-09-30,2026-11-16,47.14,16.1,19.99,1.01,5.25,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1758988_16112026023410_WEB.xml
 AVONMORE,2026-06-30,2026-07-16,58.46,0.04,0.0,0.01,14.71,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1693762_16072026103930_WEB.xml
 AVONMORE,2026-09-30,2026-10-14,59.11,0.03,0.0,0.02,14.22,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1737584_14102026021555_WEB.xml
-AVROIND,2026-04-18,2026-05-02,53.64,6.85,0.0,0.0,13.79,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1662965_02052026043240_WEB.xml
 AVROIND,2026-06-30,2026-07-11,53.64,6.84,0.0,0.0,14.28,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1690969_11072026030622_WEB.xml
 AVROIND,2026-09-30,2026-10-07,53.64,6.84,0.0,0.0,15.81,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1733652_07102026112714_WEB.xml
 AVTNPL,2026-06-30,2026-07-10,75.0,0.04,0.0,0.02,17.51,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1690575_10072026053241_WEB.xml
@@ -3066,6 +3065,7 @@ NARMADA,2026-07-31,2026-08-10,50.3,0.11,0.0,6.5,26.56,https://nsearchives.nseind
 NARMADA,2026-09-30,2026-10-15,50.3,0.11,0.0,6.5,25.66,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1738657_15102026013156_WEB.xml
 NATCAPSUQ,2026-06-30,2026-07-16,50.92,0.0,0.0,0.0,22.91,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1694050_16072026025307_WEB.xml
 NATCAPSUQ,2026-09-30,2026-10-20,50.92,0.08,0.0,0.0,22.47,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1742254_20102026024659_WEB.xml
+NATCAPSUQ,2026-12-21,2026-12-29,51.44,0.0,0.0,0.0,22.23,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1769792_29122026031133_WEB.xml
 NATCOPHARM,2026-06-30,2026-07-09,49.42,16.99,1.92,3.7,20.16,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1689944_09072026054425_WEB.xml
 NATCOPHARM,2026-09-30,2026-10-16,49.39,16.0,2.25,3.91,20.64,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740079_16102026045222_WEB.xml
 NATCOPHARM,2026-10-23,2026-11-01,46.22,15.36,7.01,3.81,19.59,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1750875_01112026105327_WEB.xml
@@ -3358,12 +3358,11 @@ PALASHSECU,2026-09-30,2026-10-13,72.18,0.0,0.01,0.7,13.57,https://nsearchives.ns
 PALREDTEC,2026-06-30,2026-07-15,30.13,0.0,0.0,0.0,26.56,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1692837_15072026114426_WEB.xml
 PALREDTEC,2026-09-30,2026-10-17,30.13,0.0,0.0,0.0,25.07,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740583_17102026120737_WEB.xml
 PANACEABIO,2026-06-30,2026-07-21,72.48,2.31,0.0,2.25,14.62,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1697859_21072026122627_WEB.xml
-PANACEABIO,2026-09-30,2026-10-15,72.48,2.75,0.0,2.47,14.77,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1739169_15102026055010_WEB.xml
+PANACEABIO,2026-09-30,2026-10-15,72.48,2.75,0.0,2.47,14.77,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1767510_23122026123333_WEB.xml
 PANACHE,2026-06-30,2026-07-17,54.05,0.0,0.0,0.0,9.3,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1695146_17072026033924_WEB.xml
 PANACHE,2026-09-30,2026-10-19,54.05,0.0,0.0,0.0,9.01,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1742124_19102026102500_WEB.xml
 PANAMAPET,2026-06-30,2026-07-10,63.16,11.72,0.0,0.67,11.68,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1690188_10072026115613_WEB.xml
 PANAMAPET,2026-09-30,2026-10-07,63.16,11.13,0.0,0.01,12.88,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1733725_07102026014702_WEB.xml
-PANSARI,2026-03-31,2026-05-02,73.88,0.0,0.0,0.0,1.5,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1662947_02052026025453_WEB.xml
 PANSARI,2026-06-30,2026-07-10,73.88,0.0,0.0,0.0,1.56,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1690548_10072026051852_WEB.xml
 PANSARI,2026-09-30,2026-10-10,73.88,0.0,0.0,0.0,1.77,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1735328_10102026124631_WEB.xml
 PAR,2026-06-30,2026-07-16,73.41,0.0,0.0,0.09,18.59,https://nsearchives.nseindia.in/corporate/xbrl/SHP_1694338_16072026050227_WEB.xml

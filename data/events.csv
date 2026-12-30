@@ -2,8 +2,8 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-23,AEROFLEX,BOARD,Fund Raising/Other business matters
 2026-12-23,ANSALAPI,RESULTS,Financial Results
 2026-12-23,ASMS,BOARD,Fund Raising
-2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
 2026-12-23,BOSCHLTD,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
+2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
 2026-12-23,FCL,BOARD,Other business matters
 2026-12-23,INTEGRIS,RESULTS,Financial Results
 2026-12-23,IOC,BOARD,Dividend
@@ -51,7 +51,9 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-01,IRCTC,DIVIDEND,Ex-date: Interim Dividend - Rs 6/- Per Share
 2027-01-01,STYLEBAAZA,BOARD,Stock Split/Fund Raising
 2027-01-01,TFL,BOARD,Fund Raising
+2027-01-02,BKMINDST,BOARD,Other business matters
 2027-01-02,GUJVICTORY,RESULTS,Financial Results
+2027-01-02,TARC,BOARD,Fund Raising/Other business matters
 2027-01-04,MAHESHWARI,BOARD,Other business matters
 2027-01-04,PATANJALI,BOARD,Buyback
 2027-01-07,ANANDRATHI,RESULTS,Financial Results
@@ -82,6 +84,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-18,MANOMAY,BOARD,Bonus/Other business matters
 2027-01-18,ULTRACEMCO,RESULTS,Financial Results
 2027-01-19,ADANIENSOL,RESULTS,Financial Results
+2027-01-19,ATGL,RESULTS,Financial Results
 2027-01-19,LTTS,RESULTS,Financial Results
 2027-01-19,NAM-INDIA,RESULTS,Financial Results
 2027-01-19,SMLMAH,RESULTS,Financial Results
@@ -102,6 +105,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-23,SBFC,RESULTS,Financial Results
 2027-01-25,CAMS,RESULTS,Financial Results/Dividend
 2027-01-25,MAHLOG,RESULTS,Financial Results/Other business matters
+2027-01-25,RML,RESULTS,Financial Results
 2027-01-27,M&MFIN,RESULTS,Financial Results
 2027-01-27,SHREDIGCEM,RESULTS,Financial Results
 2027-01-28,BIKAJI,RESULTS,Financial Results/Other business matters
@@ -136,3 +140,4 @@ DATE,SYMBOL,KIND,DETAIL
 2027-02-10,MINDTECK,RESULTS,Financial Results/Other business matters
 2027-02-10,PGHL,RESULTS,Financial Results
 2027-02-12,HINDALCO,RESULTS,Financial Results
+2027-02-12,RANEHOLDIN,RESULTS,Financial Results

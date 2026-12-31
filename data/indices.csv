@@ -543,6 +543,7 @@ Nifty 500,DEEPAKFERT
 Nifty 500,DEEPAKNTR
 Nifty 500,DELHIVERY
 Nifty 500,DEVYANI
+Nifty 500,DHOOTTRANS
 Nifty 500,DIVISLAB
 Nifty 500,DIXON
 Nifty 500,LALPATHLAB
@@ -600,7 +601,6 @@ Nifty 500,HDBFS
 Nifty 500,HDFCAMC
 Nifty 500,HDFCBANK
 Nifty 500,HDFCLIFE
-Nifty 500,HEGAM
 Nifty 500,HFCL
 Nifty 500,HAVELLS
 Nifty 500,HEROMOTOCO
@@ -1428,6 +1428,7 @@ Nifty Smallcap 250,DEEPAKFERT
 Nifty Smallcap 250,DEEPAKNTR
 Nifty Smallcap 250,DELHIVERY
 Nifty Smallcap 250,DEVYANI
+Nifty Smallcap 250,DHOOTTRANS
 Nifty Smallcap 250,LALPATHLAB
 Nifty Smallcap 250,EIDPARRY
 Nifty Smallcap 250,EIHOTEL
@@ -1454,7 +1455,6 @@ Nifty Smallcap 250,GRAVITA
 Nifty Smallcap 250,GESHIP
 Nifty Smallcap 250,GMDCLTD
 Nifty Smallcap 250,HBLENGINE
-Nifty Smallcap 250,HEGAM
 Nifty Smallcap 250,HFCL
 Nifty Smallcap 250,HSCL
 Nifty Smallcap 250,HOMEFIRST
@@ -1686,7 +1686,6 @@ Nifty Microcap 250,HCC
 Nifty Microcap 250,IFBIND
 Nifty Microcap 250,IIFLCAPS
 Nifty Microcap 250,INDGN
-Nifty Microcap 250,INDIAGLYCO
 Nifty Microcap 250,IMFA
 Nifty Microcap 250,INDIGOPNTS
 Nifty Microcap 250,ICIL
@@ -1727,6 +1726,7 @@ Nifty Microcap 250,MARKSANS
 Nifty Microcap 250,MASTEK
 Nifty Microcap 250,MEDPLUS
 Nifty Microcap 250,METROPOLIS
+Nifty Microcap 250,MILKYMIST
 Nifty Microcap 250,MIDHANI
 Nifty Microcap 250,BECTORFOOD
 Nifty Microcap 250,NEOGEN
@@ -2215,6 +2215,7 @@ Nifty MidSmallcap 400,DEEPAKFERT
 Nifty MidSmallcap 400,DEEPAKNTR
 Nifty MidSmallcap 400,DELHIVERY
 Nifty MidSmallcap 400,DEVYANI
+Nifty MidSmallcap 400,DHOOTTRANS
 Nifty MidSmallcap 400,DIXON
 Nifty MidSmallcap 400,LALPATHLAB
 Nifty MidSmallcap 400,EIDPARRY
@@ -2261,7 +2262,6 @@ Nifty MidSmallcap 400,FLUOROCHEM
 Nifty MidSmallcap 400,GMDCLTD
 Nifty MidSmallcap 400,HBLENGINE
 Nifty MidSmallcap 400,HDBFS
-Nifty MidSmallcap 400,HEGAM
 Nifty MidSmallcap 400,HFCL
 Nifty MidSmallcap 400,HAVELLS
 Nifty MidSmallcap 400,HEROMOTOCO
@@ -3225,6 +3225,7 @@ Nifty Total Market,DEEPAKFERT
 Nifty Total Market,DEEPAKNTR
 Nifty Total Market,DELHIVERY
 Nifty Total Market,DEVYANI
+Nifty Total Market,DHOOTTRANS
 Nifty Total Market,DIACABS
 Nifty Total Market,DBL
 Nifty Total Market,DIVISLAB
@@ -3317,7 +3318,6 @@ Nifty Total Market,HDBFS
 Nifty Total Market,HDFCAMC
 Nifty Total Market,HDFCBANK
 Nifty Total Market,HDFCLIFE
-Nifty Total Market,HEGAM
 Nifty Total Market,HFCL
 Nifty Total Market,HAPPSTMNDS
 Nifty Total Market,HAPPYFORGE
@@ -3358,7 +3358,6 @@ Nifty Total Market,ITC
 Nifty Total Market,ITI
 Nifty Total Market,INDGN
 Nifty Total Market,INDIACEM
-Nifty Total Market,INDIAGLYCO
 Nifty Total Market,INDIAMART
 Nifty Total Market,INDIANB
 Nifty Total Market,IEX
@@ -3483,6 +3482,7 @@ Nifty Total Market,MAZDOCK
 Nifty Total Market,MEDPLUS
 Nifty Total Market,MEESHO
 Nifty Total Market,METROPOLIS
+Nifty Total Market,MILKYMIST
 Nifty Total Market,MINDACORP
 Nifty Total Market,MIDHANI
 Nifty Total Market,MSUMI

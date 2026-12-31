@@ -1,18 +1,4 @@
 DATE,SYMBOL,KIND,DETAIL
-2026-12-23,AEROFLEX,BOARD,Fund Raising/Other business matters
-2026-12-23,ANSALAPI,RESULTS,Financial Results
-2026-12-23,ASMS,BOARD,Fund Raising
-2026-12-23,BOSCHLTD,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
-2026-12-23,BOSCHLTD,BONUS,Ex-date: Bonus 3:1
-2026-12-23,FCL,BOARD,Other business matters
-2026-12-23,INTEGRIS,RESULTS,Financial Results
-2026-12-23,IOC,BOARD,Dividend
-2026-12-23,NDRINVIT,BOARD,Other business matters
-2026-12-23,NECCLTD,BOARD,Bonus/Other business matters
-2026-12-23,SAMBHV,BOARD,Fund Raising
-2026-12-23,SHUKRAMED,BOARD,Dividend/Bonus/Other business matters
-2026-12-23,SWARA,RESULTS,Financial Results
-2026-12-23,VINEETLAB,BOARD,Fund Raising/Other business matters
 2026-12-24,679GS2029,ACTION,Ex-date: Interest Payment
 2026-12-24,BEDMUTHA,BOARD,Other business matters
 2026-12-24,IRCON,BOARD,Dividend
@@ -49,6 +35,7 @@ DATE,SYMBOL,KIND,DETAIL
 2026-12-31,TMCINDIA,RESULTS,Financial Results
 2027-01-01,HEGAM,RESULTS,Financial Results
 2027-01-01,IRCTC,DIVIDEND,Ex-date: Interim Dividend - Rs 6/- Per Share
+2027-01-01,KAMAHOLD,BUYBACK,Ex-date: Buy Back
 2027-01-01,STYLEBAAZA,BOARD,Stock Split/Fund Raising
 2027-01-01,TFL,BOARD,Fund Raising
 2027-01-02,BKMINDST,BOARD,Other business matters
@@ -56,6 +43,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-02,TARC,BOARD,Fund Raising/Other business matters
 2027-01-04,MAHESHWARI,BOARD,Other business matters
 2027-01-04,PATANJALI,BOARD,Buyback
+2027-01-06,TIPSFILMS,RESULTS,Financial Results
 2027-01-07,ANANDRATHI,RESULTS,Financial Results
 2027-01-07,PRISMOYO,RESULTS,Financial Results
 2027-01-08,PLASTIBLEN,RESULTS,Financial Results
@@ -65,6 +53,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-11,ICICIAMC,RESULTS,Financial Results
 2027-01-11,KOHINOOR,BOARD,Fund Raising/Other business matters
 2027-01-11,POONAWALLA,RESULTS,Financial Results
+2027-01-12,EIMCOELECO,RESULTS,Financial Results/Other business matters
 2027-01-12,GMBREW,RESULTS,Financial Results
 2027-01-12,HCLTECH,RESULTS,Financial Results/Dividend
 2027-01-12,TCS,RESULTS,Financial Results/Dividend
@@ -76,6 +65,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-14,CEATLTD,RESULTS,Financial Results/Other business matters
 2027-01-14,HDBFS,RESULTS,Financial Results
 2027-01-14,HDFCAMC,RESULTS,Financial Results
+2027-01-14,TECHM,RESULTS,Financial Results/Other business matters
 2027-01-16,AXISBANK,RESULTS,Financial Results
 2027-01-16,HDFCBANK,RESULTS,Financial Results
 2027-01-16,ICICIBANK,RESULTS,Financial Results
@@ -90,6 +80,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-19,SMLMAH,RESULTS,Financial Results
 2027-01-20,ADANIPOWER,RESULTS,Financial Results
 2027-01-20,IDFCFIRSTB,RESULTS,Financial Results
+2027-01-20,NUVOCO,RESULTS,Financial Results
 2027-01-21,DRREDDY,RESULTS,Financial Results
 2027-01-21,GLOBUSSPR,RESULTS,Financial Results
 2027-01-21,MANKIND,RESULTS,Financial Results
@@ -108,6 +99,7 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-25,RML,RESULTS,Financial Results
 2027-01-27,M&MFIN,RESULTS,Financial Results
 2027-01-27,SHREDIGCEM,RESULTS,Financial Results
+2027-01-28,ANANTRAJ,RESULTS,Financial Results
 2027-01-28,BIKAJI,RESULTS,Financial Results/Other business matters
 2027-01-28,BLUESTARCO,RESULTS,Financial Results
 2027-01-28,KFINTECH,RESULTS,Financial Results

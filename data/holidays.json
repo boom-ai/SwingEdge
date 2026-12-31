@@ -1,7 +1,7 @@
 {
- "source": "NSE API holiday-master?type=trading (CM) for 2026; other years: committed fallback",
- "updatedAt": "2026-12-30 23:54 IST",
- "count": 19,
+ "source": "NSE API holiday-master?type=trading (CM) for 2027; other years: committed fallback",
+ "updatedAt": "2027-01-01 00:07 IST",
+ "count": 26,
  "days": [
   {
    "date": "2026-01-15",
@@ -69,15 +69,43 @@
   },
   {
    "date": "2027-01-26",
-   "name": "Republic Day (provisional)"
+   "name": "Republic Day"
+  },
+  {
+   "date": "2027-03-10",
+   "name": "Id-Ul-Fitr (Ramadan Eid)"
+  },
+  {
+   "date": "2027-03-22",
+   "name": "Holi"
   },
   {
    "date": "2027-03-26",
-   "name": "Good Friday (provisional)"
+   "name": "Good Friday"
   },
   {
    "date": "2027-04-14",
-   "name": "Dr. Baba Saheb Ambedkar Jayanti (provisional)"
+   "name": "Dr. Baba Saheb Ambedkar Jayanti"
+  },
+  {
+   "date": "2027-04-15",
+   "name": "Shri Ram Navami"
+  },
+  {
+   "date": "2027-04-19",
+   "name": "Shri Mahavir Jayanti"
+  },
+  {
+   "date": "2027-05-17",
+   "name": "Bakri Id"
+  },
+  {
+   "date": "2027-06-16",
+   "name": "Muharram"
+  },
+  {
+   "date": "2027-10-29",
+   "name": "Diwali Laxmi Pujan*"
   }
  ]
 }

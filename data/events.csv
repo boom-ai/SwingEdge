@@ -1,12 +1,4 @@
 DATE,SYMBOL,KIND,DETAIL
-2026-12-24,679GS2029,ACTION,Ex-date: Interest Payment
-2026-12-24,BEDMUTHA,BOARD,Other business matters
-2026-12-24,IRCON,BOARD,Dividend
-2026-12-24,MATANGI,RESULTS,Financial Results
-2026-12-24,RVNL,BOARD,Dividend
-2026-12-24,SBCL,BONUS,Ex-date: Bonus 2:1
-2026-12-24,SPANDANA,BOARD,Fund Raising
-2026-12-24,SUDARSCHEM,BOARD,Buyback
 2026-12-25,BFUTILITIE,RESULTS,Financial Results
 2026-12-25,MEHTAHITEC,RESULTS,Financial Results/Other business matters
 2026-12-26,NEUEON,BOARD,Other business matters
@@ -47,16 +39,19 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-06,TIPSFILMS,RESULTS,Financial Results
 2027-01-07,ANANDRATHI,RESULTS,Financial Results
 2027-01-07,PRISMOYO,RESULTS,Financial Results
+2027-01-07,SCPL,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share
 2027-01-08,PLASTIBLEN,RESULTS,Financial Results
 2027-01-08,SAGCEM,BOARD,Fund Raising
 2027-01-08,STYLAMIND,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share
 2027-01-11,CRAMC,RESULTS,Financial Results
 2027-01-11,ICICIAMC,RESULTS,Financial Results
 2027-01-11,KOHINOOR,BOARD,Fund Raising/Other business matters
+2027-01-11,MONARCH,SPLIT,Ex-date: Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share
 2027-01-11,POONAWALLA,RESULTS,Financial Results
 2027-01-12,EIMCOELECO,RESULTS,Financial Results/Other business matters
 2027-01-12,GMBREW,RESULTS,Financial Results
 2027-01-12,HCLTECH,RESULTS,Financial Results/Dividend
+2027-01-12,SWARAJENG,RESULTS,Financial Results
 2027-01-12,TCS,RESULTS,Financial Results/Dividend
 2027-01-13,ELECON,RESULTS,Financial Results/Other business matters
 2027-01-13,ICICIGI,RESULTS,Financial Results
@@ -74,6 +69,8 @@ DATE,SYMBOL,KIND,DETAIL
 2027-01-16,ICICIBANK,RESULTS,Financial Results
 2027-01-16,INDIACEM,RESULTS,Financial Results/Other business matters
 2027-01-16,JKCEMENT,RESULTS,Financial Results/Other business matters
+2027-01-18,AETHER,RESULTS,Financial Results/Other business matters
+2027-01-18,JPPOWER,RESULTS,Financial Results
 2027-01-18,MANOMAY,BOARD,Bonus/Other business matters
 2027-01-18,ULTRACEMCO,RESULTS,Financial Results
 2027-01-19,ADANIENSOL,RESULTS,Financial Results
